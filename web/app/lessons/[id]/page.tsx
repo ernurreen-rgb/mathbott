@@ -752,34 +752,15 @@ export default function LessonPage() {
           {selectedMini ? (
             <div className="glass flex min-h-0 flex-1 flex-col rounded-3xl shadow-2xl border border-white/30 md:block md:flex-none">
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:overflow-visible md:p-6">
-                {activeTask && selectedMini.progress?.completed && (selectedMini.review?.mistakes ?? 0) > 0 && (
-                  selectedMini.review!.pending > 0 ? (
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
-                      <div className="text-gray-800">
-                        <div className="font-bold">{t("lesson.reviewMistakes")}</div>
-                        <div className="text-sm">{t("lesson.firstTryMistakes", { count: selectedMini.review!.mistakes })}</div>
-                        {lesson.next_lesson?.locked && (
-                          <div className="mt-1 text-sm font-semibold text-amber-800">
-                            <Icon name="lock" className="mr-1" />{t("lesson.nextOpensAfterMistakes")}
-                          </div>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => openReview(selectedMini.id)}
-                        className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg inline-flex items-center gap-1.5"
-                      >
-                        {t("lesson.startReview", { count: selectedMini.review!.pending })} <Icon name="arrowRight" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-700">
-                      <span><Icon name="checkCircle" className="mr-1.5 text-green-600" />{t("lesson.reviewedSummary", { resolved: selectedMini.review!.resolved })}{selectedMini.review!.weak ? t("lesson.reviewedWeak", { weak: selectedMini.review!.weak }) : ""}.</span>
-                      <button type="button" onClick={() => openReview(selectedMini.id)} className="font-semibold text-purple-700 hover:underline">
-                        {t("lesson.viewResult")}
-                      </button>
-                    </div>
-                  )
+                {/* Pending mistakes are offered on the summary screen and the step badge, not above the tasks. */}
+                {activeTask && selectedMini.progress?.completed && (selectedMini.review?.mistakes ?? 0) > 0
+                  && selectedMini.review!.pending === 0 && (
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-700">
+                    <span><Icon name="checkCircle" className="mr-1.5 text-green-600" />{t("lesson.reviewedSummary", { resolved: selectedMini.review!.resolved })}{selectedMini.review!.weak ? t("lesson.reviewedWeak", { weak: selectedMini.review!.weak }) : ""}.</span>
+                    <button type="button" onClick={() => openReview(selectedMini.id)} className="font-semibold text-purple-700 hover:underline">
+                      {t("lesson.viewResult")}
+                    </button>
+                  </div>
                 )}
 
                 {orderedMiniTasks.length === 0 ? (
