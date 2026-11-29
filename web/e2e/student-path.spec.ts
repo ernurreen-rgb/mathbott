@@ -74,6 +74,14 @@ test("a new student solves a lesson, reviews the mistake and goes straight on", 
   await reminderOffer.getByRole("button", { name: "Кейін" }).click();
   await expect(reminderOffer).toBeHidden();
 
+  // The student skips the review for now and opens mini-lesson 2; going back to mini-lesson 1 on
+  // the steps bar shows its summary again, not its first, already solved task.
+  await page.getByRole("button", { name: "2", exact: true }).click();
+  await expect(page.getByRole("img", { name: "4 plus 4" })).toBeVisible();
+  await page.getByRole("button", { name: "1-кіші сабақ, талданбаған қате: 1" }).click();
+  await expect(page.getByRole("heading", { name: "1-кіші сабақ аяқталды!" })).toBeVisible();
+  await expect(page.getByText("Бұл есеп шығарылған")).toBeHidden();
+
   // It also offers the review of the one first-try mistake.
   await page.getByRole("button", { name: /Қателерді талдау \(1\)/ }).click();
 

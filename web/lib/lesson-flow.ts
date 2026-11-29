@@ -23,6 +23,17 @@ export function pickNextTaskId(
   return current && !current.solved ? current.id : null;
 }
 
+/**
+ * Task a mini-lesson opens on when the student picks it: the first unsolved task; once the
+ * mini-lesson is finished, none, which shows its summary with the mistake review and the next
+ * step instead of its first, already solved task. Null also when it has no tasks.
+ */
+export function pickTaskOnOpen(tasks: LessonFlowTask[], miniCompleted: boolean): number | null {
+  const unsolved = tasks.find((task) => !task.solved);
+  if (unsolved) return unsolved.id;
+  return miniCompleted ? null : tasks[0]?.id ?? null;
+}
+
 export type LessonFlowMini = { id: number; index: number; completed: boolean; pendingReview: number };
 export type StepAfterReview =
   | { kind: "mini"; id: number }

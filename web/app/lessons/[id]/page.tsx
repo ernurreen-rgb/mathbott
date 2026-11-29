@@ -20,7 +20,7 @@ import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import StudentAnswerField from "@/components/student/StudentAnswerField";
 import { TaskReportDialog, useTaskReport } from "@/components/student/TaskReportDialog";
 import { isLessonSoundEnabled, playLessonCue, primeLessonSound, setLessonSoundEnabled } from "@/lib/lesson-sound";
-import { pickNextTaskId, pickStepAfterReview } from "@/lib/lesson-flow";
+import { pickNextTaskId, pickStepAfterReview, pickTaskOnOpen } from "@/lib/lesson-flow";
 import { useI18n } from "@/lib/i18n/provider";
 import { abortAfterTimeout, timedFetch } from "@/lib/request-timing";
 import LessonTaskFooter, { type LessonVerdict } from "./_components/LessonTaskFooter";
@@ -326,17 +326,20 @@ export default function LessonPage() {
       ? activeFeedback.ok ? "correct" : "wrong"
       : activeTask.status === "completed" ? "solved" : null;
 
-  // When mini-lesson changes or tasks update, pick the first not completed task
+  // When mini-lesson changes or tasks update, pick the first not completed task; a finished
+  // mini-lesson opens on its summary rather than its first solved task.
   useEffect(() => {
     if (!selectedMini) {
       setActiveTaskId(null);
       return;
     }
-    const firstPending = orderedMiniTasks.find((t) => t.status !== "completed");
     setActiveTaskId((prev) => {
       // If current task still exists in the selected mini-lesson, keep it
       if (prev && orderedMiniTasks.some((t) => t.id === prev)) return prev;
-      return (firstPending || orderedMiniTasks[0])?.id ?? null;
+      return pickTaskOnOpen(
+        orderedMiniTasks.map((t) => ({ id: t.id, solved: t.status === "completed" })),
+        !!selectedMini.progress?.completed
+      );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMiniId, selectedMini?.id, orderedMiniTasks.length]);

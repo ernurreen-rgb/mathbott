@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pickNextTaskId, pickStepAfterReview, type LessonFlowMini } from "@/lib/lesson-flow";
+import { pickNextTaskId, pickStepAfterReview, pickTaskOnOpen, type LessonFlowMini } from "@/lib/lesson-flow";
 
 const task = (id: number, solved = false) => ({ id, solved });
 const mini = (id: number, index: number, completed: boolean, pendingReview = 0): LessonFlowMini => ({
@@ -59,5 +59,28 @@ describe("pickStepAfterReview (straight on after a finished mistake review)", ()
   it("falls back to the section when the next lesson is closed or missing", () => {
     expect(pickStepAfterReview([mini(1, 1, true)], 1, locked)).toEqual({ kind: "section" });
     expect(pickStepAfterReview([mini(1, 1, true)], 1, null)).toEqual({ kind: "section" });
+  });
+});
+
+describe("pickTaskOnOpen (picking a mini-lesson on the steps bar)", () => {
+  it("opens the first unsolved task", () => {
+    expect(pickTaskOnOpen([task(1, true), task(2), task(3)], false)).toBe(2);
+  });
+
+  it("opens the first unsolved task of a finished mini-lesson too", () => {
+    expect(pickTaskOnOpen([task(1, true), task(2)], true)).toBe(2);
+  });
+
+  it("opens the summary of a finished mini-lesson, where its pending mistakes are offered, not its first solved task", () => {
+    expect(pickTaskOnOpen([task(1, true), task(2, true), task(3, true)], true)).toBeNull();
+  });
+
+  it("keeps the first task while an unfinished mini-lesson is fully solved but not yet counted", () => {
+    expect(pickTaskOnOpen([task(1, true), task(2, true)], false)).toBe(1);
+  });
+
+  it("has nothing to open without tasks", () => {
+    expect(pickTaskOnOpen([], true)).toBeNull();
+    expect(pickTaskOnOpen([], false)).toBeNull();
   });
 });
