@@ -1,5 +1,3 @@
-const isProduction = process.env.NODE_ENV === "production";
-
 const { createHash } = require("node:crypto");
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
@@ -94,26 +92,4 @@ const nextConfig = {
   },
 };
 
-if (isProduction) {
-  const { withSentryConfig } = require("@sentry/nextjs/config");
-
-  module.exports = withSentryConfig(nextConfig, {
-    silent: true,
-    webpack: {
-      // middleware.ts only sets the CSP nonce: tracing it would add a Sentry
-      // transaction per page request. Its errors still reach Sentry through
-      // onRequestError in instrumentation.ts.
-      autoInstrumentMiddleware: false,
-      treeshake: {
-        removeDebugLogging: true,
-      },
-    },
-    sourcemaps: {
-      deleteSourcemapsAfterUpload: true,
-    },
-  });
-} else {
-  // Keep the development compiler lean. Runtime Sentry instrumentation is
-  // disabled in development as well; production keeps the full integration.
-  module.exports = nextConfig;
-}
+module.exports = nextConfig;

@@ -38,7 +38,7 @@ All project documentation is organized under [`docs/`](docs/) and [`deploy/`](de
 | **Backend API** | FastAPI, Uvicorn, Pydantic v2, SlowAPI | Python `3.11`–`3.12` (`pyproject.toml`), FastAPI `0.136.3` |
 | **Database** | PostgreSQL 17 (Neon serverless in prod, local server or Docker in development) | `psycopg[binary]` `>=3.2,<4`, checksum-verified SQL migrations |
 | **Object Storage** | Local filesystem (`images/`) or S3-compatible bucket | `boto3` `>=1.35,<2`, `aiofiles` `25.1.0` |
-| **Observability** | Sentry, in-memory `MetricsCollector`, DB `OpsMonitor` incidents | `@sentry/nextjs` `^10.78.0`, `sentry-sdk[fastapi]` `>=2.15.0` |
+| **Observability** | In-memory `MetricsCollector`, DB `OpsMonitor` incidents, device request timings | — |
 
 ---
 

@@ -16,10 +16,7 @@ running `npm ci` from `web/`. Minor and patch releases may differ by provider.
 The production web container starts Next.js directly with Node and removes
 the global npm/npx installation after installing its locked dependencies.
 The builder and development images retain npm for compilation and development.
-Docker source-map uploads receive `SENTRY_AUTH_TOKEN` through a BuildKit secret,
-not a build argument. For a local image build with uploads, use
-`docker build --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN -t mathbot-web ./web`
-from the repository root. The secret is optional when uploads are disabled.
+Build the web image with `docker build -t mathbot-web ./web` from the repository root.
 
 Copy variable names from `bot/.env.example` and `web/.env.example`.
 Keep secrets in Vercel environment variables or ignored local `.env` files.
@@ -45,7 +42,6 @@ Backend production settings:
 | `BACKGROUND_TASKS_ENABLED` | `false` |
 | `ADMIN_EMAIL` | Optional bootstrap `super_admin` email |
 | `IMPORT_PREVIEW_TOKEN_SECRET` | Optional dedicated HMAC secret for bank JSON import preview tokens (falls back to `INTERNAL_PROXY_SHARED_SECRET`) |
-| `SENTRY_DSN` | Optional Sentry DSN for backend error/trace reporting |
 | `AI_TWIN_BASE_URL`, `AI_TWIN_API_KEY`, `AI_TWIN_MODEL` | Optional; enable AI twin drafts in the bank (see [AI twin drafts](#ai-twin-drafts)) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional; enable the daily streak reminder (see [Streak reminders](#streak-reminders)) |
 
@@ -257,8 +253,7 @@ things shorten them:
 - On Vercel (`VERCEL=1`, or `DATABASE_PREWARM=1`; `0` turns it off) `main.py` starts
   `storage.start_prewarm()` before importing the rest of the code: a thread opens the
   first database connection, waking Neon, while Python imports FastAPI and the routes.
-- `aiohttp` (push reminders, AI twins), `uvicorn` (local runs only) and `sentry_sdk`
-  (when Sentry is off) load only when used.
+- `aiohttp` (push reminders, AI twins) and `uvicorn` (local runs only) load only when used.
 - The root layout's inline script (`web/lib/warm-up.ts`) asks `/api/health` as soon as
   a page's HTML arrives, at most once per tab every two minutes, so the API and the
   database start waking before the page's JavaScript has even loaded.

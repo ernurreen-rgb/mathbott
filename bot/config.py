@@ -92,10 +92,6 @@ def validate_configuration():
     if settings.port < 1 or settings.port > 65535:
         errors.append(f"PORT must be between 1 and 65535, got {settings.port}")
 
-    # Observability checks (warnings only to keep backward compatibility)
-    if settings.is_production and not settings.sentry_dsn:
-        warnings.append("SENTRY_DSN is not set. Production errors will not be reported to Sentry.")
-
     if settings.is_production and settings.allow_legacy_admin_bootstrap:
         warnings.append("ALLOW_LEGACY_ADMIN_BOOTSTRAP is ignored in production. Legacy admin bootstrap routes stay disabled.")
 

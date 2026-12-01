@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-import instrument  # noqa: F401  # Initialize env/logging/Sentry as early as possible.
+import instrument  # noqa: F401  # Initialize env/logging as early as possible.
 
 from app import create_app
 from routes import register_routes

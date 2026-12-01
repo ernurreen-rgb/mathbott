@@ -80,12 +80,6 @@ class Settings(BaseSettings):
     vapid_private_key: str = ""
     vapid_subject: str = "https://qazmath.vercel.app"
 
-    # Observability
-    sentry_dsn: str = ""
-    sentry_environment: Optional[str] = None
-    sentry_release: Optional[str] = None
-    sentry_traces_sample_rate: float = 0.1
-
     # Ops monitor retention
     ops_health_sample_retention_days: int = 30
     ops_incident_retention_days: int = 365
@@ -148,14 +142,6 @@ class Settings(BaseSettings):
         except (TypeError, ValueError):
             return None
 
-    @field_validator("sentry_traces_sample_rate", mode="before")
-    @classmethod
-    def _lenient_float(cls, value: object) -> float:
-        try:
-            return float(str(value).strip())
-        except (TypeError, ValueError):
-            return 0.1
-
     @field_validator(
         "cron_secret",
         "admin_secret",
@@ -171,7 +157,6 @@ class Settings(BaseSettings):
         "vapid_public_key",
         "vapid_private_key",
         "vapid_subject",
-        "sentry_dsn",
         "database_url",
         "database_migration_url",
         mode="before",

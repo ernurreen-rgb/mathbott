@@ -25,7 +25,7 @@ from middleware.request_context_middleware import RequestContextMiddleware
 from middleware.trusted_proxy_identity import TrustedProxyIdentityMiddleware
 from middleware.ensure_signed_in_user import EnsureSignedInUserMiddleware
 from config import get_cors_origins
-from instrument import APP_VERSION, ENVIRONMENT, SENTRY_ENABLED
+from instrument import APP_VERSION, ENVIRONMENT
 from settings import get_settings
 from utils.rate_limit import get_rate_limit_key  # noqa: F401  (re-exported for callers and tests)
 
@@ -67,7 +67,6 @@ def create_app(lifespan: Optional[Any] = None) -> FastAPI:
     app.state.limiter = limiter
     app.state.environment = settings.environment
     app.state.version = APP_VERSION
-    app.state.sentry_enabled = SENTRY_ENABLED
     app.state.started_at_epoch = time.time()
 
     # Настроить rate limiting

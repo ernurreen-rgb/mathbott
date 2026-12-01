@@ -3,7 +3,6 @@
 // Start bot/scripts/preview_bank_workspace.py (needs TEST_DATABASE_URL) and `npm run start -- -p 3100`,
 // then: playwright-cli run-code --filename tools/preview-bank-browser.js
 async (page) => {
-  await page.route(/https:\/\/[^/]*ingest[^/]*sentry\.io\//, (route) => route.fulfill({ status: 200, body: "{}" }));
   await page.route("**/api/auth/session", async (route) => route.fulfill({
     status: 200, contentType: "application/json",
     body: JSON.stringify({ user: { email: "bank-preview@example.test", name: "Банк тексеруі" }, expires: "2099-01-01T00:00:00.000Z" }),

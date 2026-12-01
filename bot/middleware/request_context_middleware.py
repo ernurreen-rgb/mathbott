@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import logging
 import re
-import sys
 import time
 from uuid import uuid4
 
@@ -56,14 +55,6 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         request_id = _sanitize_request_id(request.headers.get("X-Request-ID"))
         request.state.request_id = request_id
-        # Only when Sentry is set up (utils/sentry.py imported it): importing it here would add
-        # about 0.1 s to every cold start.
-        sentry_sdk = sys.modules.get("sentry_sdk")
-        if sentry_sdk is not None:
-            try:
-                sentry_sdk.set_tag("request_id", request_id)
-            except Exception:
-                pass
 
         request_token = set_current_request(request)
         token = set_request_id(request_id)

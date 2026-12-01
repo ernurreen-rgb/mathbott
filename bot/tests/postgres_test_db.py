@@ -96,7 +96,7 @@ class PostgresTestCase(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(drop_database, self.database_url)
         environment = patch.dict(os.environ, {
             "ENVIRONMENT": "development", "DATABASE_URL": self.database_url, "DATABASE_MIGRATION_URL": "",
-            "SENTRY_DSN": "", **self.environment,
+            **self.environment,
         })
         environment.start()
         self.addCleanup(environment.stop)

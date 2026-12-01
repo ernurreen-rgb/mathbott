@@ -104,7 +104,7 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
     def setUpClass(cls):
         cls.database_url = create_database("qazmath_statistics")
         cls.environment = patch.dict(os.environ, {"ENVIRONMENT": "development", "DATABASE_URL": cls.database_url,
-                                                  "DATABASE_MIGRATION_URL": "", "SENTRY_DSN": ""})
+                                                  "DATABASE_MIGRATION_URL": ""})
         cls.environment.start()
         try:
             cls.db = Database(cls.database_url, use_pool=False)

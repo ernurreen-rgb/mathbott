@@ -68,12 +68,7 @@ function buildContentSecurityPolicy(options = {}) {
   const apiOrigin = absoluteApiOrigin(apiUrl);
   if (apiOrigin) imgSrc.push(apiOrigin);
 
-  const connect = [
-    "'self'",
-    connectSrc.trim(),
-    "https://*.sentry.io",
-    "https://*.ingest.sentry.io",
-  ].filter(Boolean);
+  const connect = ["'self'", connectSrc.trim()].filter(Boolean);
 
   return [
     "default-src 'self'",

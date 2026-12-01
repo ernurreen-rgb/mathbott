@@ -27,15 +27,6 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
-    if (process.env.NODE_ENV === "production") {
-      void import("@sentry/nextjs").then((Sentry) => {
-        Sentry.captureException(error, {
-          extra: {
-            componentStack: errorInfo.componentStack,
-          },
-        });
-      });
-    }
   }
 
   render() {

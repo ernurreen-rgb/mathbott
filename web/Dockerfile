@@ -14,18 +14,14 @@ RUN npm ci
 # Copy source code
 COPY . .
 
-# Build-time public config and Sentry source map upload credentials
+# Build-time public config
 ARG NEXT_PUBLIC_API_URL=/api/backend
 ARG NEXT_PUBLIC_WS_API_URL=
-ARG NEXT_PUBLIC_SENTRY_DSN=
-ARG NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
 ARG CSP_CONNECT_SRC=
 ENV CSP_CONNECT_SRC=$CSP_CONNECT_SRC
-ARG SENTRY_ORG=
-ARG SENTRY_PROJECT=
 
 # Build the application
-RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN npm run build
+RUN npm run build
 
 # Production image
 FROM node:24-alpine AS runner

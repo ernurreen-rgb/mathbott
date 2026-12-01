@@ -59,7 +59,6 @@ from utils.internal_proxy_auth import (
     verify_proxy_signature,
 )
 from utils.learning_progress import calculate_next_streak
-from utils.sentry import _before_send
 from utils.timezone import today_almaty
 from utils.validation import grade_task_answer, is_task_answer_correct
 
@@ -793,30 +792,6 @@ class Sprint3RegressionTests(unittest.TestCase):
 
             ok_id = _sanitize_request_id("req-123_abc.9")
             self.assertEqual(ok_id, "req-123_abc.9")
-
-    def test_p2_sentry_scrubs_proxy_headers_and_sensitive_query_params(self):
-        event = {
-            "request": {
-                "url": "https://api.qazmath.test/api/user?email=victim@example.com&token=abc&page=2",
-                "query_string": "email=victim@example.com&secret=s3cr3t&page=2",
-                "headers": {
-                    "Authorization": "Bearer secret",
-                    "X-Proxy-User-Email": "victim@example.com",
-                    "X-Proxy-Request-Signature-V2": "deadbeef",
-                    "User-Agent": "pytest",
-                },
-            }
-        }
-        cleaned = _before_send(event, {})
-        self.assertIsNotNone(cleaned)
-        assert cleaned is not None
-        self.assertEqual(cleaned["request"]["headers"]["Authorization"], "[REDACTED]")
-        self.assertEqual(cleaned["request"]["headers"]["X-Proxy-User-Email"], "[REDACTED]")
-        self.assertEqual(cleaned["request"]["headers"]["X-Proxy-Request-Signature-V2"], "[REDACTED]")
-        self.assertEqual(cleaned["request"]["headers"]["User-Agent"], "pytest")
-        self.assertNotIn("victim@example.com", cleaned["request"]["url"])
-        self.assertNotIn("s3cr3t", cleaned["request"]["query_string"])
-        self.assertIn("page=2", cleaned["request"]["query_string"])
 
     def test_p2_math_final_form_rejects_unsimplified_double_negatives(self):
         self.assertFalse(is_task_answer_correct({"question_type": "input", "answer": "2x"}, "(-2)(-x)"))

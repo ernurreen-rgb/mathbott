@@ -28,7 +28,7 @@ CursorMathbot/
 | File | Responsibility |
 | :--- | :--- |
 | [`bot/main.py`](../../bot/main.py) | Process entry point (`main:app`). Initializes `instrument.py`, validates config, instantiates `Database`, and creates the FastAPI `app`. |
-| [`bot/instrument.py`](../../bot/instrument.py) | Loads `.env.local` / `.env`, configures structured logging (`logging_config.py`), and initializes Sentry (`utils/sentry.py`). |
+| [`bot/instrument.py`](../../bot/instrument.py) | Loads `.env.local` / `.env`, and configures structured logging (`logging_config.py`). |
 | [`bot/app.py`](../../bot/app.py) | FastAPI application factory (`create_app`), lifespan context manager (migrations, seeds, background tasks), middleware registration, and route mounting. |
 | [`bot/settings.py`](../../bot/settings.py) | `pydantic-settings` `Settings` model and `get_settings()` accessor for all runtime environment variables. |
 | [`bot/config.py`](../../bot/config.py) | Environment file loader, CORS origin helper, and startup configuration validator (`validate_configuration`). |

@@ -58,7 +58,7 @@ def main():
     try:
         os.environ.update({"DATABASE_URL": url, "DATABASE_MIGRATION_URL": "", "ENVIRONMENT": "development",
                            "DATABASE_AUTO_MIGRATE": "false", "BACKGROUND_TASKS_ENABLED": "false", "INTERNAL_PROXY_SHARED_SECRET": PROXY_SECRET,
-                           "SENTRY_DSN": "", "ALERTS_ENABLED": "false", "IMAGE_STORAGE_BACKEND": "local", "IMPORT_PREVIEW_TOKEN_SECRET": PROXY_SECRET,
+                           "ALERTS_ENABLED": "false", "IMAGE_STORAGE_BACKEND": "local", "IMPORT_PREVIEW_TOKEN_SECRET": PROXY_SECRET,
                            "CSRF_ENABLED": "false"})
         asyncio.run(seed(url))
         import uvicorn

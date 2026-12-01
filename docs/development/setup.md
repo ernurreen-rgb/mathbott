@@ -97,9 +97,6 @@ Defined and validated in [`bot/settings.py`](../../bot/settings.py) (`Settings`)
 | `QUIZ_ENTRY_DISTINCT_PINS_PER_MINUTE` | `30` | No | Per-network 60s distinct PIN budget (`1`–`1000`). |
 | `QUIZ_ENTRY_NEW_PARTICIPANTS_PER_MINUTE` | `300` | No | Per-network 60s new participant creation budget (`1`–`10000`). |
 | `QUIZ_MAX_PARTICIPANTS` | `500` | No | Maximum participants per live quiz session (`1`–`10000`). |
-| `SENTRY_DSN` | `""` | Optional | Sentry DSN for backend error/performance monitoring (`bot/utils/sentry.py`). |
-| `SENTRY_ENVIRONMENT` / `SENTRY_RELEASE` | `None` | Optional | Optional Sentry environment and release tags. |
-| `SENTRY_TRACES_SAMPLE_RATE` | `0.1` | No | Sentry trace sample rate (`0.0`–`1.0`). |
 | `AI_TWIN_BASE_URL` | `""` | Optional | Base URL of an OpenAI-compatible Chat Completions API (e.g. `https://api.openai.com/v1`) for AI twin drafts. |
 | `AI_TWIN_API_KEY` | `""` | With AI drafts | API key of that provider; stays on the server. |
 | `AI_TWIN_MODEL` | `""` | With AI drafts | Model id with JSON mode. AI drafts stay off until all three `AI_TWIN_*` values are set. |
@@ -127,7 +124,6 @@ Inspected from [`web/.env.example`](../../web/.env.example), [`web/app/api/auth/
 | `NEXT_PUBLIC_REALTIME_TRANSPORT` | `websocket` (local) / `polling` (Vercel) | No | Selects `websocket` or HTTP `polling` for live quizzes and presence ([`web/lib/websocket-url.ts`](../../web/lib/websocket-url.ts)). |
 | `NEXT_PUBLIC_WS_API_URL` | `""` | Optional | Optional explicit WebSocket base URL when `NEXT_PUBLIC_REALTIME_TRANSPORT=websocket`. |
 | `CSP_CONNECT_SRC` | `""` | Optional | Additional origins appended to Content-Security-Policy `connect-src` in [`web/next.config.js`](../../web/next.config.js). |
-| `NEXT_PUBLIC_SENTRY_DSN` / `SENTRY_DSN` | `""` | Optional | Sentry DSN for client, edge, and server error reporting. |
 
 ---
 
@@ -202,8 +198,5 @@ Both services include multi-stage Dockerfiles ([`bot/Dockerfile`](../../bot/Dock
 docker build -t mathbot-backend:local ./bot
 
 # Build frontend image (Node 24-alpine standalone Next.js build)
-docker build --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN -t mathbot-web:local ./web
+docker build -t mathbot-web:local ./web
 ```
-
-> [!NOTE]
-> [`web/Dockerfile`](../../web/Dockerfile) receives `SENTRY_AUTH_TOKEN` via a BuildKit secret mount (`--secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN`) rather than a `docker build --build-arg` so the token never persists in image layer metadata. The secret is optional when source-map uploads are not needed.

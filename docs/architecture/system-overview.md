@@ -32,7 +32,6 @@ flowchart LR
         DB[("PostgreSQL (Neon in prod, local server in dev)")]
         Img[("Local images/ or S3 Bucket")]
         OAuth["Google OAuth 2.0"]
-        Sentry["Sentry"]
         AI["Optional AI provider (OpenAI-compatible Chat Completions)"]
     end
 
@@ -47,7 +46,6 @@ flowchart LR
     Repos --> Storage
     Storage --> DB
     Routes --> Img
-    Services --> Sentry
     Services -.->|"AI twin drafts (server-side key)"| AI
 ```
 

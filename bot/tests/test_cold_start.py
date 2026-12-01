@@ -7,9 +7,7 @@ and the first response says where the rest went (utils/boot_timing.py).
 Run from bot/: python -m pytest tests/test_cold_start.py
 Needs TEST_DATABASE_URL (see tests/postgres_test_db.py).
 """
-import sys
 import time
-import unittest
 from unittest.mock import patch
 
 import httpx
@@ -123,25 +121,3 @@ class ServerTimingTests(PostgresTestCase):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self._app()), base_url="http://t.test") as client:
             timing = (await client.get("/api/db")).headers["server-timing"]
         self.assertRegex(timing, r"^app;dur=[\d.]+, db-connect;dur=[\d.]+$")
-
-
-class SentryTagTests(unittest.TestCase):
-    def test_requests_do_not_load_sentry_when_it_is_not_set_up(self):
-        app = FastAPI()
-        app.add_middleware(RequestContextMiddleware)
-
-        @app.get("/api/ping")
-        async def ping():
-            return {"ok": True}
-
-        import asyncio
-
-        async def call():
-            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t.test") as client:
-                return await client.get("/api/ping")
-
-        with patch.dict(sys.modules):
-            sys.modules.pop("sentry_sdk", None)
-            response = asyncio.run(call())
-            self.assertNotIn("sentry_sdk", sys.modules)
-        self.assertEqual(response.status_code, 200)
