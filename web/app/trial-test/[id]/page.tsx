@@ -16,10 +16,12 @@ import {
   collectTrialTestAnswers,
   getAnsweredTrialTaskCount,
   getTrialTaskAnswerProgress,
+  getUnfinishedTrialTasks,
   isTrialTaskAnswered,
 } from "@/lib/trial-test-answer";
 import { TrialTestDetails, LessonTask } from "@/types";
 import styles from "./TrialTestWorkspace.module.css";
+import FinishTestDialog from "./_components/FinishTestDialog";
 import { useI18n } from "@/lib/i18n/provider";
 import { timedFetch } from "@/lib/request-timing";
 import { tr } from "@/lib/i18n/translate";
@@ -41,6 +43,8 @@ export default function TrialTestPage() {
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [taskNavigatorOpen, setTaskNavigatorOpen] = useState(false);
+  // «Тестті аяқтау» asks first and reminds of the tasks still without a full answer.
+  const [finishConfirmOpen, setFinishConfirmOpen] = useState(false);
   const taskNavigatorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -432,6 +436,7 @@ export default function TrialTestPage() {
   const currentTask = test.tasks[currentTaskIndex];
   const answeredTasksCount = getAnsweredTrialTaskCount(test.tasks, answers);
   const answerProgress = getTrialTaskAnswerProgress(test.tasks, answers);
+  const unfinishedTasks = getUnfinishedTrialTasks(test.tasks, answers);
 
   return (
     <div className={styles.page}>
@@ -505,7 +510,10 @@ export default function TrialTestPage() {
               </div>
               <button
                 type="button"
-                onClick={handleFinishTest}
+                onClick={() => {
+                  setTaskNavigatorOpen(false);
+                  setFinishConfirmOpen(true);
+                }}
                 disabled={submitting}
                 className={styles.finishButton}
               >
@@ -585,6 +593,20 @@ export default function TrialTestPage() {
       </main>
       <MobileNav currentPage="trial-test" />
       <TaskReportDialog {...report.dialog} />
+      <FinishTestDialog
+        open={finishConfirmOpen && !submitting}
+        unanswered={unfinishedTasks.unanswered}
+        partial={unfinishedTasks.partial}
+        onCancel={() => setFinishConfirmOpen(false)}
+        onConfirm={() => {
+          setFinishConfirmOpen(false);
+          void handleFinishTest();
+        }}
+        onGoToTask={(taskNumber) => {
+          setFinishConfirmOpen(false);
+          setCurrentTaskIndexAndRef(taskNumber - 1);
+        }}
+      />
     </div>
   );
 }

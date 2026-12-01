@@ -119,10 +119,22 @@ test("a student takes a trial test and sees the result", async ({ studentPage: p
   await expect(page).toHaveURL(/\/trial-test\/1$/);
 
   await typeAnswer(page, "3");
-  await page.getByRole("button", { name: "Келесі", exact: true }).click();
+
+  // Finishing with task 2 still unanswered: the dialog asks first and lists it, and its number
+  // goes back to that task. Nothing is sent.
+  await page.getByRole("button", { name: "Тестті аяқтау" }).click();
+  const finish = page.getByRole("alertdialog", { name: "Тестті аяқтайсыз ба?" });
+  await expect(finish).toContainText("Жауап берілмеген тапсырмалар: 1");
+  await expect(finish.getByRole("button", { name: "Бәрібір аяқтау" })).toBeVisible();
+  await finish.getByRole("button", { name: "2-тапсырмаға өту" }).click();
+  await expect(finish).toBeHidden();
+  await expect(page).toHaveURL(/\/trial-test\/1$/);
+
   const task2 = page.getByRole("article", { name: "Тапсырма 2" });
   await task2.getByRole("button", { name: "B 4", exact: true }).click();
   await page.getByRole("button", { name: "Тестті аяқтау" }).click();
+  await expect(finish).toContainText("Барлық тапсырмаға жауап бердіңіз.");
+  await finish.getByRole("button", { name: "Аяқтау", exact: true }).click();
 
   await expect(page).toHaveURL(/\/trial-test\/1\/results/);
   const results = page.getByRole("main");

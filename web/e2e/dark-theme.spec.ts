@@ -206,6 +206,12 @@ test.describe("on a device set to dark", () => {
     await page.getByRole("article", { name: "Тапсырма 2" }).getByRole("button", { name: "B 4", exact: true }).click();
     await snapshot(page, testInfo, "dark-system-trial-task");
     await page.getByRole("button", { name: "Тестті аяқтау" }).click();
+    const finish = page.getByRole("alertdialog", { name: "Тестті аяқтайсыз ба?" });
+    await expect(finish).toBeVisible();
+    const [dialogR, dialogG, dialogB] = await paintedBackground(page, '[role="alertdialog"]');
+    expect((dialogR + dialogG + dialogB) / 3).toBeLessThan(60);
+    await snapshot(page, testInfo, "dark-system-trial-finish");
+    await finish.getByRole("button", { name: "Аяқтау", exact: true }).click();
     await expect(page).toHaveURL(/\/trial-test\/1\/results/);
     await expect(page.getByRole("main").getByText("Тест нәтижесі", { exact: true })).toBeVisible();
     await snapshot(page, testInfo, "dark-system-trial-results");

@@ -1,6 +1,7 @@
 import type { LessonTask } from "@/types";
 import { getTaskAnswerMode } from "./answer-mode";
 import { getTaskMcqCorrectCount, parseMcqAnswerLabels } from "./question-options";
+import { isTaskAnswerComplete } from "./task-answer";
 import { parseWrittenAnswerSlots } from "./written-answer";
 
 export type TrialAnswersMap = Record<number, string>;
@@ -52,6 +53,21 @@ export const getAnsweredTrialTaskCount = (
   tasks: LessonTask[],
   answers: TrialAnswersMap
 ): number => tasks.reduce((count, task) => count + (isTrialTaskAnswered(task, answers[task.id]) ? 1 : 0), 0);
+
+/** Task numbers (1-based) the finish dialog reminds of: no answer at all, or only part of one. */
+export const getUnfinishedTrialTasks = (
+  tasks: LessonTask[],
+  answers: TrialAnswersMap
+): { unanswered: number[]; partial: number[] } => {
+  const unanswered: number[] = [];
+  const partial: number[] = [];
+  tasks.forEach((task, index) => {
+    const value = answers[task.id];
+    if (!isTrialTaskAnswered(task, value)) unanswered.push(index + 1);
+    else if (!isTaskAnswerComplete(task, value)) partial.push(index + 1);
+  });
+  return { unanswered, partial };
+};
 
 export const getTrialTaskAnswerProgress = (
   tasks: LessonTask[],
