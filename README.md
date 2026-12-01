@@ -17,7 +17,7 @@ All project documentation is organized under [`docs/`](docs/) and [`deploy/`](de
 - **[Local Setup Guide](docs/development/setup.md)** — Prerequisites, environment variables (`bot/.env.example`, `web/.env.example`), local installation, bank preview fixture, and Docker builds.
 - **[Development Workflow](docs/development/development-workflow.md)** — Linting, typechecking, build gates, PostgreSQL migrations, backend tests, backup/restore drills, and QA scripts.
 - **[Vercel + Neon Production Deployment](deploy/NEON_VERCEL.md)** — Production configuration, schema migrations on Neon, S3 image uploads, quiz entry quotas, and serverless behavior.
-- **[PostgreSQL Backup & Restore Drill](deploy/POSTGRES_BACKUP_RESTORE.md)** — Snapshot-consistent `pg_dump` / `pg_restore` verification workflow using `bot/scripts/postgres_backup.py`.
+- **[PostgreSQL Backup & Restore](deploy/POSTGRES_BACKUP_RESTORE.md)** — Nightly encrypted, restore-checked backups to Google Drive, and the snapshot-consistent `pg_dump` / `pg_restore` workflow using `bot/scripts/postgres_backup.py`.
 
 ### Reference
 - **[API Overview](docs/api/api-overview.md)** — Complete catalog of FastAPI HTTP/WebSocket endpoints and Next.js API routes, proxy authentication contract, rate limits, and RBAC requirements.
