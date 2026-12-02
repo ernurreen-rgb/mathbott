@@ -6,8 +6,10 @@ daily series follow the admin's clock instead of the server's.
 """
 from typing import Literal
 
-from fastapi import HTTPException, Path
+from fastapi import HTTPException, Path, Request
 
+from routes.quiz_game import quiz_manager
+from utils.quiz import QuizError
 from repositories.statistics_repository import (
     DEFAULT_TZ_OFFSET_MINUTES,
     MAX_TZ_OFFSET_MINUTES,
@@ -105,6 +107,40 @@ def register_statistics_routes(app: FastAPI, db: Database, limiter: Limiter):
         # Other roles see nicknames only; email is personal data.
         return await db.statistics.get_constructor(
             window, exclude_admins=exclude_admins, include_email=bool(admin_user.get("is_super_admin")),
+        )
+
+    @app.get("/api/admin/statistics/quiz-sessions/{session_id}")
+    async def get_quiz_session_analysis(
+        session_id: int = Path(..., gt=0),
+        admin_user: dict = Depends(require_admin_review_manage),
+        db: Database = Depends(get_db),
+    ):
+        # Players' emails are personal data: only super admins see them, as on the other tabs.
+        analysis = await db.statistics.get_quiz_session_analysis(
+            session_id, include_email=bool(admin_user.get("is_super_admin")),
+        )
+        if analysis is None:
+            raise HTTPException(status_code=404, detail="Quiz session not found")
+        return analysis
+
+    @app.post("/api/admin/statistics/quiz-sessions/{session_id}/finish")
+    @limiter.limit("30/minute")
+    async def finish_quiz_session(
+        request: Request,
+        session_id: int = Path(..., gt=0),
+        admin_user: dict = Depends(require_admin_review_manage),
+        db: Database = Depends(get_db),
+    ):
+        """Closes a game its host left open, as the host's «Аяқтау» does; finishing twice is a no-op."""
+        try:
+            await db.quizzes.update_session_status(session_id, "finished")
+        except QuizError as error:
+            raise HTTPException(status_code=404 if error.kind == "not_found" else 409, detail=str(error))
+        stats = await db.quizzes.get_session_stats(session_id)
+        await quiz_manager.broadcast(session_id, {"type": "game_finished", "session_id": session_id, "stats": stats})
+        await quiz_manager.close_session(session_id)
+        return await db.statistics.get_quiz_session_analysis(
+            session_id, include_email=bool(admin_user.get("is_super_admin")),
         )
 
     @app.get("/api/admin/statistics/students/{user_id}/activity")

@@ -15,6 +15,7 @@ from statistics import median
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 import storage as db_driver
+from services.quiz_analysis import analyze_quiz_session
 from settings import get_settings
 from utils.timezone import APP_TZ
 
@@ -1455,6 +1456,62 @@ class StatisticsRepository(BaseRepository):
                 for item in sorted(current, key=lambda item: -item["session_id"])[:RECENT_LIMIT]
             ],
         }
+
+    async def get_quiz_session_analysis(
+        self, session_id: int, *, include_email: bool = False, now: Optional[datetime] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """One live quiz game question by question and player by player; None when it does not exist."""
+        async with self._connection() as db:
+            session_rows = await self._rows(db, """
+                SELECT s.id, s.quiz_id, q.title, host.nickname, s.status, s.settings,
+                       s.created_at, s.started_at, s.finished_at
+                FROM quiz_sessions s
+                JOIN quizzes q ON q.id = s.quiz_id
+                LEFT JOIN users host ON host.id = s.host_id
+                WHERE s.id = ?
+            """, (session_id,))
+            if not session_rows:
+                return None
+            question_rows = await self._rows(db, """
+                SELECT question_id, position, snapshot_json FROM quiz_session_questions
+                WHERE session_id = ? ORDER BY position
+            """, (session_id,))
+            participant_rows = await self._rows(db, """
+                SELECT p.id, p.nickname, p.user_id, u.nickname, u.email, p.score, p.correct_count,
+                       p.is_finished, p.joined_at, p.last_active_at
+                FROM quiz_participants p
+                LEFT JOIN users u ON u.id = p.user_id
+                WHERE p.session_id = ?
+            """, (session_id,))
+            answer_rows = await self._rows(db, """
+                SELECT participant_id, question_id, user_answer, is_correct, time_taken_seconds,
+                       points_awarded, answered_at
+                FROM quiz_answers WHERE session_id = ?
+            """, (session_id,))
+
+        session = dict(zip(
+            ("id", "quiz_id", "title", "host_nickname", "status", "settings", "created_at", "started_at", "finished_at"),
+            session_rows[0],
+        ))
+        questions = []
+        for question_id, position, snapshot in question_rows:
+            try:
+                parsed = json.loads(snapshot) if isinstance(snapshot, str) else dict(snapshot or {})
+            except ValueError:
+                parsed = {}
+            questions.append({"question_id": question_id, "position": position, "snapshot": parsed})
+        participants = [
+            dict(zip(("id", "nickname", "user_id", "account_nickname", "email", "score", "correct_count",
+                      "is_finished", "joined_at", "last_active_at"), row))
+            for row in participant_rows
+        ]
+        answers = [
+            dict(zip(("participant_id", "question_id", "user_answer", "is_correct", "time_taken_seconds",
+                      "points_awarded", "answered_at"), row))
+            for row in answer_rows
+        ]
+        return analyze_quiz_session(session, questions, participants, answers,
+                                    now=now, include_email=include_email)
 
     async def get_constructor(
         self,

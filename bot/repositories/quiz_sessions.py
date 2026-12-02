@@ -8,7 +8,7 @@ import storage as db_driver
 from settings import get_settings
 
 from utils.admin_roles import is_content_admin
-from utils.quiz import (QuizError, token_hash, public_participant, public_question,
+from utils.quiz import (QUIZ_STALE_HOURS, QuizError, token_hash, public_participant, public_question,
                         answer_result, answer_in_time, check_question_answer, calculate_speed_points)
 
 
@@ -124,6 +124,21 @@ class QuizSessionsMixin:
             else:
                 raise QuizError('conflict', 'Invalid session status transition')
         return await self.get_session_by_id(session_id)
+
+    async def finish_stale_sessions(self, idle_hours: int = QUIZ_STALE_HOURS) -> List[int]:
+        """Finish lobby and running games with no join, start or answer for idle_hours."""
+        async with self._write_transaction() as db:
+            async with db.execute(
+                """UPDATE quiz_sessions s SET status = 'finished', finished_at = mathbot_datetime('now')
+                   WHERE s.status IN ('lobby', 'in_progress')
+                     AND GREATEST(s.created_at, s.started_at,
+                                  (SELECT MAX(p.last_active_at) FROM quiz_participants p WHERE p.session_id = s.id),
+                                  (SELECT MAX(a.answered_at) FROM quiz_answers a WHERE a.session_id = s.id))
+                         < mathbot_datetime('now', '-' || ? || ' hours')
+                   RETURNING s.id""",
+                (max(1, int(idle_hours)),),
+            ) as cursor:
+                return sorted(int(row[0]) for row in await cursor.fetchall())
 
     DEFAULT_AVATARS = (
         '#f3f4f6:barys', '#f3f4f6:fox', '#f3f4f6:wolf', '#f3f4f6:eagle',

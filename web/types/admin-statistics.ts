@@ -468,3 +468,84 @@ export interface StatisticsByTab {
   quizzes: StatisticsQuizzes;
   "task-builder": StatisticsConstructor;
 }
+
+/** One live quiz game, question by question and player by player (/admin/statistics/quizzes/[sessionId]). */
+export interface QuizSessionAnalysis {
+  session: {
+    session_id: number;
+    quiz_id: number;
+    title: string;
+    host_nickname: string | null;
+    status: string;
+    shuffle_questions: boolean;
+    created_at: string | null;
+    started_at: string | null;
+    finished_at: string | null;
+    last_activity_at: string | null;
+    /** Still open but untouched for `thresholds.stale_hours`: the nightly run will close it. */
+    stale: boolean;
+  };
+  summary: {
+    questions: number;
+    players: number;
+    guests: number;
+    finished_players: number;
+    answers: number;
+    correct: number;
+    accuracy: number | null;
+    timeouts: number;
+    late: number;
+    median_time_seconds: number | null;
+    guessing_players: number;
+    first_answer_at: string | null;
+    last_answer_at: string | null;
+  };
+  thresholds: { fast_answer_seconds: number; guess_fast_share: number; guess_min_answers: number; stale_hours: number };
+  questions: Array<{
+    question_id: number;
+    position: number;
+    question_text: string;
+    question_type: string;
+    time_limit_seconds: number;
+    options: Array<{ id: string; text: string }>;
+    correct_answer: string;
+    answers: number;
+    correct: number;
+    accuracy: number | null;
+    median_time_seconds: number | null;
+    timeouts: number;
+    late: number;
+    choices: Array<{ id: string; text: string; count: number; correct: boolean }>;
+    other_answers: Array<{ answer: string; count: number; correct: boolean }>;
+  }>;
+  players: Array<{
+    participant_id: number;
+    rank: number;
+    nickname: string;
+    user_id: number | null;
+    account_nickname: string | null;
+    /** Super admins only. */
+    email?: string | null;
+    score: number;
+    answers: number;
+    correct: number;
+    accuracy: number | null;
+    is_finished: boolean;
+    median_time_seconds: number | null;
+    fast_answers: number;
+    late: number;
+    timeouts: number;
+    guessing: boolean;
+    joined_at: string | null;
+    duration_seconds: number | null;
+  }>;
+  answers: Array<{
+    participant_id: number;
+    question_id: number;
+    answer: string;
+    timeout: boolean;
+    correct: boolean;
+    time_seconds: number;
+    points: number;
+  }>;
+}

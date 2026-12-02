@@ -27,6 +27,13 @@ def token_hash(token: str) -> str:
 ANSWER_GRACE_SECONDS = 2.0
 
 
+# The client sends this when a question's time runs out without an answer.
+TIMEOUT_ANSWER = "__timeout__"
+# A game nobody has touched for this long is closed by the nightly maintenance run: hosts often
+# open the next game without pressing «Аяқтау», and an open game keeps its PIN and its results.
+QUIZ_STALE_HOURS = 6
+
+
 def answer_in_time(time_limit: int, time_taken: float) -> bool:
     return time_taken < max(1.0, float(time_limit)) + ANSWER_GRACE_SECONDS
 

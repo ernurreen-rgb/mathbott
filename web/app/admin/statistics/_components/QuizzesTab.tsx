@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { StatisticsQuizzes } from "@/types";
 import styles from "../Statistics.module.css";
 import { BucketChart, type ChartRow } from "./charts";
@@ -77,7 +78,8 @@ export default function QuizzesTab({ data }: { data: StatisticsQuizzes }) {
       </Card>
     </div>
 
-    <Card title="Соңғы сессиялар" hint="Осы кезеңдегі ең соңғы 20 сессия.">
+    <Card title="Соңғы сессиялар" hint="Осы кезеңдегі ең соңғы 20 сессия. Атауын басып, ойынның толық талдауын ашыңыз.">
+
       {!data.recent.length ? <Empty>Бұл кезеңде квиз өткізілмеген.</Empty> : (
         <div className={styles.tableWrap}>
           <table className={styles.table} style={{ minWidth: 720 }}>
@@ -88,7 +90,10 @@ export default function QuizzesTab({ data }: { data: StatisticsQuizzes }) {
             <tbody>
               {data.recent.map((session) => (
                 <tr key={session.session_id}>
-                  <td className={styles.cellMain}>{session.title}</td>
+                  <td className={styles.cellMain}>
+                    <Link href={`/admin/statistics/quizzes/${session.session_id}`}>{session.title}</Link>
+                    <div className={styles.cellSub}>Ойын #{session.session_id}</div>
+                  </td>
                   <td>{session.host_nickname || <span className={styles.muted}>—</span>}</td>
                   <td><span className={styles.badge} data-tone={session.status === "finished" ? "good" : session.status === "in_progress" ? "accent" : undefined}>
                     {QUIZ_STATUS_LABELS[session.status] || session.status}

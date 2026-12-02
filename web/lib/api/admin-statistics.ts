@@ -1,5 +1,5 @@
 import { apiPath, fetchWithErrorHandling, type FetchResult } from "./client";
-import type { StatisticsByTab, StatisticsPeriodKey, StatisticsStudentActivity, StatisticsTab } from "@/types";
+import type { QuizSessionAnalysis, StatisticsByTab, StatisticsPeriodKey, StatisticsStudentActivity, StatisticsTab } from "@/types";
 
 export type AdminStatisticsQuery = {
   period: StatisticsPeriodKey;
@@ -35,5 +35,29 @@ export async function getAdminStudentActivity(
   return fetchWithErrorHandling<StatisticsStudentActivity>(
     `${apiPath(`admin/statistics/students/${userId}/activity`)}?${params.toString()}`,
     { cache: "no-store" },
+  );
+}
+
+/** One live quiz game, question by question and player by player. */
+export async function getAdminQuizSessionAnalysis(
+  sessionId: number,
+  email: string,
+): Promise<FetchResult<QuizSessionAnalysis>> {
+  const params = new URLSearchParams({ email });
+  return fetchWithErrorHandling<QuizSessionAnalysis>(
+    `${apiPath(`admin/statistics/quiz-sessions/${sessionId}`)}?${params.toString()}`,
+    { cache: "no-store" },
+  );
+}
+
+/** Closes a game its host left open; returns the game's breakdown afterwards. */
+export async function finishAdminQuizSession(
+  sessionId: number,
+  email: string,
+): Promise<FetchResult<QuizSessionAnalysis>> {
+  const params = new URLSearchParams({ email });
+  return fetchWithErrorHandling<QuizSessionAnalysis>(
+    `${apiPath(`admin/statistics/quiz-sessions/${sessionId}/finish`)}?${params.toString()}`,
+    { method: "POST" },
   );
 }
