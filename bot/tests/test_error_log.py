@@ -1,4 +1,4 @@
-"""Admin error log: API and browser errors grouped in error_log (migration 0028, /admin/errors).
+"""Admin error log: API and browser errors grouped in error_log (migration 0028, /admin/ops?tab=errors).
 
 Run from bot/: python -m pytest tests/test_error_log.py
 The database tests need TEST_DATABASE_URL (see tests/postgres_test_db.py); the scrubbing tests do not.
@@ -179,6 +179,14 @@ class ErrorLogTests(PostgresTestCase):
             self.assertEqual((await client.post("/api/admin/errors/not-a-key/resolve",
                                                 params={"email": ADMIN})).status_code, 422)
             self.assertEqual((await client.get("/api/admin/errors", params={"email": ADMIN, "source": "db"})).status_code, 422)
+            self.assertEqual((await client.get("/api/admin/errors", params={"email": ADMIN, "limit": 0})).status_code, 422)
+
+    async def test_the_tile_asks_for_counts_only(self):
+        for name in ("TypeError", "RangeError", "SyntaxError"):
+            await self._record(name=name)
+        async with self._client() as client:
+            tile = (await client.get("/api/admin/errors", params={"email": ADMIN, "limit": 1})).json()
+        self.assertEqual((len(tile["errors"]), tile["totals"]), (1, {"open": 3, "resolved": 0}))
 
     async def test_only_reviewers_and_super_admins_see_the_log(self):
         await self._record()

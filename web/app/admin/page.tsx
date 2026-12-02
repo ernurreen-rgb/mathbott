@@ -115,12 +115,6 @@ export default function AdminPage() {
         section: "review",
       },
       {
-        title: "Жүйе қателері",
-        href: "/admin/errors",
-        icon: "alert",
-        section: "review",
-      },
-      {
         title: "Рөлдерді басқару",
         href: "/admin/roles",
         icon: "shield",

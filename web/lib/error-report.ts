@@ -1,5 +1,5 @@
 /**
- * Errors in students' browsers, sent to the admin error log (/admin/errors, bot/routes/client_errors.py).
+ * Errors in students' browsers, sent to the admin error log (/admin/ops?tab=errors, bot/routes/client_errors.py).
  *
  * Reports go straight to the API through the site's proxy with keepalive, like request timings.
  * A page sends at most MAX_REPORTS_PER_PAGE reports and each distinct error once, so a broken

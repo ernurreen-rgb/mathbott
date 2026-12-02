@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ErrorLogEntry, ErrorLogList, ErrorLogSource, ErrorLogStatus } from "@/types";
 import styles from "../../statistics/Statistics.module.css";
-import own from "../Errors.module.css";
+import own from "./ErrorLog.module.css";
 import { formatAgo, formatDateTime, formatNumber } from "../../statistics/_components/format";
 import { Card, Empty, Sparkline } from "../../statistics/_components/primitives";
 
@@ -83,7 +83,7 @@ export default function ErrorLogView({ data, source, status, onSource, onStatus,
   return <>
     <header className={styles.header}>
       <div>
-        <h1 className={styles.title}>Жүйе қателері</h1>
+        <h2 className={own.heading}>Жүйе қателері</h2>
         <p className={styles.subtitle}>
           API мен оқушылар браузеріндегі қателер. Бірдей қателер бір жолға біріктіріледі:{" "}
           <strong>{formatNumber(data.totals.open)} ашық</strong>, {formatNumber(data.totals.resolved)} шешілген.

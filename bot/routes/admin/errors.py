@@ -1,5 +1,5 @@
 """
-Admin error log (/admin/errors): grouped API and browser errors, and marking them fixed.
+Admin error log (/admin/ops?tab=errors): grouped API and browser errors, and marking them fixed.
 """
 from typing import Literal
 
@@ -15,10 +15,11 @@ def register_errors_routes(app: FastAPI, db: Database, limiter: Limiter):
     async def list_errors(
         source: Literal["all", "server", "client"] = Query("all"),
         status: Literal["open", "resolved", "all"] = Query("open"),
+        limit: int = Query(200, ge=1, le=500),
         admin_user: dict = Depends(require_admin_review_manage),
         db: Database = Depends(get_db),
     ):
-        return await db.errors.list_errors(source=None if source == "all" else source, status=status)
+        return await db.errors.list_errors(source=None if source == "all" else source, status=status, limit=limit)
 
     @app.post("/api/admin/errors/{fingerprint}/resolve")
     @limiter.limit("60/minute")

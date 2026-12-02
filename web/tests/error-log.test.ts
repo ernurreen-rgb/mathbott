@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import ErrorLogView from "@/app/admin/errors/_components/ErrorLogView";
+import ErrorLogView from "@/app/admin/ops/_components/ErrorLogView";
 import {
   buildReport,
   describeError,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/error-report";
 import type { ErrorLogEntry, ErrorLogList } from "@/types";
 
-// Browser errors sent to the admin error log, and the log page itself (/admin/errors).
+// Browser errors sent to the admin error log, and the log itself (the «Қателер» tab of /admin/ops?tab=errors).
 
 describe("which browser errors are reported", () => {
   it("describes errors, strings and other thrown values", () => {

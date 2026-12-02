@@ -1,12 +1,13 @@
 import { apiPath, fetchWithErrorHandling, type FetchResult } from "./client";
 import type { ErrorLogList, ErrorLogSource, ErrorLogStatus } from "@/types";
 
-/** Grouped API and browser errors for /admin/errors. */
+/** Grouped API and browser errors for the «Қателер» tab of /admin/ops; limit 1 gives just the counts. */
 export async function getAdminErrors(
   email: string,
-  { source, status }: { source: ErrorLogSource; status: ErrorLogStatus },
+  { source, status, limit }: { source: ErrorLogSource; status: ErrorLogStatus; limit?: number },
 ): Promise<FetchResult<ErrorLogList>> {
   const params = new URLSearchParams({ email, source, status });
+  if (limit) params.set("limit", String(limit));
   return fetchWithErrorHandling<ErrorLogList>(`${apiPath("admin/errors")}?${params.toString()}`, { cache: "no-store" });
 }
 

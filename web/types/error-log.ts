@@ -1,4 +1,4 @@
-/** One group of identical errors in the admin error log (/admin/errors). */
+/** One group of identical errors in the admin error log (/admin/ops?tab=errors). */
 export interface ErrorLogEntry {
   fingerprint: string;
   source: "server" | "client";

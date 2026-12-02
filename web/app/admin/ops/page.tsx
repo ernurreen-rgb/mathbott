@@ -21,6 +21,7 @@ import {
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import {
+  getAdminErrors,
   getAdminOpsBackups,
   getAdminOpsHealthSummary,
   getAdminOpsHealthTimeseries,
@@ -29,13 +30,21 @@ import {
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { useAdminPageAccess } from "@/lib/use-admin-page-access";
 import BackupStatusCard from "./_components/BackupStatusCard";
+import ErrorLogTab from "./_components/ErrorLogTab";
 import type {
   BackupStatus,
+  ErrorLogList,
   OpsHealthSummary,
   OpsHealthTimeseriesPoint,
   OpsIncident,
   OpsTimeseriesRange,
 } from "@/types";
+
+type OpsTab = "health" | "errors";
+const TABS: Array<{ key: OpsTab; label: string }> = [
+  { key: "health", label: "Денсаулық" },
+  { key: "errors", label: "Қателер" },
+];
 
 const RANGE_TO_STEP: Record<OpsTimeseriesRange, "1m" | "5m" | "1h"> = {
   "1h": "1m",
@@ -76,6 +85,31 @@ export default function AdminOpsPage() {
   const [backups, setBackups] = useState<BackupStatus | null>(null);
   const [backupsError, setBackupsError] = useState<string | null>(null);
   const [backupsLoading, setBackupsLoading] = useState(false);
+  const [tab, setTab] = useState<OpsTab>("health");
+  const [tabReady, setTabReady] = useState(false);
+  const [errorTotals, setErrorTotals] = useState<ErrorLogList["totals"] | null>(null);
+  const [errorsRefresh, setErrorsRefresh] = useState(0);
+
+  // ?tab=errors opens the error log (old /admin/errors links redirect here).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "errors") setTab("errors");
+    setTabReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!tabReady) return;
+    const url = new URL(window.location.href);
+    if (tab === "errors") url.searchParams.set("tab", "errors");
+    else url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [tab, tabReady]);
+
+  // Only the counts, for the tile: the list itself loads in the tab.
+  const loadErrorTotals = useCallback(async () => {
+    if (!email) return;
+    const { data } = await getAdminErrors(email, { source: "all", status: "open", limit: 1 });
+    if (data) setErrorTotals(data.ready ? data.totals : null);
+  }, [email]);
 
   // Backups change once a night: loaded on open and on «Жаңарту», not on the 30-second refresh.
   const loadBackups = useCallback(async () => {
@@ -134,16 +168,20 @@ export default function AdminOpsPage() {
   }, [status, email, load, router, accessLoading, allowed]);
 
   useEffect(() => {
-    if (allowed && email) void loadBackups();
-  }, [allowed, email, loadBackups]);
+    if (allowed && email) {
+      void loadBackups();
+      void loadErrorTotals();
+    }
+  }, [allowed, email, loadBackups, loadErrorTotals]);
 
+  // The health charts refresh every 30 s while they are on screen.
   useEffect(() => {
-    if (!allowed || !email) return;
+    if (!allowed || !email || tab !== "health") return;
     const id = setInterval(() => {
       void load(true);
     }, 30_000);
     return () => clearInterval(id);
-  }, [allowed, email, load]);
+  }, [allowed, email, load, tab]);
 
   const statusBadgeClass = useMemo(() => {
     switch (summary?.service_status) {
@@ -201,8 +239,13 @@ export default function AdminOpsPage() {
               </Link>
               <button
                 onClick={() => {
+                  if (tab === "errors") {
+                    setErrorsRefresh((value) => value + 1);
+                    return;
+                  }
                   void load(true);
                   void loadBackups();
+                  void loadErrorTotals();
                 }}
                 className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
               >
@@ -211,13 +254,43 @@ export default function AdminOpsPage() {
             </div>
           </div>
 
+          <div role="tablist" aria-label="Бөлім" className="inline-flex rounded-xl border border-white/40 bg-white/70 p-1">
+            {TABS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.key}
+                onClick={() => setTab(item.key)}
+                className={`rounded-lg px-4 py-2 text-sm font-medium ${
+                  tab === item.key ? "bg-blue-600 text-white" : "text-gray-700 hover:bg-white"
+                }`}
+              >
+                {item.label}
+                {item.key === "errors" && errorTotals && errorTotals.open > 0 ? (
+                  <span
+                    className={`ml-2 inline-flex min-w-[1.5rem] justify-center rounded-full px-1.5 text-xs ${
+                      tab === item.key ? "bg-white/25 text-white" : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {errorTotals.open}
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+
+          {tab === "errors" ? (
+            <ErrorLogTab email={email} onTotals={setErrorTotals} refreshKey={errorsRefresh} />
+          ) : (
+          <>
           {error ? (
             <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
               {error}
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4">
             <KpiCard
               label="Service"
               value={summary?.service_status || "-"}
@@ -236,6 +309,19 @@ export default function AdminOpsPage() {
             <KpiCard label="5m Error Rate" value={fmtPercent(summary?.error_rate_5m || 0)} />
             <KpiCard label="5m P95" value={fmtMs(summary?.p95_ms_5m || 0)} />
             <KpiCard label="Open Incidents" value={String(summary?.open_incidents || 0)} />
+            <button
+              type="button"
+              onClick={() => setTab("errors")}
+              className="text-left rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+              aria-label={`Ашық қателер: ${errorTotals ? errorTotals.open : "белгісіз"}. Журналды ашу`}
+            >
+              <KpiCard
+                label="Ашық қателер"
+                value={errorTotals ? String(errorTotals.open) : "-"}
+                extra="Журналды ашу →"
+                valueClass={errorTotals && errorTotals.open > 0 ? "text-red-700" : ""}
+              />
+            </button>
           </div>
 
           <BackupStatusCard status={backups} error={backupsError} loading={backupsLoading} />
@@ -378,6 +464,8 @@ export default function AdminOpsPage() {
               </div>
             )}
           </div>
+          </>
+          )}
         </div>
       </main>
     </div>

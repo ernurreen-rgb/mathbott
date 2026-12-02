@@ -219,7 +219,7 @@ keys the feature stays off: turning the switch on shows an error and the cron
 sends nothing. `VAPID_SUBJECT` (default `https://qazmath.vercel.app`)
 identifies the sender to the push services.
 
-## Error log (`/admin/errors`)
+## Error log (`/admin/ops`, «Қателер» tab)
 
 Since Sentry was removed (1 December 2026) errors are kept in the API's own database
 (migration `0028_error_log`). The API middleware records every unhandled exception

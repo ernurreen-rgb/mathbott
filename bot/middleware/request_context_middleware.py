@@ -55,7 +55,7 @@ def _sanitize_request_id(raw_value: str | None) -> str:
 
 
 async def _record_unhandled_error(request: Request, exc: Exception, request_id: str) -> None:
-    """Adds the error to the admin error log (/admin/errors). Best effort: never raises, never waits long."""
+    """Adds the error to the admin error log (/admin/ops?tab=errors). Best effort: never raises, never waits long."""
     errors = getattr(getattr(request.app.state, "db", None), "errors", None)
     if errors is None:
         return

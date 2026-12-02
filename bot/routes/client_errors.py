@@ -1,5 +1,5 @@
 """
-Errors students' browsers hit (web/lib/error-report.ts), for the admin error log (/admin/errors).
+Errors students' browsers hit (web/lib/error-report.ts), for the admin error log (/admin/ops?tab=errors).
 
 Guests may report too (quiz players without an account). Each page sends at most a few reports,
 and the endpoint is rate limited, so a broken page cannot flood the table.
