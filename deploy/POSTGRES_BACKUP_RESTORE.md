@@ -114,6 +114,12 @@ created, not the rest of the Drive. A failed run sends GitHub's failed-workflow 
 turns off scheduled workflows in a public repository after 60 days without activity; turn it
 back on from the Actions page if that happens.
 
+The **Резервтік көшірме** block on `/admin/ops` shows the latest run (result, start, length, a
+link to it), the last successful backup, and a warning when the latest run failed or no backup
+has succeeded for 36 hours. The API reads the runs from the public GitHub API
+([`bot/services/backup_status.py`](../bot/services/backup_status.py)) and keeps the answer for
+10 minutes; `GITHUB_API_TOKEN` on the API project is optional.
+
 ### One-time setup
 
 On a computer with `gh` signed in to the repository:

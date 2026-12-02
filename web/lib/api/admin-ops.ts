@@ -1,5 +1,5 @@
 import { apiPath, fetchWithErrorHandling } from "./client";
-import { OpsHealthSummary, OpsHealthTimeseriesResponse, OpsIncidentListResponse, OpsTimeseriesRange, OpsTimeseriesStep } from "@/types";
+import { BackupStatus, OpsHealthSummary, OpsHealthTimeseriesResponse, OpsIncidentListResponse, OpsTimeseriesRange, OpsTimeseriesStep } from "@/types";
 
 
 export async function getAdminOpsHealthSummary(
@@ -45,5 +45,15 @@ export async function getAdminOpsIncidents(
   query.set("offset", String(params?.offset ?? 0));
   return fetchWithErrorHandling<OpsIncidentListResponse>(
     `${apiPath("admin/ops/incidents")}?${query.toString()}`
+  );
+}
+
+
+/** Nightly backup runs from GitHub Actions; the API caches GitHub's answer for 10 minutes. */
+export async function getAdminOpsBackups(
+  email: string
+): Promise<{ data: BackupStatus | null; error: string | null }> {
+  return fetchWithErrorHandling<BackupStatus>(
+    `${apiPath("admin/ops/backups")}?email=${encodeURIComponent(email)}`
   );
 }

@@ -101,6 +101,7 @@ Defined and validated in [`bot/settings.py`](../../bot/settings.py) (`Settings`)
 | `AI_TWIN_API_KEY` | `""` | With AI drafts | API key of that provider; stays on the server. |
 | `AI_TWIN_MODEL` | `""` | With AI drafts | Model id with JSON mode. AI drafts stay off until all three `AI_TWIN_*` values are set. |
 | `AI_TWIN_TIMEOUT_SECONDS` | `45` | Optional | Provider request timeout (`5`–`55`), kept under the 60-second Vercel function limit. |
+| `GITHUB_API_TOKEN` | `""` | Optional | Token for the GitHub API call behind the nightly backup status on `/admin/ops` (`bot/services/backup_status.py`). Not needed for the public repository; raises the limit from 60 calls an hour per IP. |
 | `OPS_HEALTH_SAMPLE_RETENTION_DAYS` | `30` | No | Retention window for `ops_health_samples`. |
 | `OPS_INCIDENT_RETENTION_DAYS` | `365` | No | Retention window for resolved rows in `ops_incidents`. |
 | `PAGE_VISIT_RETENTION_DAYS` | `90` | No | Days of student activity records kept: page visits (`user_page_visits`) for admin statistics and streak reminder offers (`reminder_prompt_events`). The daily `/api/maintenance` run deletes older rows; `users.last_seen_path` is kept. |

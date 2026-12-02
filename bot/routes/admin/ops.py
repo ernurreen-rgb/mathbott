@@ -20,6 +20,7 @@ from .common import (
     require_admin_review_manage,
     timezone,
 )
+from services.backup_status import get_backup_status
 
 def register_ops_routes(app: FastAPI, db: Database, limiter: Limiter):
     # Ops / Production health
@@ -56,6 +57,13 @@ def register_ops_routes(app: FastAPI, db: Database, limiter: Limiter):
             "open_incidents": int(open_incidents),
             "updated_at": sample.get("collected_at") or datetime.now(timezone.utc).isoformat(),
         }
+
+    @app.get("/api/admin/ops/backups")
+    async def get_admin_ops_backups(
+        admin_user: dict = Depends(require_admin_review_manage),
+    ):
+        # Last nightly backups from GitHub Actions; cached in memory, see services/backup_status.py.
+        return await get_backup_status()
 
     @app.get("/api/admin/ops/health/timeseries")
     async def get_admin_ops_health_timeseries(

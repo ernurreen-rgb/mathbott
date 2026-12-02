@@ -21,13 +21,16 @@ import {
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import {
+  getAdminOpsBackups,
   getAdminOpsHealthSummary,
   getAdminOpsHealthTimeseries,
   getAdminOpsIncidents,
 } from "@/lib/api";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { useAdminPageAccess } from "@/lib/use-admin-page-access";
+import BackupStatusCard from "./_components/BackupStatusCard";
 import type {
+  BackupStatus,
   OpsHealthSummary,
   OpsHealthTimeseriesPoint,
   OpsIncident,
@@ -70,6 +73,19 @@ export default function AdminOpsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [backups, setBackups] = useState<BackupStatus | null>(null);
+  const [backupsError, setBackupsError] = useState<string | null>(null);
+  const [backupsLoading, setBackupsLoading] = useState(false);
+
+  // Backups change once a night: loaded on open and on «Жаңарту», not on the 30-second refresh.
+  const loadBackups = useCallback(async () => {
+    if (!email) return;
+    setBackupsLoading(true);
+    const { data, error: backupsLoadError } = await getAdminOpsBackups(email);
+    if (data) setBackups(data);
+    setBackupsError(backupsLoadError);
+    setBackupsLoading(false);
+  }, [email]);
 
   const load = useCallback(
     async (silent: boolean = false) => {
@@ -116,6 +132,10 @@ export default function AdminOpsPage() {
       void load(false);
     }
   }, [status, email, load, router, accessLoading, allowed]);
+
+  useEffect(() => {
+    if (allowed && email) void loadBackups();
+  }, [allowed, email, loadBackups]);
 
   useEffect(() => {
     if (!allowed || !email) return;
@@ -180,7 +200,10 @@ export default function AdminOpsPage() {
                 Артқа
               </Link>
               <button
-                onClick={() => void load(true)}
+                onClick={() => {
+                  void load(true);
+                  void loadBackups();
+                }}
                 className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
               >
                 {refreshing ? "Жаңартылуда..." : "Жаңарту"}
@@ -214,6 +237,8 @@ export default function AdminOpsPage() {
             <KpiCard label="5m P95" value={fmtMs(summary?.p95_ms_5m || 0)} />
             <KpiCard label="Open Incidents" value={String(summary?.open_incidents || 0)} />
           </div>
+
+          <BackupStatusCard status={backups} error={backupsError} loading={backupsLoading} />
 
           <div className="glass rounded-2xl border border-white/30 p-4">
             <div className="flex flex-wrap items-center gap-3 mb-4">

@@ -110,6 +110,7 @@ Implemented in [`bot/routes/admin/bank.py`](../../bot/routes/admin/bank.py), [`b
   - "Әкімшілерсіз" leaves admin accounts out of every figure except quizzes. Every chart has a table view; every KPI has a definition behind its info button.
 - **Ops Health Monitor** (`/admin/ops`, [`bot/routes/admin/ops.py`](../../bot/routes/admin/ops.py)):
   - CSV/JSON exports (`/api/export/admin/stats`), rolling latency/error metrics (`ops_health_samples`), deduplicated incidents (`ops_incidents`).
+  - **Резервтік көшірме**: the nightly database backup from GitHub Actions (`GET /api/admin/ops/backups`, [`bot/services/backup_status.py`](../../bot/services/backup_status.py)): latest run with result, start, length and link, the last successful backup, and a warning after a failed run or 36 hours without a successful backup. GitHub's answer is cached for 10 minutes; when GitHub cannot be reached the block says the status is unknown.
 - **Mistake Analytics** (`/admin/mistakes`): first-attempt mistakes by task, topic and student, with review outcomes and twin coverage (see [section 9](#9-mistake-review-twin-tasks-ai-drafts--mistake-analytics)).
 
 ---

@@ -59,3 +59,40 @@ export interface OpsIncidentListResponse {
   offset: number;
   has_more: boolean;
 }
+
+
+/** One run of the nightly backup workflow (GET /api/admin/ops/backups). */
+export interface BackupRun {
+  id: number | null;
+  run_number: number | null;
+  result: "success" | "failure" | "running" | "cancelled";
+  status: string | null;
+  conclusion: string | null;
+  event: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_seconds: number | null;
+  html_url: string | null;
+}
+
+
+export type BackupWarning = "latest_failed" | "no_recent_success" | "no_runs";
+
+
+export type BackupSourceError = "unreachable" | "rate_limited" | "not_found" | "bad_response";
+
+
+export interface BackupStatus {
+  /** "unknown": GitHub gave no usable answer and there is nothing recent to show. */
+  state: "ok" | "warning" | "unknown";
+  warnings: BackupWarning[];
+  latest_run: BackupRun | null;
+  last_success: BackupRun | null;
+  hours_since_success: number | null;
+  stale_after_hours: number;
+  runs_checked: number;
+  workflow_url: string;
+  /** Set when the last call to GitHub failed; the rest is then from the call before (checked_at). */
+  source_error: BackupSourceError | null;
+  checked_at: string | null;
+}

@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     vapid_private_key: str = ""
     vapid_subject: str = "https://qazmath.vercel.app"
 
+    # Optional token for the GitHub API (backup status on /admin/ops). The repository is public,
+    # so it is not needed; with it the limit is 5000 calls an hour instead of 60 per IP.
+    github_api_token: str = ""
+
     # Ops monitor retention
     ops_health_sample_retention_days: int = 30
     ops_incident_retention_days: int = 365
@@ -161,6 +165,7 @@ class Settings(BaseSettings):
         "vapid_public_key",
         "vapid_private_key",
         "vapid_subject",
+        "github_api_token",
         "database_url",
         "database_migration_url",
         mode="before",
