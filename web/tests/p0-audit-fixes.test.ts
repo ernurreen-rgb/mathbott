@@ -106,7 +106,7 @@ describe("P0 audit fixes (frontend)", () => {
     expect(pathRequiresProxyUserEmail(["user", "web", "language"], "POST")).toBe(true);
 
     // Optional identity forwarding covers modules, lessons, tasks, trial-tests, and quizzes.
-    for (const root of ["modules", "lessons", "tasks", "trial-tests", "quizzes", "quiz-sessions"]) {
+    for (const root of ["modules", "lessons", "tasks", "trial-tests", "quizzes", "quiz-sessions", "client-timings", "client-errors"]) {
       expect(pathSupportsOptionalProxyIdentity([root, "1"])).toBe(true);
     }
   });

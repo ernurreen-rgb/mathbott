@@ -19,6 +19,7 @@ const SENSITIVE_PREFIXES = [
 
 const OPTIONAL_IDENTITY_ROOTS = new Set([
   "client-timings",
+  "client-errors",
   "quizzes",
   "quiz-sessions",
   "modules",

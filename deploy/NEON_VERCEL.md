@@ -218,6 +218,22 @@ keys the feature stays off: turning the switch on shows an error and the cron
 sends nothing. `VAPID_SUBJECT` (default `https://qazmath.vercel.app`)
 identifies the sender to the push services.
 
+## Error log (`/admin/errors`)
+
+Since Sentry was removed (1 December 2026) errors are kept in the API's own database
+(migration `0028_error_log`). The API middleware records every unhandled exception
+(`source = 'server'`); students' browsers send uncaught errors, unhandled promise
+rejections and errors caught by React error boundaries to `POST /api/client-errors`
+(`web/lib/error-report.ts`, at most 5 per page, extension and browser noise dropped,
+`source = 'client'`). Identical errors share one row in `error_log`: the fingerprint
+ignores numbers in the message and ids in the path, `count` and the latest occurrence
+are updated, and `error_log_days` keeps the count per UTC day. Messages, paths and
+stacks lose emails, tokens and secret query values before they are stored
+(`bot/utils/error_scrub.py`). Reviewers and super admins mark a group fixed; a new
+occurrence opens it again. Groups not seen for `ERROR_LOG_RETENTION_DAYS` (30) days
+are deleted by the daily maintenance run. Before the migration is applied the API
+works and the page says the log is not set up yet.
+
 ## Request timings from students' devices
 
 The servers only see their own part of a request. To find where a slow lesson

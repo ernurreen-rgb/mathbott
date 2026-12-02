@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { tr } from "@/lib/i18n/translate";
+import { reportClientError } from "@/lib/error-report";
 
 interface Props {
   children: ReactNode;
@@ -27,6 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
+    reportClientError(error, "react", errorInfo.componentStack || "");
   }
 
   render() {

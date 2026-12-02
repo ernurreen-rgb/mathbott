@@ -3,9 +3,12 @@ Middleware to set request_id context and emit request lifecycle logs.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
+import os
 import re
 import time
+import traceback
 from uuid import uuid4
 
 from fastapi import HTTPException, Request
@@ -51,6 +54,21 @@ def _sanitize_request_id(raw_value: str | None) -> str:
     return str(uuid4())
 
 
+async def _record_unhandled_error(request: Request, exc: Exception, request_id: str) -> None:
+    """Adds the error to the admin error log (/admin/errors). Best effort: never raises, never waits long."""
+    errors = getattr(getattr(request.app.state, "db", None), "errors", None)
+    if errors is None:
+        return
+    try:
+        await asyncio.wait_for(errors.record(
+            source="server", name=type(exc).__name__, message=str(exc), path=request.url.path,
+            method=request.method, stack="".join(traceback.format_exception(exc))[-4000:],
+            release=os.environ.get("VERCEL_GIT_COMMIT_SHA", "")[:12], request_id=request_id,
+        ), timeout=3.0)
+    except Exception:
+        logger.warning("error_log_unavailable", exc_info=True)
+
+
 class RequestContextMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         request_id = _sanitize_request_id(request.headers.get("X-Request-ID"))
@@ -77,7 +95,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
         except HTTPException as exc:
             response = await http_exception_handler(request, exc)
-        except Exception:
+        except Exception as exc:
             duration_ms = round((time.perf_counter() - start) * 1000.0, 2)
             logger.exception(
                 "request_error",
@@ -91,6 +109,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                     }
                 },
             )
+            await _record_unhandled_error(request, exc, request_id)
             raise
         finally:
             storage.connect_timings.reset(connects_token)

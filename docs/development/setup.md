@@ -106,6 +106,7 @@ Defined and validated in [`bot/settings.py`](../../bot/settings.py) (`Settings`)
 | `PAGE_VISIT_RETENTION_DAYS` | `90` | No | Days of student activity records kept: page visits (`user_page_visits`) for admin statistics and streak reminder offers (`reminder_prompt_events`). The daily `/api/maintenance` run deletes older rows; `users.last_seen_path` is kept. |
 | `DATABASE_PREWARM` | `1` on Vercel, else `0` | No | `1` opens the first database connection in a background thread while the API imports its code, so a cold start does both at once (`storage.start_prewarm`). |
 | `CLIENT_TIMING_RETENTION_DAYS` | `30` | No | Days of request timings reported by students' devices (`client_request_timings`) kept; the daily `/api/maintenance` run deletes older rows. See deploy/NEON_VERCEL.md. |
+| `ERROR_LOG_RETENTION_DAYS` | `30` | No | Days an error group stays in the admin error log (`error_log`, `/admin/errors`) after it was last seen; the daily `/api/maintenance` run deletes older ones. See deploy/NEON_VERCEL.md. |
 
 ### 2.2 Frontend Environment Variables (`web/.env.local`)
 

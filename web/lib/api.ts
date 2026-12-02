@@ -8,6 +8,7 @@ export * from "./api/admin-roles";
 export * from "./api/admin-reports";
 export * from "./api/admin-statistics";
 export * from "./api/admin-ops";
+export * from "./api/admin-errors";
 export * from "./api/admin-trial-tests";
 export * from "./api/admin-bank";
 export * from "./api/admin-mistakes";

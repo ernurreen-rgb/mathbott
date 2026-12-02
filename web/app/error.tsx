@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 
 import { useEffect } from "react";
 import { useI18n } from "@/lib/i18n/provider";
+import { reportClientError } from "@/lib/error-report";
 
 export default function Error({
   error,
@@ -15,6 +16,7 @@ export default function Error({
   const { t } = useI18n();
   useEffect(() => {
     console.error("Application error:", error);
+    reportClientError(error, "react");
   }, [error]);
 
   return (

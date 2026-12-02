@@ -2,6 +2,8 @@
 import Icon from "@/components/ui/Icon";
 import { localeFromCookieString } from "@/lib/i18n/config";
 import { translate } from "@/lib/i18n/translate";
+import { useEffect } from "react";
+import { reportClientError } from "@/lib/error-report";
 
 
 export default function GlobalError({
@@ -11,6 +13,9 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    reportClientError(error, "react");
+  }, [error]);
   // Rendered instead of the root layout, so there is no I18nProvider here.
   const locale = localeFromCookieString(typeof document === "undefined" ? "" : document.cookie);
   return (

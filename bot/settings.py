@@ -88,6 +88,8 @@ class Settings(BaseSettings):
     page_visit_retention_days: int = 90
     # Request timings reported by students' devices (client_request_timings).
     client_timing_retention_days: int = 30
+    # Grouped API and browser errors (error_log), kept while they keep happening.
+    error_log_retention_days: int = 30
 
     @field_validator("environment", mode="before")
     @classmethod
@@ -115,6 +117,7 @@ class Settings(BaseSettings):
         "ops_incident_retention_days",
         "page_visit_retention_days",
         "client_timing_retention_days",
+        "error_log_retention_days",
         mode="before",
     )
     @classmethod
@@ -126,6 +129,7 @@ class Settings(BaseSettings):
             "ops_incident_retention_days": 365,
             "page_visit_retention_days": 90,
             "client_timing_retention_days": 30,
+            "error_log_retention_days": 30,
         }
         try:
             return int(str(value).strip())
