@@ -117,6 +117,11 @@ export const constructorMessages = {
   "constructor.selectedSummary": ["{count} / {max} есеп таңдалды", "Выбрано {count} из {max}"],
   "constructor.proceedToFiles": ["Файл баптауларына өту", "Перейти к файлам"],
   "constructor.addMoreTasks": ["Тағы есеп қосу", "Добавить ещё задачи"],
+  "constructor.removeAllTasks": ["Барлығын алып тастау", "Убрать все"],
+  "constructor.removeAllTasksConfirm": [
+    "Жинақтағы барлық {count} есепті алып тастау керек пе?",
+    "Убрать из сборника {count} задачу?|Убрать из сборника {count} задачи?|Убрать из сборника {count} задач?",
+  ],
   "constructor.selectionEmpty": [
     "Тізімнен есептерді қосыңыз. Олар осында осы ретпен жиналады, содан кейін PDF пен PowerPoint баптаулары шығады.",
     "Добавьте задачи из списка. Они соберутся здесь в этом порядке, а затем появятся настройки PDF и PowerPoint.",

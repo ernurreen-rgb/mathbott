@@ -308,6 +308,12 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
     setTasks((current) => removeTasksByIds(current, new Set(idsToRemove)));
   };
 
+  const clearAllTasks = () => {
+    if (tasks.length === 0 || busy !== null) return;
+    if (!window.confirm(t("constructor.removeAllTasksConfirm", { count: tasks.length }))) return;
+    setTasks([]);
+  };
+
   const move = (index: number, direction: -1 | 1) => {
     setTasks((current) => reorderItems(current, index, index + direction));
   };
@@ -624,14 +630,29 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                 <h2 id="selection-heading" className="text-lg font-bold text-slate-900">{t("constructor.selection")}</h2>
                 <span className="text-sm text-slate-500">{t("constructor.selectionCount", { count: tasks.length, max: MAX_TASKS })}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setStep("pick")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-sm font-semibold text-purple-700 transition-colors hover:bg-purple-100"
-              >
-                <Icon name="plus" className="h-4 w-4" />
-                {t("constructor.addMoreTasks")}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {tasks.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={clearAllTasks}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm font-semibold text-red-700 transition-colors hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Icon name="trash" className="h-4 w-4" />
+                    {t("constructor.removeAllTasks")}
+                  </button>
+                )}
+                {tasks.length < MAX_TASKS && (
+                  <button
+                    type="button"
+                    onClick={() => setStep("pick")}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-sm font-semibold text-purple-700 transition-colors hover:bg-purple-100"
+                  >
+                    <Icon name="plus" className="h-4 w-4" />
+                    {t("constructor.addMoreTasks")}
+                  </button>
+                )}
+              </div>
             </div>
             {tasks.length === 0 ? (
               <div className="mt-4 rounded-xl bg-slate-50 p-6 text-center">
