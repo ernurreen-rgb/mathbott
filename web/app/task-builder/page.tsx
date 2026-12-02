@@ -93,10 +93,15 @@ export default function ConstructorPage() {
             {[0, 1, 2, 3].map((index) => <div key={index} className="h-28 animate-pulse rounded-2xl bg-slate-200/70" />)}
           </div>
         ) : list && list.items.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          // The whole empty area starts the first set, like the «Жаңа жинақ» button.
+          <button
+            type="button"
+            onClick={create}
+            className="group mt-6 block w-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center transition-colors hover:border-purple-400 hover:bg-purple-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+          >
             <Icon name="layers" className="mx-auto h-10 w-10 text-purple-500" />
-            <p className="mt-3 text-slate-600">{t("constructor.empty")}</p>
-          </div>
+            <span className="mt-3 block text-slate-600 group-hover:text-purple-700">{t("constructor.empty")}</span>
+          </button>
         ) : list ? (
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {list.items.map((item) => (
