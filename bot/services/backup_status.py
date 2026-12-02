@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -40,6 +41,15 @@ FETCH_TIMEOUT_SECONDS = 5
 MAX_RESPONSE_BYTES = 1024 * 1024
 
 CANCELLED_CONCLUSIONS = {"cancelled", "skipped", "stale", "neutral"}
+
+# BACKUP_DRIVE_FOLDER_URL: the folder the backups are uploaded to. Only a Drive folder link passes.
+DRIVE_FOLDER_URL_RE = re.compile(r"^https://drive\.google\.com/drive/(?:u/\d+/)?folders/[A-Za-z0-9_-]{10,100}(?:\?usp=[a-z_]+)?$")
+
+
+def drive_folder_url() -> Optional[str]:
+    """The Google Drive folder with the backups, for the card's button; None when unset or not a folder link."""
+    value = (get_settings().backup_drive_folder_url or "").strip()
+    return value if DRIVE_FOLDER_URL_RE.fullmatch(value) else None
 
 
 class BackupStatusFetchError(Exception):
@@ -342,4 +352,6 @@ async def get_backup_status(
             cache.error = exc.code
             cache.next_fetch_at = wall + (exc.retry_after_seconds or ERROR_BACKOFF_SECONDS)
 
-    return _response(cache, now, wall)
+    response = _response(cache, now, wall)
+    response["drive_folder_url"] = drive_folder_url()
+    return response

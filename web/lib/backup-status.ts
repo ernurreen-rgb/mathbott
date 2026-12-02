@@ -71,3 +71,10 @@ export function backupWarningTexts(status: BackupStatus): string[] {
 export function safeGithubUrl(url: string | null | undefined): string | null {
   return typeof url === "string" && url.startsWith("https://github.com/") ? url : null;
 }
+
+const DRIVE_FOLDER_URL = /^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[A-Za-z0-9_-]{10,100}(?:\?usp=[a-z_]+)?$/;
+
+/** Only a Google Drive folder link becomes the «Google Drive» button. */
+export function safeDriveFolderUrl(url: string | null | undefined): string | null {
+  return typeof url === "string" && DRIVE_FOLDER_URL.test(url) ? url : null;
+}

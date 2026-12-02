@@ -6,6 +6,7 @@ import {
   backupWarningTexts,
   formatBackupDuration,
   formatHoursAgo,
+  safeDriveFolderUrl,
   safeGithubUrl,
 } from "@/lib/backup-status";
 import { formatShortDateTime } from "@/lib/date-format";
@@ -42,6 +43,7 @@ export default function BackupStatusCard({
   const lastSuccess = status?.last_success ?? null;
   const warnings = status ? backupWarningTexts(status) : [];
   const workflowUrl = safeGithubUrl(status?.workflow_url);
+  const driveUrl = safeDriveFolderUrl(status?.drive_folder_url);
   const latestUrl = safeGithubUrl(latest?.html_url);
 
   return (
@@ -55,15 +57,30 @@ export default function BackupStatusCard({
             Дерекқордың түнгі көшірмесі: GitHub Actions, күн сайын 02:30 (Алматы уақыты)
           </p>
         </div>
-        {workflowUrl ? (
-          <a
-            href={workflowUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm text-gray-700 hover:bg-white"
-          >
-            Барлық іске қосулар
-          </a>
+        {workflowUrl || driveUrl ? (
+          <div className="flex flex-wrap gap-2">
+            {driveUrl ? (
+              <a
+                href={driveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm text-gray-700 hover:bg-white"
+                title="Көшірмелер сақталатын қалта: QazMath backups"
+              >
+                Google Drive-тағы қалта
+              </a>
+            ) : null}
+            {workflowUrl ? (
+              <a
+                href={workflowUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm text-gray-700 hover:bg-white"
+              >
+                Барлық іске қосулар
+              </a>
+            ) : null}
+          </div>
         ) : null}
       </div>
 

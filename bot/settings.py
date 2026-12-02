@@ -83,6 +83,10 @@ class Settings(BaseSettings):
     # Optional token for the GitHub API (backup status on /admin/ops). The repository is public,
     # so it is not needed; with it the limit is 5000 calls an hour instead of 60 per IP.
     github_api_token: str = ""
+    # The Google Drive folder the nightly backup uploads to (db-backup.yml, "QazMath backups"),
+    # linked from the backup card on /admin/ops. Kept out of the public repository; only a
+    # https://drive.google.com/drive/folders/... link is shown.
+    backup_drive_folder_url: str = ""
 
     # Ops monitor retention
     ops_health_sample_retention_days: int = 30
@@ -166,6 +170,7 @@ class Settings(BaseSettings):
         "vapid_private_key",
         "vapid_subject",
         "github_api_token",
+        "backup_drive_folder_url",
         "database_url",
         "database_migration_url",
         mode="before",

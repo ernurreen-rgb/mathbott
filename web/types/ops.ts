@@ -92,6 +92,8 @@ export interface BackupStatus {
   stale_after_hours: number;
   runs_checked: number;
   workflow_url: string;
+  /** The Google Drive folder the backups are uploaded to (BACKUP_DRIVE_FOLDER_URL); null when not set. */
+  drive_folder_url?: string | null;
   /** Set when the last call to GitHub failed; the rest is then from the call before (checked_at). */
   source_error: BackupSourceError | null;
   checked_at: string | null;

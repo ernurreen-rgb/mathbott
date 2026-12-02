@@ -23,6 +23,7 @@ from services.backup_status import (
     BackupStatusFetchError,
     FetchResult,
     classify_fetch_failure,
+    drive_folder_url,
     get_backup_status,
     run_result,
     summarize_backup_runs,
@@ -30,6 +31,7 @@ from services.backup_status import (
 
 NOW = datetime(2026, 12, 2, 6, 0, 0, tzinfo=timezone.utc)
 RUNS = "https://github.com/ernurreen-rgb/mathbott/actions/runs/"
+FOLDER = "https://drive.google.com/drive/folders/1AbC-dEf_GhIjKlMnOpQrStUvWxYz0123"
 
 
 def _run(run_id, *, started, finished=None, status="completed", conclusion="success", event="schedule"):
@@ -227,6 +229,25 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
             await get_backup_status(now=NOW, fetcher=github, cache=BackupStatusCache(), clock=lambda: 0.0)
         self.assertNotIn("Authorization", github.calls[0])
         self.assertEqual(github.calls[1]["Authorization"], "Bearer ghp_test")
+
+    async def test_the_drive_folder_link_comes_from_the_setting(self):
+        github = FakeGitHub(_ok(_payload()), FetchResult(500, {}, b""))
+        with patch.dict(os.environ, {"BACKUP_DRIVE_FOLDER_URL": f" {FOLDER} "}):
+            ok = await get_backup_status(now=NOW, fetcher=github, cache=BackupStatusCache(), clock=lambda: 0.0)
+            unknown = await get_backup_status(now=NOW, fetcher=github, cache=BackupStatusCache(), clock=lambda: 0.0)
+        self.assertEqual(ok["drive_folder_url"], FOLDER)
+        # Even when GitHub gives no answer, the folder itself can still be opened.
+        self.assertEqual((unknown["state"], unknown["drive_folder_url"]), ("unknown", FOLDER))
+
+    def test_only_a_drive_folder_link_is_shown(self):
+        for value in ("", "javascript:alert(1)", "http://drive.google.com/drive/folders/1AbC-dEf_GhIjKlMn",
+                      "https://drive.google.com.evil.example/drive/folders/1AbC-dEf_GhIjKlMn",
+                      "https://drive.google.com/file/d/1AbC-dEf_GhIjKlMn/view", "https://example.com/folders/x"):
+            with patch.dict(os.environ, {"BACKUP_DRIVE_FOLDER_URL": value}):
+                self.assertIsNone(drive_folder_url(), value)
+        for value in (FOLDER, "https://drive.google.com/drive/u/0/folders/1AbC-dEf_GhIjKlMn?usp=sharing"):
+            with patch.dict(os.environ, {"BACKUP_DRIVE_FOLDER_URL": value}):
+                self.assertEqual(drive_folder_url(), value)
 
     async def test_unreachable_github_without_earlier_data_is_unknown(self):
         cache = BackupStatusCache()

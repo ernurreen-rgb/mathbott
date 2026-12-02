@@ -162,6 +162,23 @@ describe("BackupStatusCard", () => {
     expect(render({ status: null, loading: true })).toContain('data-testid="backup-loading"');
   });
 
+  it("links the Google Drive folder with the backups when the API gives one", () => {
+    const markup = render({ status: status({ drive_folder_url: "https://drive.google.com/drive/folders/1AbC-dEf_GhIjKlMnOpQrStUvWxYz0123" }) });
+    expect(text(markup)).toContain("Google Drive-тағы қалта");
+    expect(markup).toContain('href="https://drive.google.com/drive/folders/1AbC-dEf_GhIjKlMnOpQrStUvWxYz0123"');
+    expect(markup).toMatch(/href="https:\/\/drive[^"]*" target="_blank" rel="noopener noreferrer"/);
+    expect(text(render({ status: status({ drive_folder_url: null }) }))).not.toContain("Google Drive");
+    const unknown = render({ status: status({ state: "unknown", latest_run: null, last_success: null, drive_folder_url: "https://drive.google.com/drive/folders/1AbC-dEf_GhIjKlMnOpQrStUvWxYz0123" }) });
+    expect(text(unknown)).toContain("Google Drive-тағы қалта");
+  });
+
+  it("drops a Drive link that is not a Drive folder", () => {
+    for (const url of ["javascript:alert(1)", "https://drive.google.com.evil.example/drive/folders/1AbC-dEf_GhIjKlMn",
+      "https://drive.google.com/file/d/1AbC-dEf_GhIjKlMn/view"]) {
+      expect(render({ status: status({ drive_folder_url: url }) })).not.toContain("Google Drive");
+    }
+  });
+
   it("drops links that do not go to github.com", () => {
     const markup = render({ status: status({ latest_run: run({ html_url: "javascript:alert(1)" }), workflow_url: "https://evil.example" }) });
     expect(markup).not.toContain("javascript:");

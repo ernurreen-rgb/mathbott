@@ -45,6 +45,7 @@ Backend production settings:
 | `AI_TWIN_BASE_URL`, `AI_TWIN_API_KEY`, `AI_TWIN_MODEL` | Optional; enable AI twin drafts in the bank (see [AI twin drafts](#ai-twin-drafts)) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional; enable the daily streak reminder (see [Streak reminders](#streak-reminders)) |
 | `GITHUB_API_TOKEN` | Optional; read-only token for the nightly backup status on `/admin/ops` (works without it: the repository is public) |
+| `BACKUP_DRIVE_FOLDER_URL` | Optional; the Google Drive folder with the nightly backups, linked from the backup card on `/admin/ops` |
 
 Web production settings:
 
