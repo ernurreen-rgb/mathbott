@@ -14,6 +14,7 @@ import {
   updateTaskCollection,
 } from "@/lib/api/constructor";
 import { answerKey, customCollectionTitle, downloadCollectionPptx, reorderItems, worksheetTasks } from "@/lib/constructor-export";
+import { addTasksUpToLimit, removeTasksByIds } from "@/lib/constructor-selection";
 import type { WorksheetTask } from "@/lib/bank-worksheet";
 import { useI18n } from "@/lib/i18n/provider";
 import { DEFAULT_PPTX_FONT, isPptxFont, PPTX_FONTS, type PptxFont } from "@/lib/pptx/fonts";
@@ -299,6 +300,14 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
     });
   };
 
+  const addMany = (candidates: ConstructorTask[]) => {
+    setTasks((current) => addTasksUpToLimit(current, candidates, MAX_TASKS));
+  };
+
+  const removeMany = (idsToRemove: number[]) => {
+    setTasks((current) => removeTasksByIds(current, new Set(idsToRemove)));
+  };
+
   const move = (index: number, direction: -1 | 1) => {
     setTasks((current) => reorderItems(current, index, index + direction));
   };
@@ -565,7 +574,16 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
 
       {/* Step 1: full-width task browser (kept mounted so filters and loaded pages stay intact). */}
       <div className={step === "pick" ? "mt-5" : "hidden"}>
-        <TaskBrowser email={email} selectedIds={selectedIds} full={tasks.length >= MAX_TASKS} onToggle={toggle} />
+        <TaskBrowser
+          email={email}
+          selectedIds={selectedIds}
+          selectedCount={tasks.length}
+          maxTasks={MAX_TASKS}
+          full={tasks.length >= MAX_TASKS}
+          onToggle={toggle}
+          onAddMany={addMany}
+          onRemoveMany={removeMany}
+        />
 
         {tasks.length > 0 && (
           <div className="sticky bottom-20 z-20 mt-6 md:bottom-4">

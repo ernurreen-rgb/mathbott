@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { getConstructorSources, getConstructorTasks, getConstructorTaskTwins, getConstructorTopics } from "@/lib/api/constructor";
+import { summarizeVisibleSelection } from "@/lib/constructor-selection";
 import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { toggleIncludedTopic } from "@/lib/topic-filter";
@@ -29,13 +30,21 @@ const selectClass =
 export default function TaskBrowser({
   email,
   selectedIds,
+  selectedCount,
+  maxTasks,
   full,
   onToggle,
+  onAddMany,
+  onRemoveMany,
 }: {
   email: string;
   selectedIds: Set<number>;
+  selectedCount: number;
+  maxTasks: number;
   full: boolean;
   onToggle: (task: ConstructorTask) => void;
+  onAddMany: (tasks: ConstructorTask[]) => void;
+  onRemoveMany: (taskIds: number[]) => void;
 }) {
   const { t } = useI18n();
   const [searchText, setSearchText] = useState("");
@@ -63,6 +72,10 @@ export default function TaskBrowser({
   const inFlightTwinsRef = useRef<Set<number>>(new Set());
   const selectedTopicSet = useMemo(() => new Set(selectedTopics), [selectedTopics]);
   const selectedSourceSet = useMemo(() => new Set(selectedSources), [selectedSources]);
+  const visibleSummary = useMemo(
+    () => summarizeVisibleSelection(items, selectedIds, selectedCount, maxTasks),
+    [items, selectedIds, selectedCount, maxTasks],
+  );
 
   useEffect(() => {
     mountedRef.current = true;
@@ -314,9 +327,43 @@ export default function TaskBrowser({
         )}
       </div>
 
-      <p role="status" className="mt-3 text-sm text-slate-500">
-        {total === null ? (loading ? t("constructor.preparingShort") : "") : t("constructor.found", { count: total })}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p role="status" className="text-sm text-slate-500">
+          {total === null ? (loading ? t("constructor.preparingShort") : "") : t("constructor.found", { count: total })}
+        </p>
+        {visibleSummary.visibleCount > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {!visibleSummary.allVisibleSelected && (
+              <button
+                type="button"
+                disabled={visibleSummary.canAddCount === 0}
+                title={visibleSummary.canAddCount === 0 ? t("constructor.full", { max: maxTasks }) : undefined}
+                onClick={() => onAddMany(items)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Icon name="check" className="h-3.5 w-3.5" />
+                {visibleSummary.selectedInView > 0
+                  ? t("constructor.selectRemainingVisible", {
+                      count: visibleSummary.canAddCount > 0 ? visibleSummary.canAddCount : visibleSummary.unselectedInView,
+                    })
+                  : t("constructor.selectAllVisible", {
+                      count: visibleSummary.canAddCount > 0 ? visibleSummary.canAddCount : visibleSummary.visibleCount,
+                    })}
+              </button>
+            )}
+            {visibleSummary.selectedInView > 0 && (
+              <button
+                type="button"
+                onClick={() => onRemoveMany(items.map((item) => item.id))}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+              >
+                <Icon name="close" className="h-3.5 w-3.5" />
+                {t("constructor.deselectVisible", { count: visibleSummary.selectedInView })}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
       {error && (
         <p role="alert" className="mt-2 rounded-xl bg-red-50 p-3 text-sm text-red-800">
           {t("constructor.loadError")}{" "}
