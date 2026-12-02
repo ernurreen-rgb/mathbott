@@ -113,8 +113,9 @@ async function cacheFirst(event, request) {
   return response;
 }
 
-// Daily streak reminder (bot/services/streak_reminders.py): the payload is
-// {title, body, url, tag}. One tag means a new reminder replaces an unread one.
+// Daily streak reminder (bot/services/streak_reminders.py) and admin announcements
+// (bot/services/announcements.py): the payload is {title, body, url, tag}. One tag means a new
+// reminder replaces an unread one. An announcement with a link adds open: true.
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -128,14 +129,21 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: "/icons/icon-192.png",
       tag: data.tag || "qazmath",
-      data: { url: safeAppPath(data.url) },
+      data: { url: safeAppPath(data.url), open: data.open === true },
     })
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL(safeAppPath(event.notification.data && event.notification.data.url), self.location.origin).href;
+  const data = event.notification.data || {};
+  const url = new URL(safeAppPath(data.url), self.location.origin).href;
+  // An announcement's link is what it was sent for: it opens in a new window, which leaves a
+  // lesson open in another tab as it is.
+  if (data.open === true) {
+    event.waitUntil(self.clients.openWindow(url));
+    return;
+  }
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       // An open QazMath tab is only focused: navigating it could interrupt a lesson.

@@ -115,6 +115,12 @@ export default function AdminPage() {
         section: "review",
       },
       {
+        title: "Хабарландырулар",
+        href: "/admin/announcements",
+        icon: "bell",
+        section: "review",
+      },
+      {
         title: "Рөлдерді басқару",
         href: "/admin/roles",
         icon: "shield",

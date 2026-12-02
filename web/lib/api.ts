@@ -15,3 +15,5 @@ export * from "./api/admin-mistakes";
 export * from "./api/admin-task-preview";
 export * from "./api/quizzes";
 export * from "./api/push";
+export * from "./api/announcements";
+export * from "./api/admin-announcements";

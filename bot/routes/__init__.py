@@ -22,6 +22,7 @@ from routes import push
 from routes import client_timings
 from routes import client_errors
 from routes import constructor
+from routes import announcements
 from routes.maintenance import setup_maintenance_routes
 
 
@@ -54,6 +55,7 @@ def register_routes(app: FastAPI, db: Database, limiter: Limiter):
     client_timings.setup_client_timings_routes(app, db, limiter)
     client_errors.setup_client_errors_routes(app, db, limiter)
     constructor.setup_constructor_routes(app, db, limiter)
+    announcements.setup_announcements_routes(app, db, limiter)
 
     # Admin роуты (должны быть последними для правильного порядка)
     admin.setup_admin_routes(app, db, limiter)

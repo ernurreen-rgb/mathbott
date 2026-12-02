@@ -6,12 +6,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 import AuthRedirectScreen from "@/components/AuthRedirectScreen";
+import AnnouncementBanner from "@/components/modules/AnnouncementBanner";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
-import { getModulesMap } from "@/lib/api";
+import { dismissAnnouncement, getModulesMap } from "@/lib/api";
+import { readClosedAnnouncements, rememberClosedAnnouncement } from "@/lib/announcements";
 import { useRequireAuth } from "@/lib/use-require-auth";
-import type { Module } from "@/types";
+import type { Module, StudentAnnouncement } from "@/types";
 import { useI18n } from "@/lib/i18n/provider";
 import { tr } from "@/lib/i18n/translate";
 
@@ -34,6 +36,7 @@ export default function ModulesPage() {
   const { data: session, status } = useRequireAuth();
   const { t } = useI18n();
   const [modules, setModules] = useState<Module[]>([]);
+  const [announcement, setAnnouncement] = useState<StudentAnnouncement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,7 +54,10 @@ export default function ModulesPage() {
         setError(requestError);
         setModules([]);
       } else {
-        setModules(data || []);
+        setModules(data?.modules || []);
+        // Closed on this device already: hidden at once, even before the API has heard of it.
+        const next = data?.announcement ?? null;
+        setAnnouncement(next && !readClosedAnnouncements(email).includes(next.id) ? next : null);
       }
     } catch (requestError) {
       if (process.env.NODE_ENV === "development" || DEBUG_UI) {
@@ -97,12 +103,21 @@ export default function ModulesPage() {
     if (session.user?.email) void fetchModules(session.user.email);
   };
 
+  const closeAnnouncement = () => {
+    const email = session.user?.email;
+    if (!announcement || !email) return;
+    rememberClosedAnnouncement(email, announcement.id);
+    setAnnouncement(null);
+    void dismissAnnouncement(announcement.id, email);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
       <div className="absolute inset-0 bg-black/5" />
       <DesktopNav />
       <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <div className="w-full max-w-6xl">
+          {announcement ? <AnnouncementBanner announcement={announcement} onClose={closeAnnouncement} /> : null}
           <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30 mb-6">
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-4xl font-bold leading-normal py-1 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400 bg-clip-text text-transparent">

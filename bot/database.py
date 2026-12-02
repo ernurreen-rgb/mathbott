@@ -32,6 +32,7 @@ from repositories.push_repository import PushRepository
 from repositories.client_timing_repository import ClientTimingRepository
 from repositories.error_log_repository import ErrorLogRepository
 from repositories.task_collection_repository import TaskCollectionRepository
+from repositories.announcement_repository import AnnouncementRepository
 from utils.connection_pool import ConnectionPool
 
 logger = logging.getLogger(__name__)
@@ -75,6 +76,7 @@ class Database:
         self.client_timings = ClientTimingRepository(url, connection_pool=pool)
         self.errors = ErrorLogRepository(url, connection_pool=pool)
         self.task_collections = TaskCollectionRepository(url, connection_pool=pool)
+        self.announcements = AnnouncementRepository(url, connection_pool=pool)
 
     async def init(self):
         """Initialize database: apply PostgreSQL migrations, then idempotent seeds"""

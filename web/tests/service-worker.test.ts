@@ -55,7 +55,7 @@ const push = (payload: unknown) => ({
   },
 });
 
-const click = (url: unknown) => ({ notification: { close: () => undefined, data: { url } } });
+const click = (url: unknown, open?: boolean) => ({ notification: { close: () => undefined, data: { url, open } } });
 
 describe("service worker: streak reminder notifications", () => {
   it("shows the reminder with its text, the app icon and one tag", async () => {
@@ -108,5 +108,31 @@ describe("service worker: streak reminder notifications", () => {
     await fire("notificationclick", click("/modules"));
     expect(focused).toEqual(["lesson"]);
     expect(opened).toEqual([]);
+  });
+});
+
+describe("service worker: admin announcements", () => {
+  it("shows the announcement and remembers to open its link", async () => {
+    await fire("push", push({ title: "Жаңа модуль", body: "Геометрия қосылды.", url: "/modules/4", tag: "announcement-7", open: true }));
+    expect(shown[0].title).toBe("Жаңа модуль");
+    expect(shown[0].options).toMatchObject({ body: "Геометрия қосылды.", tag: "announcement-7", data: { url: "/modules/4", open: true } });
+  });
+
+  it("opens the link in a new window even when a QazMath tab is open", async () => {
+    windows = [{ url: `${ORIGIN}/lessons/3`, focus: async () => void focused.push("lesson") }];
+    await fire("notificationclick", click("/modules/4", true));
+    expect(opened).toEqual([`${ORIGIN}/modules/4`]);
+    expect(focused).toEqual([]);
+  });
+
+  it("still never opens another site", async () => {
+    await fire("notificationclick", click("https://evil.example.com", true));
+    await fire("notificationclick", click("//evil.example.com", true));
+    expect(opened).toEqual([`${ORIGIN}/modules`, `${ORIGIN}/modules`]);
+  });
+
+  it("only a real true opens a window", async () => {
+    await fire("push", push({ title: "x", url: "/modules/4", open: "yes" }));
+    expect(shown[0].options).toMatchObject({ data: { open: false } });
   });
 });

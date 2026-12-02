@@ -16,6 +16,7 @@ from .reports import register_reports_routes
 from .ops import register_ops_routes
 from .statistics import register_statistics_routes
 from .errors import register_errors_routes
+from .announcements import register_announcement_routes
 
 
 def setup_admin_routes(app: FastAPI, db: Database, limiter: Limiter):
@@ -31,3 +32,4 @@ def setup_admin_routes(app: FastAPI, db: Database, limiter: Limiter):
     register_ops_routes(app, db, limiter)
     register_statistics_routes(app, db, limiter)
     register_errors_routes(app, db, limiter)
+    register_announcement_routes(app, db, limiter)

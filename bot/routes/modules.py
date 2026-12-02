@@ -5,6 +5,7 @@ import logging
 from typing import Optional, Dict, List
 from fastapi import APIRouter, Depends, HTTPException, Query
 from dependencies import optional_internal_identity
+from services.announcements import announcement_for_user
 from utils.cache import cache
 from utils.public_payload import public_options, public_subquestions
 from utils.validation import get_mcq_answer_count, normalize_answer_mode
@@ -20,11 +21,23 @@ def setup_modules_routes(app, db, limiter):
     @app.get("/api/modules/map")
     async def get_modules_map(
         email: Optional[str] = Query(None),
+        include: Optional[str] = Query(None, max_length=40),
         current_user: Optional[dict] = Depends(optional_internal_identity),
     ):
         """
         Get modules map with user progress (Карта Модулей) - optimized with batch queries and caching
+
+        With include=announcement the answer is {"modules": [...], "announcement": {...} | null}:
+        the admin announcement banner rides on this request (services/announcements.py). Without
+        it the answer stays the plain list, so an older page keeps working during a deploy.
         """
+        modules = await _modules_map(current_user)
+        if include == "announcement":
+            user_id = current_user["id"] if current_user else None
+            return {"modules": modules, "announcement": await announcement_for_user(db, user_id)}
+        return modules
+
+    async def _modules_map(current_user: Optional[dict]):
         user_id = current_user["id"] if current_user else None
         cache_identity = current_user["email"] if current_user and current_user.get("email") else "anonymous"
         cache_key = f"modules:map:{cache_identity}"

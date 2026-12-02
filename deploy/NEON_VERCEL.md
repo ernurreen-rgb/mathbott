@@ -235,6 +235,34 @@ occurrence opens it again. Groups not seen for `ERROR_LOG_RETENTION_DAYS` (30) d
 are deleted by the daily maintenance run. Before the migration is applied the API
 works and the page says the log is not set up yet.
 
+## Announcements
+
+A super admin writes an announcement on `/admin/announcements` (title up to 80
+characters, text up to 300, optionally a link to a page of the site) and, after a
+confirmation, publishes it:
+
+- as a banner on every student's modules map. It rides on the map's own request
+  (`GET /api/modules/map?include=announcement`), so it costs no extra request; each
+  API instance reads the active announcement at most once a minute. A student who
+  closes it (`POST /api/announcements/{id}/dismiss`) does not see it again on any
+  device. Only the newest announcement shows; publishing a new one ends the
+  previous one, and «Аяқтау» ends it by hand;
+- optionally as a Web Push notification to every device in `push_subscriptions`
+  (students who turned the streak reminder on), with the reminder's sending code.
+  Expired subscriptions (404/410) are deleted. Delivery runs inside the publishing
+  request, in batches of 40, for about 30 seconds (a few thousand devices); what is
+  left (or a delivery whose function was stopped) is sent with «Жіберуді жалғастыру»,
+  and no device gets it twice.
+
+The page lists past announcements with who sent and ended them, push delivery
+counts and how many students closed the banner. Reviewers see the list; only a
+super admin may send. A repeated request (a double click, a retry) carries the same
+`client_request_id` and returns the first announcement instead of a second one.
+
+PostgreSQL `0029_announcements` adds the `announcements` and
+`announcement_dismissals` tables; it only adds objects. Apply it before deploying
+the API: until then the modules map shows no banner and the admin page answers 503.
+
 ## Request timings from students' devices
 
 The servers only see their own part of a request. To find where a slow lesson

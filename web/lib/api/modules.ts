@@ -1,13 +1,16 @@
 import { apiPath, fetchWithErrorHandling } from "./client";
-import { Module, ModuleDetails, LessonDetails, MiniLessonReview, MiniLessonReviewAnswerResult } from "@/types";
+import { normalizeModulesMap } from "../announcements";
+import { Module, ModuleDetails, LessonDetails, MiniLessonReview, MiniLessonReviewAnswerResult, ModulesMapResponse } from "@/types";
 
 
-// Module System API
-export async function getModulesMap(email?: string): Promise<{ data: Module[] | null; error: string | null }> {
-  const url = email
-    ? `${apiPath('modules/map')}?email=${encodeURIComponent(email)}`
-    : apiPath('modules/map');
-  return fetchWithErrorHandling<Module[]>(url);
+// Module System API. The admin announcement banner rides on this request (include=announcement),
+// so the modules map needs no second request for it.
+export async function getModulesMap(email?: string): Promise<{ data: ModulesMapResponse | null; error: string | null }> {
+  const query = email
+    ? `email=${encodeURIComponent(email)}&include=announcement`
+    : "include=announcement";
+  const { data, error } = await fetchWithErrorHandling<ModulesMapResponse | Module[]>(`${apiPath('modules/map')}?${query}`);
+  return { data: data === null ? null : normalizeModulesMap(data), error };
 }
 
 
