@@ -154,6 +154,15 @@ def fingerprint(connection):
     return {'schema_sha256': schema_digest, 'tables': tables, 'migrations': migrations(connection)}
 
 
+def source_can_write(connection):
+    """True when the backup's own role could change data. The nightly backup should sign in as the
+    read-only role made by scripts/create_backup_role.py; the workflow warns otherwise."""
+    row = connection.execute("""SELECT COALESCE(bool_or(has_table_privilege(c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE')), false)
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')""").fetchone()
+    return bool(row[0])
+
+
 def backup(source_url, output, pg_bin=None):
     source_identity = identity(source_url)
     pg_dump = tool('pg_dump', pg_bin)
@@ -174,11 +183,12 @@ def backup(source_url, output, pg_bin=None):
                             '--lock-wait-timeout=15s', '--snapshot', snapshot, '--file', archive],
                    source_url, read_only=True)
         database = connection.execute('SELECT current_database()').fetchone()[0]
+        can_write = source_can_write(connection)
     manifest = {'format_version': 1, 'created_at': datetime.now(timezone.utc).isoformat(),
                 'snapshot_at': snapshot_at.isoformat(),
                 'source_identity_sha256': source_identity, 'source_database': database,
                 'server_major': server_major, 'pg_dump_major': dump_major,
-                'dump_sha256': file_digest(archive), **state}
+                'dump_sha256': file_digest(archive), 'source_role_can_write': can_write, **state}
     archive.chmod(0o600)
     manifest_path = output / 'manifest.json'
     with manifest_path.open('x', encoding='utf-8') as destination:

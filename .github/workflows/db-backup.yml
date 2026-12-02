@@ -10,7 +10,8 @@ name: Database backup
 # The repository is public, so nothing is kept on GitHub: no artifacts, and the logs show only
 # totals. Secrets (Settings -> Secrets and variables -> Actions), set up as described in
 # deploy/POSTGRES_BACKUP_RESTORE.md:
-#   BACKUP_DATABASE_URL  direct (unpooled) Neon URL of the production database
+#   BACKUP_DATABASE_URL  direct (unpooled) Neon URL of the production database, signed in as the
+#                        read-only role qazmath_backup (bot/scripts/create_backup_role.py sets it)
 #   BACKUP_PASSPHRASE    encryption passphrase; also needed to decrypt a backup
 #   RCLONE_CONFIG        rclone config with a Google Drive remote "gdrive" (scope drive.file)
 
@@ -87,6 +88,13 @@ jobs:
         run: |
           export MATHBOT_BACKUP_SOURCE_URL="$(printf '%s' "$BACKUP_DATABASE_URL" | tr -d '\r\n')"
           python bot/scripts/postgres_backup.py --pg-bin "$PG_BIN" backup --output "$RUNNER_TEMP/bundle/qazmath"
+          can_write=$(python -c "import json, sys; print(json.load(open(sys.argv[1]))['source_role_can_write'])" "$RUNNER_TEMP/bundle/qazmath/manifest.json")
+          if [ "$can_write" = "True" ]; then
+            echo "::warning::The backup signs in with a database role that can change data; set BACKUP_DATABASE_URL with bot/scripts/create_backup_role.py"
+            echo "SOURCE_ROLE=can change data (use the read-only role)" >> "$GITHUB_ENV"
+          else
+            echo "SOURCE_ROLE=read-only" >> "$GITHUB_ENV"
+          fi
 
       - name: Restore it into the throwaway database and compare
         env:
@@ -128,4 +136,5 @@ jobs:
             echo "- File: \`QazMath backups/daily/$BACKUP_NAME\` ($((size / 1024)) KiB, encrypted)"
             echo "- Restore into PostgreSQL 18 verified: tables, rows, schema, migrations, sequences"
             echo "- Daily copies on Google Drive: $kept"
+            echo "- Database role: $SOURCE_ROLE"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -136,7 +136,14 @@ On a computer with `gh` signed in to the repository:
    - `RCLONE_CONFIG`: `rclone config show gdrive | gh secret set RCLONE_CONFIG`
    - `BACKUP_PASSPHRASE`: a long random passphrase, for example from a file:
      `Get-Content <passphrase file> -Raw | gh secret set BACKUP_PASSPHRASE`
-   - `BACKUP_DATABASE_URL`: the direct (unpooled) Neon URL of the production database.
+   - `BACKUP_DATABASE_URL`: the direct (unpooled) Neon URL of the production database, signed in
+     as the read-only role `qazmath_backup`. Do not paste the owner's URL: the secret only needs to
+     read, and a leaked owner password could change or delete data. Create the role and set the
+     secret in one go (the password is generated there and never shown):
+     `bot\venv\Scripts\python.exe bot\scripts\create_backup_role.py bot\.env.prod.test`
+     The role reads every table and sequence in `public`, including ones later migrations add, and
+     can write nothing; run the script again to give it a new password. Each backup checks this and
+     its run summary says "Database role: read-only" (a warning otherwise).
 
    Keep the passphrase in a password manager as well, not on the same Drive: the backups
    cannot be decrypted without it.
