@@ -1,13 +1,26 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { getQuizWsToken } from "@/lib/api/quizzes";
+import { isQuizPollDue, QUIZ_POLL_MS } from "@/lib/quiz-polling";
 import { resolveWebSocketBase } from "@/lib/websocket-url";
 import type { QuizAuth } from "@/types/quiz";
 
-/** Events are hints; HTTP state repairs missed events, restarts and reconnects. */
-export function useQuizConnection(sessionId: number, auth: QuizAuth, refresh: () => void, enabled = true) {
+/**
+ * Events are hints; HTTP state repairs missed events, restarts and reconnects.
+ * `pollMs` is how often to poll without a live socket (see lib/quiz-polling.ts); it may change
+ * between renders without reconnecting.
+ */
+export function useQuizConnection(
+  sessionId: number,
+  auth: QuizAuth,
+  refresh: () => void,
+  enabled = true,
+  pollMs: number = QUIZ_POLL_MS.waiting,
+) {
   const refreshRef = useRef(refresh);
   refreshRef.current = refresh;
+  const pollMsRef = useRef(pollMs);
+  pollMsRef.current = pollMs;
   useEffect(() => {
     if (!enabled || !sessionId) return;
     let disposed = false;
@@ -55,25 +68,21 @@ export function useQuizConnection(sessionId: number, auth: QuizAuth, refresh: ()
         socket = null;
       }
     };
+    let lastPoll = Date.now();
     const visibilityChanged = () => {
       if (!visible()) disconnect();
-      else { refreshRef.current(); void connect(); }
+      else { lastPoll = Date.now(); refreshRef.current(); void connect(); }
     };
     document.addEventListener("visibilitychange", visibilityChanged);
     void connect();
-    let openPollTicks = 0;
+    // A one-second tick, so a new pollMs (lobby → game) applies at once without restarting the effect.
     const polling = setInterval(() => {
       if (!visible()) return;
-      if (socket?.readyState === WebSocket.OPEN) {
-        // Lightweight reconciliation every 20s while live WS is connected.
-        openPollTicks += 1;
-        if (openPollTicks < 5) return;
-        openPollTicks = 0;
-      } else {
-        openPollTicks = 0;
-      }
+      const now = Date.now();
+      if (!isQuizPollDue(now - lastPoll, pollMsRef.current, socket?.readyState === WebSocket.OPEN)) return;
+      lastPoll = now;
       refreshRef.current();
-    }, 4000);
+    }, 1000);
     const ping = setInterval(() => {
       if (visible() && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "ping" }));
     }, 20000);

@@ -4,6 +4,7 @@ import { tr } from "@/lib/i18n/translate";
 import { activateQuizQuestion, getQuizLeaderboard, getQuizProgress, getQuizSession, submitQuizAnswer, updateQuizParticipantAvatar } from "@/lib/api/quizzes";
 import { readQuizPlayer, saveQuizPlayer } from "@/lib/quiz-player-storage";
 import { useQuizConnection } from "@/lib/use-quiz-connection";
+import { quizPlayerPollMs } from "@/lib/quiz-polling";
 import type { QuizPlayerCredentials, QuizPlayerProgress, QuizPlayerSession } from "@/types/quiz";
 
 export function useQuizPlayer(sessionId: number) {
@@ -100,7 +101,8 @@ export function useQuizPlayer(sessionId: number) {
     }
   }, [participantToken, participantId, sessionId, applyProgress]);
   useEffect(() => { if (participantToken) { setLoading(true); void refresh(); } }, [participantToken, refresh]);
-  useQuizConnection(sessionId, { participantToken }, () => void refresh(), !!participantToken && progress?.status !== "finished");
+  useQuizConnection(sessionId, { participantToken }, () => void refresh(), !!participantToken && progress?.status !== "finished",
+    quizPlayerPollMs(progress?.status));
 
   const submitAnswer = useCallback(async (answer: string) => {
     const question = progress?.current_question;
