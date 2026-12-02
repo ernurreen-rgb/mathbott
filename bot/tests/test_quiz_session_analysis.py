@@ -25,10 +25,10 @@ from services.quiz_analysis import analyze_quiz_session
 
 NOW = datetime(2026, 11, 28, 12, 0, 0)
 MCQ = {"id": 11, "question_text": "2/3 + 1/6 = ?", "question_type": "mcq", "correct_answer": "C",
-       "time_limit_seconds": 30, "points": 1000,
+       "time_limit_seconds": 30, "points": 1000, "sort_order": 0,
        "options": [{"id": "A", "text": "2/3"}, {"id": "B", "text": "3/6"}, {"id": "C", "text": "5/6"}, {"id": "D", "text": "1"}]}
 INPUT = {"id": 12, "question_text": "0,5 \\times 4 = ?", "question_type": "input", "correct_answer": "2",
-         "time_limit_seconds": 20, "points": 1000, "options": []}
+         "time_limit_seconds": 20, "points": 1000, "sort_order": 1, "options": []}
 
 
 def answer(participant, question, value, correct, seconds, at, points=0):
