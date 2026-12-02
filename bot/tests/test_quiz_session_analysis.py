@@ -171,8 +171,10 @@ class QuizSessionAnalysisRouteTests(unittest.IsolatedAsyncioTestCase):
         await cls._run("INSERT INTO quiz_participants (id, session_id, user_id, nickname, score, correct_count, "
                        "total_answered, is_finished, joined_at, last_active_at) "
                        "VALUES (1, 1, ?, 'Aru', 1500, 2, 2, 1, '2026-11-20 07:01:00', '2026-11-20 07:05:00')", student)
-        await cls._run("INSERT INTO quiz_participants (id, session_id, nickname, score, correct_count, total_answered) "
-                       "VALUES (2, 1, 'Guest', 0, 0, 1)")
+        # Every row of game 1 is old: last_active_at would otherwise default to now and keep it open.
+        await cls._run("INSERT INTO quiz_participants (id, session_id, nickname, score, correct_count, total_answered, "
+                       "joined_at, last_active_at) "
+                       "VALUES (2, 1, 'Guest', 0, 0, 1, '2026-11-20 07:01:30', '2026-11-20 07:04:00')")
         await cls._run("INSERT INTO quiz_participants (id, session_id, nickname) VALUES (3, 2, 'Playing now')")
         for row in ((1, 11, "C", 1, 4.0, 900), (1, 12, "2", 1, 7.5, 600), (2, 11, "__timeout__", 0, 30.4, 0)):
             await cls._run("INSERT INTO quiz_answers (session_id, participant_id, question_id, user_answer, is_correct, "
