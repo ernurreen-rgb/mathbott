@@ -13,6 +13,7 @@ import {
   finishQuizSession,
   getQuizSessionStats,
 } from "@/lib/api/quizzes";
+import { unfinishedPlayers } from "@/lib/quiz-host";
 import { useQuizConnection } from "@/lib/use-quiz-connection";
 import { QuizSession, QuizParticipant, QuizSessionStats } from "@/types/quiz";
 import { QuizAvatar, parseQuizAvatar } from "@/components/quiz/QuizAvatar";
@@ -109,7 +110,13 @@ export default function HostQuizPage({ params }: PageProps) {
   };
 
   const handleFinishGame = async () => {
-    if (!confirm(t("host.confirmFinish"))) return;
+    // Count from a fresh read: the list on screen can be one poll behind.
+    const latest = email ? await getQuizSession(sessionId, { email }) : null;
+    const unfinished = unfinishedPlayers(latest?.data?.participants ?? participants);
+    const question = unfinished.count > 0
+      ? t("host.confirmFinishUnfinished", { count: unfinished.count, total: unfinished.total })
+      : t("host.confirmFinish");
+    if (!confirm(question)) return;
     setActionLoading(true);
     try {
       const email = session?.user?.email || undefined;
