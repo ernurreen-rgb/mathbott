@@ -37,7 +37,7 @@ def _normalize_admin_category(category: Optional[str]) -> str:
 def register_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
     @app.get("/api/admin/trial-tests/folders")
     async def get_folders(admin_user: dict = Depends(require_admin), db: Database = Depends(get_db)):
-        return await db.trial_tests.get_trial_test_folders(include_empty=True)
+        return await db.trial_tests.get_trial_test_folders(include_empty=True, include_hidden=True)
 
     @app.post("/api/admin/trial-tests/folders")
     async def create_folder(payload: TrialFolderCreate, admin_user: dict = Depends(require_admin), db: Database = Depends(get_db)):
@@ -72,9 +72,9 @@ def register_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
         admin_user: dict = Depends(require_admin),
         db: Database = Depends(get_db)
     ):
-        """Get all trial tests (admin only)"""
+        """Get all trial tests including hidden ones (admin only)"""
         try:
-            tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id)
+            tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id, include_hidden=True)
             return tests
         except Exception as e:
             logger.error(f"Error getting trial tests: {e}", exc_info=True)
@@ -87,7 +87,7 @@ def register_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
     ):
         """Get trial test categories (admin only)"""
         try:
-            return await db.trial_tests.get_trial_test_categories()
+            return await db.trial_tests.get_trial_test_categories(include_hidden=True)
         except Exception as e:
             logger.error(f"Error getting trial test categories: {e}", exc_info=True)
             raise HTTPException(status_code=500, detail="Internal server error")
@@ -100,6 +100,7 @@ def register_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
         expected_tasks_count: int = Form(40),
         category: str = Form("Жалпы"),
         folder_id: Optional[int] = Form(None, gt=0),
+        is_hidden: bool = Form(False),
         email: str = Form(...),
         db: Database = Depends(get_db)
     ):
@@ -116,6 +117,7 @@ def register_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
                 expected_tasks_count=expected_tasks_count,
                 category=normalized_category,
                 folder_id=folder_id,
+                is_hidden=is_hidden,
             )
             return test
         except TrialFolderError as exc:
@@ -135,6 +137,7 @@ def register_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
         expected_tasks_count: Optional[int] = Form(None),
         category: Optional[str] = Form(None),
         folder_id: Optional[int] = Form(None, gt=0),
+        is_hidden: Optional[bool] = Form(None),
         email: str = Form(...),
         db: Database = Depends(get_db)
     ):
@@ -151,6 +154,7 @@ def register_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
                 expected_tasks_count=expected_tasks_count,
                 category=normalized_category,
                 folder_id=folder_id,
+                is_hidden=is_hidden,
             )
             if not test:
                 raise HTTPException(status_code=404, detail="Trial test not found")

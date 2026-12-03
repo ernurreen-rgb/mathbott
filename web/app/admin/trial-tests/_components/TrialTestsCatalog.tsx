@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/ui/Icon";
-import { deleteTrialTest, deleteTrialTestFolder } from "@/lib/api";
+import { deleteTrialTest, deleteTrialTestFolder, updateTrialTest } from "@/lib/api";
 import type { TrialTest, TrialTestFolder } from "@/types";
 import { sortFolders, trialFolderPath } from "@/lib/trial-folders";
 import CmsSkeleton from "../../cms/_components/CmsSkeleton";
@@ -24,6 +24,7 @@ export default function TrialTestsCatalog({ folderId, category }: { folderId?: n
   const [folderAction, setFolderAction] = useState<FolderAction | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const selectedId = folderId ?? (category === undefined ? null : folders.find((f) => f.parent_id === null && f.name === normalizeCategory(category))?.id ?? -1);
   const folder = folders.find((f) => f.id === selectedId) || null;
@@ -46,6 +47,17 @@ export default function TrialTestsCatalog({ folderId, category }: { folderId?: n
       else await refreshTests();
     } catch { setActionError("Жою мүмкін болмады."); }
     finally { setDeleting(null); }
+  };
+
+  const toggleVisibility = async (test: TrialTest) => {
+    if (!email || togglingId !== null) return;
+    setTogglingId(test.id); setActionError(null);
+    try {
+      const result = await updateTrialTest(test.id, null, null, null, null, email, undefined, undefined, !test.is_hidden);
+      if (result.error) setActionError(result.error);
+      else await refreshTests();
+    } catch { setActionError("Көрінуін өзгерту мүмкін болмады."); }
+    finally { setTogglingId(null); }
   };
 
   if (!loading && !error && selectedId !== null && !folder) return <div className={styles.empty}><h1>Папка табылмады</h1><Link href="/admin/trial-tests">Папкаларға оралу</Link></div>;
@@ -79,9 +91,9 @@ export default function TrialTestsCatalog({ folderId, category }: { folderId?: n
       </div>}
       {filtered.length > 0 ? <div className={styles.curriculumList}>
         <div className={styles.listHeading} aria-hidden="true"><span>Тест атауы</span><span>Әрекеттер</span></div>
-        <ul>{filtered.map((test) => <li className={styles.curriculumRow} key={test.id}>
-          <Link className={styles.itemLink} href={`/admin/trial-tests/${test.id}`}><div className={styles.itemContent}><h3>{test.title}</h3><p>{test.task_count || 0} / {test.expected_tasks_count || 40} тапсырма{test.description ? ` · ${test.description}` : ""}</p></div><span className={styles.itemOpen}>Тапсырмалар<Icon name="arrowRight" size={16} /></span></Link>
-          <div className={styles.rowActions}><button type="button" className={styles.textButton} aria-label={`${test.title} PDF`} onClick={() => setPdfTest(test)}><Icon name="download" size={15} />PDF</button><button type="button" className={styles.textButton} aria-label={`${test.title} өңдеу`} onClick={() => setDialog(test)}><Icon name="edit" size={15} />Өңдеу</button><button type="button" disabled={deleting !== null} className={styles.dangerButton} aria-label={`${test.title} жою`} onClick={() => void remove(test, false)}><Icon name="trash" size={15} />Жою</button></div>
+        <ul>{filtered.map((test) => <li className={`${styles.curriculumRow}${test.is_hidden ? ` ${local.hiddenRow}` : ""}`} key={test.id}>
+          <Link className={styles.itemLink} href={`/admin/trial-tests/${test.id}`}><div className={styles.itemContent}><div className={local.titleRow}><h3>{test.title}</h3>{test.is_hidden && <span className={local.hiddenBadge}><Icon name="eyeOff" size={12} />Жасырылған</span>}</div><p>{test.task_count || 0} / {test.expected_tasks_count || 40} тапсырма{test.description ? ` · ${test.description}` : ""}</p></div><span className={styles.itemOpen}>Тапсырмалар<Icon name="arrowRight" size={16} /></span></Link>
+          <div className={styles.rowActions}><button type="button" disabled={togglingId !== null} className={styles.textButton} aria-label={`${test.title} ${test.is_hidden ? "көрсету" : "жасыру"}`} onClick={() => void toggleVisibility(test)}><Icon name={test.is_hidden ? "eye" : "eyeOff"} size={15} />{test.is_hidden ? "Көрсету" : "Жасыру"}</button><button type="button" className={styles.textButton} aria-label={`${test.title} PDF`} onClick={() => setPdfTest(test)}><Icon name="download" size={15} />PDF</button><button type="button" className={styles.textButton} aria-label={`${test.title} өңдеу`} onClick={() => setDialog(test)}><Icon name="edit" size={15} />Өңдеу</button><button type="button" disabled={deleting !== null} className={styles.dangerButton} aria-label={`${test.title} жою`} onClick={() => void remove(test, false)}><Icon name="trash" size={15} />Жою</button></div>
         </li>)}</ul>
       </div> : children.length === 0 && <div className={styles.empty}><h3>{search ? "Тест табылмады" : folder ? "Бұл папкада тесттер жоқ" : "Папкалар әлі жоқ"}</h3><p>{search ? "Басқа атаумен іздеп көріңіз." : "Папка немесе тест қосуға болады."}</p></div>}
     </section>}

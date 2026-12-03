@@ -9,6 +9,7 @@ export interface TrialTest {
   folder_id?: number | null;
   sort_order: number;
   expected_tasks_count?: number;
+  is_hidden?: boolean;
   created_at: string;
   task_count?: number;
 }

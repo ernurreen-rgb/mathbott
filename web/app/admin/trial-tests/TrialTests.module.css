@@ -6,6 +6,37 @@
 .folderName { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 14px; font-weight: 500; }
 .folderName > svg { flex-shrink: 0; }
 .folderName > h3 { overflow-wrap: anywhere; }
+.hiddenRow { background: var(--qm-dk-bg-fafbfc, #fafbfc); }
+.hiddenRow > a { opacity: 0.72; }
+.titleRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hiddenBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--qm-dk-line-d6d9de, #d6d9de);
+  background: var(--qm-dk-bg-f0f2f5, #f0f2f5);
+  color: var(--qm-dk-fg-606773, #606773);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.checkboxField {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--qm-dk-fg-454c57, #454c57);
+  cursor: pointer;
+}
+.checkboxField input {
+  width: 16px;
+  height: 16px;
+  accent-color: #252a34;
+  cursor: pointer;
+}
 .search { min-width: 0; width: 220px; min-height: 34px; padding: 6px 10px; border: 1px solid var(--qm-dk-line-d6d9de, #d6d9de); border-radius: 5px; color: var(--qm-dk-fg-454c57, #454c57); background: var(--qm-dk-bg-fff, #fff); font-size: 13px; }
 .description { max-width: 760px; margin: -12px 0 24px; color: var(--qm-dk-fg-777e89, #777e89); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
 .previewLayout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; border-top: 1px solid var(--qm-dk-line-e1e4e8, #e1e4e8); padding-top: 18px; }

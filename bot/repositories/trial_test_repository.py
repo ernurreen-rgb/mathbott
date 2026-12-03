@@ -102,16 +102,26 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
         expected_tasks_count: int = 40,
         category: str = "Жалпы",
         folder_id: Optional[int] = None,
+        is_hidden: bool = False,
     ) -> Dict[str, Any]:
         async with self._write_transaction() as db:
             db.row_factory = db_driver.Row
             folder_id, category_val = await self._test_folder(db, folder_id, self._normalize_category(category))
             inserted = await db.execute(
                 """
-                INSERT INTO trial_tests (title, description, sort_order, expected_tasks_count, created_by, category, folder_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO trial_tests (title, description, sort_order, expected_tasks_count, created_by, category, folder_id, is_hidden)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ? <> 0)
                 """,
-                (title, description, sort_order, max(1, int(expected_tasks_count or 40)), created_by, category_val, folder_id),
+                (
+                    title,
+                    description,
+                    sort_order,
+                    max(1, int(expected_tasks_count or 40)),
+                    created_by,
+                    category_val,
+                    folder_id,
+                    bool(is_hidden),
+                ),
             )
             async with db.execute("SELECT * FROM trial_tests WHERE id = ?", (inserted.lastrowid,)) as cursor:
                 row = await cursor.fetchone()
@@ -119,9 +129,16 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
                     return {}
                 res = dict(row)
                 res["category"] = self._normalize_category(res.get("category"))
+                res["is_hidden"] = bool(res.get("is_hidden", False))
                 return res
 
-    async def get_trial_tests(self, category: Optional[str] = None, folder_id: Optional[int] = None) -> List[Dict[str, Any]]:
+    async def get_trial_tests(
+        self,
+        category: Optional[str] = None,
+        folder_id: Optional[int] = None,
+        *,
+        include_hidden: bool = False,
+    ) -> List[Dict[str, Any]]:
         async with self._connection() as db:
             db.row_factory = db_driver.Row
             query = """
@@ -131,14 +148,19 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
                   ON t.id = tt.trial_test_id
                  AND tt.deleted_at IS NULL
             """
+            where_clauses = []
             params = []
+            if not include_hidden:
+                where_clauses.append("NOT COALESCE(t.is_hidden, FALSE)")
             category_filter = (category or "").strip()
             if folder_id is not None:
-                query += " WHERE t.folder_id = ?"
+                where_clauses.append("t.folder_id = ?")
                 params.append(folder_id)
             elif category_filter:
-                query += " WHERE COALESCE(NULLIF(TRIM(t.category), ''), 'Жалпы') = ?"
+                where_clauses.append("COALESCE(NULLIF(TRIM(t.category), ''), 'Жалпы') = ?")
                 params.append(category_filter)
+            if where_clauses:
+                query += " WHERE " + " AND ".join(where_clauses)
             query += """
                 GROUP BY t.id
                 ORDER BY t.sort_order ASC, t.created_at DESC
@@ -149,19 +171,22 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
                 for row in rows:
                     item = dict(row)
                     item["category"] = self._normalize_category(item.get("category"))
+                    item["is_hidden"] = bool(item.get("is_hidden", False))
                     results.append(item)
                 return results
 
-    async def get_trial_test_categories(self) -> List[Dict[str, Any]]:
+    async def get_trial_test_categories(self, *, include_hidden: bool = False) -> List[Dict[str, Any]]:
         async with self._connection() as db:
             db.row_factory = db_driver.Row
+            where_sql = "" if include_hidden else "WHERE NOT COALESCE(is_hidden, FALSE)"
             async with db.execute(
-                """
+                f"""
                 SELECT
                     COALESCE(NULLIF(TRIM(category), ''), 'Жалпы') AS category,
                     COUNT(*) AS test_count,
                     MIN(COALESCE(sort_order, 0)) AS min_sort_order
                 FROM trial_tests
+                {where_sql}
                 GROUP BY COALESCE(NULLIF(TRIM(category), ''), 'Жалпы')
                 ORDER BY MIN(COALESCE(sort_order, 0)) ASC, category ASC
                 """
@@ -178,6 +203,7 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
                     return None
                 item = dict(row)
                 item["category"] = self._normalize_category(item.get("category"))
+                item["is_hidden"] = bool(item.get("is_hidden", False))
                 return item
 
     async def update_trial_test(
@@ -189,6 +215,7 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
         expected_tasks_count: Optional[int] = None,
         category: Optional[str] = None,
         folder_id: Optional[int] = None,
+        is_hidden: Optional[bool] = None,
     ) -> Optional[Dict[str, Any]]:
         async with self._write_transaction() as db:
             async with db.execute("SELECT id FROM trial_tests WHERE id = ?", (test_id,)) as cursor:
@@ -212,10 +239,16 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
                 target_id, root_category = await self._test_folder(db, folder_id, self._normalize_category(category))
                 updates.extend(["category = ?", "folder_id = ?"])
                 params.extend([root_category, target_id])
+            if is_hidden is not None:
+                updates.append("is_hidden = (? <> 0)")
+                params.append(bool(is_hidden))
             if not updates:
                 db.row_factory = db_driver.Row
                 async with db.execute("SELECT * FROM trial_tests WHERE id = ?", (test_id,)) as cursor:
-                    return dict(await cursor.fetchone())
+                    row = dict(await cursor.fetchone())
+                    row["category"] = self._normalize_category(row.get("category"))
+                    row["is_hidden"] = bool(row.get("is_hidden", False))
+                    return row
 
             updates.append("updated_at = mathbot_datetime('now')")
             params.append(test_id)

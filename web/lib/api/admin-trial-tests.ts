@@ -40,7 +40,8 @@ export async function createTrialTest(
   expected_tasks_count: number,
   email: string,
   category: string = "Жалпы",
-  folderId?: number
+  folderId?: number,
+  isHidden?: boolean
 ): Promise<{ data: TrialTest | null; error: string | null }> {
   const formData = new FormData();
   formData.append("title", title);
@@ -49,6 +50,7 @@ export async function createTrialTest(
   formData.append("expected_tasks_count", String(expected_tasks_count || 40));
   if (folderId === undefined) formData.append("category", category || "Жалпы");
   else formData.append("folder_id", String(folderId));
+  if (isHidden !== undefined) formData.append("is_hidden", String(isHidden));
   formData.append("email", email);
   return fetchWithErrorHandling<TrialTest>(apiPath('admin/trial-tests'), {
     method: "POST",
@@ -64,7 +66,8 @@ export async function updateTrialTest(
   expected_tasks_count: number | null,
   email: string,
   category?: string | null,
-  folderId?: number
+  folderId?: number,
+  isHidden?: boolean
 ): Promise<{ data: TrialTest | null; error: string | null }> {
   const formData = new FormData();
   if (title !== null) formData.append("title", title);
@@ -77,6 +80,7 @@ export async function updateTrialTest(
   else if (category !== undefined && category !== null) {
     formData.append("category", category);
   }
+  if (isHidden !== undefined) formData.append("is_hidden", String(isHidden));
   formData.append("email", email);
   return fetchWithErrorHandling<TrialTest>(apiPath(`admin/trial-tests/${testId}`), {
     method: "PUT",

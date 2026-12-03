@@ -57,7 +57,7 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
 
     @app.get("/api/trial-tests/folders")
     async def get_trial_test_folders(db: Database = Depends(get_db)):
-        return await db.trial_tests.get_trial_test_folders()
+        return await db.trial_tests.get_trial_test_folders(include_hidden=False)
     
     @app.get("/api/trial-tests")
     async def get_trial_tests(
@@ -68,7 +68,7 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
         current_user: Optional[dict] = Depends(optional_internal_identity),
         db: Database = Depends(get_db)
     ):
-        """Get all trial tests, or only those the user has attempted when attempted_only=true"""
+        """Get all visible trial tests, or attempted tests (including hidden) when attempted_only=true"""
         try:
             if attempted_only:
                 if not current_user:
@@ -77,9 +77,9 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
                 attempted_ids = {r["trial_test_id"] for r in results}
                 if not attempted_ids:
                     return []
-                all_tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id)
+                all_tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id, include_hidden=True)
                 return [t for t in all_tests if t.get("id") in attempted_ids]
-            tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id)
+            tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id, include_hidden=False)
             return tests
         except HTTPException:
             raise
@@ -89,9 +89,9 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
 
     @app.get("/api/trial-tests/categories")
     async def get_trial_test_categories(db: Database = Depends(get_db)):
-        """Return list of categories (folders) with test counts."""
+        """Return list of categories (folders) with visible test counts."""
         try:
-            return await db.trial_tests.get_trial_test_categories()
+            return await db.trial_tests.get_trial_test_categories(include_hidden=False)
         except Exception as e:
             logger.error(f"Error getting trial test categories: {e}", exc_info=True)
             raise HTTPException(status_code=500, detail="Internal server error")
@@ -123,6 +123,8 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
         try:
             test = await db.trial_tests.get_trial_test_by_id(test_id)
             if not test:
+                raise HTTPException(status_code=404, detail="Trial test not found")
+            if test.get("is_hidden") and not (current_user and current_user.get("is_admin")):
                 raise HTTPException(status_code=404, detail="Trial test not found")
             
             if not isinstance(test, dict):
@@ -226,6 +228,8 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
             
             test = await db.trial_tests.get_trial_test_by_id(test_id)
             if not test:
+                raise HTTPException(status_code=404, detail="Trial test not found")
+            if test.get("is_hidden") and not user.get("is_admin"):
                 raise HTTPException(status_code=404, detail="Trial test not found")
 
             tasks = await db.trial_tests.get_trial_test_tasks(test_id)

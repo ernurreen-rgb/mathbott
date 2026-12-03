@@ -53,10 +53,15 @@ class TrialFolderMixin:
             raise TrialFolderError("Тестті ішкі папкасы жоқ папкаға орналастырыңыз.")
         return folder_id, self._root_name(folders, folder_id)
 
-    async def get_trial_test_folders(self, *, include_empty: bool = False):
+    async def get_trial_test_folders(self, *, include_empty: bool = False, include_hidden: bool = False):
         async with self._connection() as db:
             folders = await self._folder_rows(db)
-            async with db.execute("SELECT folder_id, COUNT(*) FROM trial_tests GROUP BY folder_id") as cursor:
+            count_sql = (
+                "SELECT folder_id, COUNT(*) FROM trial_tests GROUP BY folder_id"
+                if include_hidden
+                else "SELECT folder_id, COUNT(*) FROM trial_tests WHERE NOT COALESCE(is_hidden, FALSE) GROUP BY folder_id"
+            )
+            async with db.execute(count_sql) as cursor:
                 counts = {row[0]: row[1] for row in await cursor.fetchall()}
             for folder in folders.values():
                 folder["direct_test_count"] = counts.get(folder["id"], 0)

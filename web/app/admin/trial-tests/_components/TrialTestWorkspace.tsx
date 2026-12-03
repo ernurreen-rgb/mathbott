@@ -41,7 +41,7 @@ function TaskEditor({ test }: { test: TrialTest }) {
 
   return <>
     <TrialFolderBreadcrumbs folders={folders} folderId={test.folder_id ?? null} testTitle={test.title} />
-    <header className={styles.header}><h1 className={styles.title}>{test.title}</h1><div className={styles.actions}>
+    <header className={styles.header}><div className={local.titleRow}><h1 className={styles.title}>{test.title}</h1>{test.is_hidden && <span className={local.hiddenBadge}><Icon name="eyeOff" size={12} />Жасырылған</span>}</div><div className={styles.actions}>
       <Link href={test.folder_id ? trialFolderPath(test.folder_id) : "/admin/trial-tests"} className={styles.textButton}><Icon name="arrowLeft" />Тесттер</Link>
       <button type="button" className={styles.secondaryButton} onClick={() => setPdfOpen(true)}><Icon name="download" />PDF жүктеу</button>
       <button type="button" className={styles.textButton} onClick={() => setSettings(true)}><Icon name="edit" />Тестті өңдеу</button>
