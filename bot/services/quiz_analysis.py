@@ -208,6 +208,7 @@ def analyze_quiz_session(
             "quiz_id": int(session["quiz_id"]),
             "title": session.get("title") or "",
             "host_nickname": session.get("host_nickname"),
+            **({"host_email": session.get("host_email")} if include_email else {}),
             "status": status,
             "shuffle_questions": bool((settings or {}).get("shuffle_questions")),
             "created_at": _iso(_moment(session.get("created_at"))),

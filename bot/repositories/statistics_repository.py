@@ -1342,8 +1342,11 @@ class StatisticsRepository(BaseRepository):
             ],
         }
 
-    async def get_quizzes(self, window: StatsWindow) -> Dict[str, Any]:
-        """Live quiz usage. Hosts are teachers, so admin accounts are never filtered out here."""
+    async def get_quizzes(self, window: StatsWindow, *, include_email: bool = False) -> Dict[str, Any]:
+        """Live quiz usage. Hosts are teachers, so admin accounts are never filtered out here.
+
+        include_email adds each game's host email (super admins only, like the other tabs): an
+        account without a nickname is otherwise just "—"."""
         async with self._connection() as db:
             session_rows = await self._rows(db, f"""
                 WITH period_sessions AS (
@@ -1354,7 +1357,7 @@ class StatisticsRepository(BaseRepository):
                 SELECT s.id, s.quiz_id, q.title, s.host_id, host.nickname, s.status, s.created_at,
                        {window.local_day("s.created_at")},
                        COALESCE(p.participants, 0), COALESCE(p.guests, 0),
-                       COALESCE(a.answers, 0), COALESCE(a.correct, 0)
+                       COALESCE(a.answers, 0), COALESCE(a.correct, 0), host.email
                 FROM period_sessions s
                 JOIN quizzes q ON q.id = s.quiz_id
                 LEFT JOIN users host ON host.id = s.host_id
@@ -1380,6 +1383,7 @@ class StatisticsRepository(BaseRepository):
                 "host_nickname": row[4], "status": row[5], "created_at": _iso(row[6]), "day": row[7],
                 "participants": _int(row[8]), "guests": _int(row[9]), "answers": _int(row[10]),
                 "correct": _int(row[11]), "accuracy": _ratio(_int(row[11]), _int(row[10])),
+                "host_email": row[12],
             }
             for row in session_rows
         ]
@@ -1448,11 +1452,15 @@ class StatisticsRepository(BaseRepository):
             },
             "series": {"granularity": granularity, "points": points},
             "quizzes": quizzes,
+            "emails_visible": include_email,
             "recent": [
-                {key: item[key] for key in (
-                    "session_id", "quiz_id", "title", "host_nickname", "status", "created_at",
-                    "participants", "guests", "answers", "accuracy",
-                )}
+                {
+                    **{key: item[key] for key in (
+                        "session_id", "quiz_id", "title", "host_nickname", "status", "created_at",
+                        "participants", "guests", "answers", "accuracy",
+                    )},
+                    **({"host_email": item["host_email"]} if include_email else {}),
+                }
                 for item in sorted(current, key=lambda item: -item["session_id"])[:RECENT_LIMIT]
             ],
         }
@@ -1464,7 +1472,7 @@ class StatisticsRepository(BaseRepository):
         async with self._connection() as db:
             session_rows = await self._rows(db, """
                 SELECT s.id, s.quiz_id, q.title, host.nickname, s.status, s.settings,
-                       s.created_at, s.started_at, s.finished_at
+                       s.created_at, s.started_at, s.finished_at, host.email
                 FROM quiz_sessions s
                 JOIN quizzes q ON q.id = s.quiz_id
                 LEFT JOIN users host ON host.id = s.host_id
@@ -1490,7 +1498,8 @@ class StatisticsRepository(BaseRepository):
             """, (session_id,))
 
         session = dict(zip(
-            ("id", "quiz_id", "title", "host_nickname", "status", "settings", "created_at", "started_at", "finished_at"),
+            ("id", "quiz_id", "title", "host_nickname", "status", "settings", "created_at", "started_at", "finished_at",
+             "host_email"),
             session_rows[0],
         ))
         questions = []

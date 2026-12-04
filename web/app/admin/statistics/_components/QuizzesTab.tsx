@@ -5,7 +5,8 @@ import type { StatisticsQuizzes } from "@/types";
 import styles from "../Statistics.module.css";
 import { BucketChart, type ChartRow } from "./charts";
 import {
-  BUCKET_NAMES, bucketLabel, bucketTitle, describeDelta, formatAgo, formatDateTime, formatNumber, formatPercent, previousPeriodLabel, QUIZ_STATUS_LABELS,
+  BUCKET_NAMES, bucketLabel, bucketTitle, describeDelta, formatAgo, formatDateTime, formatNumber, formatPercent, hostLabel, previousPeriodLabel,
+  QUIZ_STATUS_LABELS,
 } from "./format";
 import { VIZ } from "./palette";
 import { Card, Empty, ShareBar, StatTile } from "./primitives";
@@ -94,7 +95,15 @@ export default function QuizzesTab({ data }: { data: StatisticsQuizzes }) {
                     <Link href={`/admin/statistics/quizzes/${session.session_id}`}>{session.title}</Link>
                     <div className={styles.cellSub}>Ойын #{session.session_id}</div>
                   </td>
-                  <td>{session.host_nickname || <span className={styles.muted}>—</span>}</td>
+                  <td>
+                    {(() => {
+                      const host = hostLabel(session.host_nickname, session.host_email);
+                      return host.main ? <>
+                        <span className={styles.cellMain}>{host.main}</span>
+                        {host.sub && <div className={styles.cellSub}>{host.sub}</div>}
+                      </> : <span className={styles.muted}>—</span>;
+                    })()}
+                  </td>
                   <td><span className={styles.badge} data-tone={session.status === "finished" ? "good" : session.status === "in_progress" ? "accent" : undefined}>
                     {QUIZ_STATUS_LABELS[session.status] || session.status}
                   </span></td>

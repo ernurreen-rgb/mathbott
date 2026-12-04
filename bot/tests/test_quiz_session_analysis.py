@@ -194,8 +194,10 @@ class QuizSessionAnalysisRouteTests(unittest.IsolatedAsyncioTestCase):
                          ("Бөлшектер", 2, 3))
         self.assertEqual([q["question_id"] for q in admin["questions"]], [11, 12])
         self.assertEqual(admin["players"][0]["email"], "qa-student@example.test")
+        self.assertEqual(admin["session"]["host_email"], "qa-admin@example.test")
         reviewer = (await self.client.get(url, params={"email": "qa-reviewer@example.test"})).json()
         self.assertTrue(all("email" not in player for player in reviewer["players"]))
+        self.assertNotIn("host_email", reviewer["session"])
         self.assertEqual((await self.client.get(url, params={"email": "qa-student@example.test"})).status_code, 403)
         self.assertEqual((await self.client.get("/api/admin/statistics/quiz-sessions/999",
                                                 params={"email": "qa-admin@example.test"})).status_code, 404)

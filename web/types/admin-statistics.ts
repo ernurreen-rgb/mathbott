@@ -365,11 +365,15 @@ export interface StatisticsQuizzes {
     accuracy: number | null;
     last_session_at: string | null;
   }>;
+  /** Super admins see hosts' emails (recent[].host_email); other roles do not get them. */
+  emails_visible?: boolean;
   recent: Array<{
     session_id: number;
     quiz_id: number;
     title: string;
     host_nickname: string | null;
+    /** Super admins only. */
+    host_email?: string | null;
     status: string;
     created_at: string | null;
     participants: number;
@@ -476,6 +480,8 @@ export interface QuizSessionAnalysis {
     quiz_id: number;
     title: string;
     host_nickname: string | null;
+    /** Super admins only. */
+    host_email?: string | null;
     status: string;
     shuffle_questions: boolean;
     created_at: string | null;

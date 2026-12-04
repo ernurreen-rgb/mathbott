@@ -94,7 +94,8 @@ def register_statistics_routes(app: FastAPI, db: Database, limiter: Limiter):
         db: Database = Depends(get_db),
         window: StatsWindow = Depends(statistics_window),
     ):
-        return await db.statistics.get_quizzes(window)
+        # Other roles see the host's nickname only; email is personal data.
+        return await db.statistics.get_quizzes(window, include_email=bool(admin_user.get("is_super_admin")))
 
     # "task-builder", like the page: a "constructor" key would read Object.prototype.constructor in the web app.
     @app.get("/api/admin/statistics/task-builder")

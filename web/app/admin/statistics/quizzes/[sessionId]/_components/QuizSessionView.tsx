@@ -5,7 +5,7 @@ import MathRender from "@/components/ui/MathRender";
 import { plainMath } from "@/lib/quiz-analysis-export";
 import type { QuizSessionAnalysis } from "@/types";
 import styles from "../../../Statistics.module.css";
-import { formatDateTime, formatNumber, formatPercent, QUIZ_STATUS_LABELS } from "../../../_components/format";
+import { formatDateTime, formatNumber, formatPercent, hostLabel, QUIZ_STATUS_LABELS } from "../../../_components/format";
 import { VIZ } from "../../../_components/palette";
 import { Card, Empty, ShareBar, StatTile } from "../../../_components/primitives";
 
@@ -40,6 +40,7 @@ function gameLength(first: string | null, last: string | null): string {
 
 export default function QuizSessionView({ data, onFinish, finishing, onExport, exporting }: Props) {
   const { session, summary, thresholds } = data;
+  const host = hostLabel(session.host_nickname, session.host_email);
   const [order, setOrder] = useState<QuestionOrder>("game");
   const [playerFilter, setPlayerFilter] = useState<PlayerFilter>("all");
   const fast = String(thresholds.fast_answer_seconds).replace(".", ",");
@@ -59,7 +60,7 @@ export default function QuizSessionView({ data, onFinish, finishing, onExport, e
         <p className={styles.subtitle}>
           <strong>Ойын #{session.session_id}</strong>
           {` · ${formatDateTime(session.started_at || session.created_at)}`}
-          {session.host_nickname ? ` · жүргізуші ${session.host_nickname}` : ""}
+          {host.main ? ` · жүргізуші ${host.main}${host.sub ? ` (${host.sub})` : ""}` : ""}
           {session.shuffle_questions ? " · сұрақтар араласқан" : ""}
           {" · "}
           <span className={styles.badge} data-tone={session.status === "finished" ? "good" : session.status === "in_progress" ? "accent" : undefined}>

@@ -169,6 +169,13 @@ const STATIC_VISIT_LABELS: Record<string, string> = {
 };
 
 /** Short Kazakh label for a tracked student path shown in the students table. */
+/** Who hosted a quiz game: the nickname, and the email when the viewer may see it. */
+export function hostLabel(nickname: string | null | undefined, email: string | null | undefined): { main: string | null; sub: string | null } {
+  const name = (nickname || "").trim() || null;
+  const address = (email || "").trim() || null;
+  return name ? { main: name, sub: address } : { main: address, sub: null };
+}
+
 export function formatVisitPath(path: string | null | undefined): string | null {
   if (!path) return null;
   const clean = path.trim();

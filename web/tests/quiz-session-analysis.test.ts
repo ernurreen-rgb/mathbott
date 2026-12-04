@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { hostLabel } from "@/app/admin/statistics/_components/format";
 import QuizSessionView from "@/app/admin/statistics/quizzes/[sessionId]/_components/QuizSessionView";
 import { buildQuizAnalysisSheets, plainMath, quizAnalysisFilename } from "@/lib/quiz-analysis-export";
 import type { QuizSessionAnalysis } from "@/types";
@@ -89,6 +90,26 @@ describe("quiz game Excel export", () => {
 
   it("names the file after the game", () => {
     expect(quizAnalysisFilename(analysis())).toBe("Квиз 59 2026-11-28 — Бөлшектер квизі.xlsx");
+  });
+});
+
+describe("who hosted the game", () => {
+  it("is the nickname, with the email when the viewer may see it", () => {
+    expect(hostLabel("Yera", "yera@example.test")).toEqual({ main: "Yera", sub: "yera@example.test" });
+    expect(hostLabel("Yera", undefined)).toEqual({ main: "Yera", sub: null });
+    expect(hostLabel(null, "teacher@example.test")).toEqual({ main: "teacher@example.test", sub: null });
+    expect(hostLabel("  ", null)).toEqual({ main: null, sub: null });
+  });
+
+  it("shows on the game page", () => {
+    const withEmail = analysis();
+    withEmail.session.host_email = "yera@example.test";
+    expect(text(render({ data: withEmail }))).toContain("жүргізуші Yera (yera@example.test)");
+    const emailOnly = analysis();
+    emailOnly.session.host_nickname = null;
+    emailOnly.session.host_email = "teacher@example.test";
+    expect(text(render({ data: emailOnly }))).toContain("жүргізуші teacher@example.test");
+    expect(text(render())).toContain("жүргізуші Yera ·");
   });
 });
 

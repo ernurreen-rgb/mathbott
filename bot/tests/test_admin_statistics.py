@@ -540,6 +540,10 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
             "created_at": "2026-11-08T08:00:00Z", "participants": 2, "guests": 1, "answers": 3, "accuracy": 0.6667,
         }])
         self.assertEqual(sum(point["sessions"] for point in data["series"]["points"]), 1)
+        self.assertFalse(data["emails_visible"])
+        with_emails = await self.stats.get_quizzes(self.window(), include_email=True)
+        self.assertTrue(with_emails["emails_visible"])
+        self.assertEqual([(item["host_nickname"], item["host_email"]) for item in with_emails["recent"]], [("reviewer", REVIEWER)])
 
     async def test_unreadable_registration_time_does_not_break_the_page(self):
         """Legacy rows may hold an empty string or an epoch number instead of a timestamp."""
@@ -603,6 +607,15 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(trial_reviewer["emails_visible"])
         self.assertGreater(len(trial_reviewer["recent"]), 0)
         self.assertTrue(all("email" not in item for item in trial_reviewer["recent"]))
+
+        # Who hosted a quiz game: the email for super admins, the nickname only for other roles.
+        quiz_admin = (await get("quizzes", period="all")).json()
+        self.assertTrue(quiz_admin["emails_visible"])
+        self.assertGreater(len(quiz_admin["recent"]), 0)
+        self.assertTrue(all(item["host_email"] == REVIEWER for item in quiz_admin["recent"]))
+        quiz_reviewer = (await get("quizzes", email=REVIEWER, period="all")).json()
+        self.assertFalse(quiz_reviewer["emails_visible"])
+        self.assertTrue(all("host_email" not in item for item in quiz_reviewer["recent"]))
 
         self.assertEqual((await get("overview", email=STUDENTS["bek"])).status_code, 403)
         self.assertEqual((await get("overview", email=None)).status_code, 401)
