@@ -72,4 +72,21 @@ describe("constructor bulk selection helpers", () => {
       allVisibleSelected: true,
     });
   });
+
+  it("supports unlimited admin mode (Infinity) without capping past 100 tasks", () => {
+    const existing = Array.from({ length: 120 }, (_, i) => makeTask(i + 1));
+    const candidates = Array.from({ length: 40 }, (_, i) => makeTask(111 + i)); // 10 overlap, 30 new
+    const merged = addTasksUpToLimit(existing, candidates, Number.POSITIVE_INFINITY);
+    expect(merged).toHaveLength(150);
+    expect(merged[149].id).toBe(150);
+
+    const selectedIds = new Set(existing.map((task) => task.id));
+    expect(summarizeVisibleSelection(candidates, selectedIds, existing.length, Number.POSITIVE_INFINITY)).toEqual({
+      visibleCount: 40,
+      selectedInView: 10,
+      unselectedInView: 30,
+      canAddCount: 30,
+      allVisibleSelected: false,
+    });
+  });
 });

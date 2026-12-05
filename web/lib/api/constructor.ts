@@ -11,7 +11,10 @@ import type {
 } from "@/types/constructor";
 
 // Collections change with every save: never answer from the short GET cache.
-const request = <T>(url: string, options?: RequestInit) => fetchBase<T>(url, { ...options, cache: "no-store" });
+const LARGE_COLLECTION_TIMEOUT_MS = 60_000;
+const KEEPALIVE_MAX_BYTES = 55_000;
+const request = <T>(url: string, options?: RequestInit & { timeoutMs?: number }) =>
+  fetchBase<T>(url, { ...options, cache: "no-store" });
 const withEmail = (path: string, email: string, params?: URLSearchParams) => {
   const query = new URLSearchParams(params);
   query.set("email", email);
@@ -100,7 +103,9 @@ export function createTaskCollection(
 
 export async function getTaskCollection(id: number, email: string): Promise<FetchResult<TaskCollection>> {
   await waitForPendingCollectionUpdates();
-  return request<TaskCollection>(withEmail(`constructor/collections/${id}`, email));
+  return request<TaskCollection>(withEmail(`constructor/collections/${id}`, email), {
+    timeoutMs: LARGE_COLLECTION_TIMEOUT_MS,
+  });
 }
 
 export function updateTaskCollection(
@@ -109,10 +114,19 @@ export function updateTaskCollection(
   email: string,
   options?: { keepalive?: boolean },
 ): Promise<FetchResult<TaskCollection>> {
+  const body = JSON.stringify(change);
+  // Browser fetch keepalive enforces a 64 KiB body limit; omit it for very large admin collections.
+  const useKeepalive = Boolean(options?.keepalive) && body.length <= KEEPALIVE_MAX_BYTES;
   return trackCollectionMutation(
     request<TaskCollection>(
       withEmail(`constructor/collections/${id}`, email),
-      { ...json("PUT", change), ...(options?.keepalive ? { keepalive: true } : {}) },
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body,
+        timeoutMs: LARGE_COLLECTION_TIMEOUT_MS,
+        ...(useKeepalive ? { keepalive: true } : {}),
+      },
     ),
   );
 }
@@ -139,7 +153,9 @@ export function exportTaskCollection(
   const params = new URLSearchParams();
   if (options?.format) params.set("format", options.format);
   if (options?.includeAnswers !== undefined) params.set("include_answers", String(options.includeAnswers));
-  return request<TaskCollection>(withEmail(`constructor/collections/${id}/export`, email, params));
+  return request<TaskCollection>(withEmail(`constructor/collections/${id}/export`, email, params), {
+    timeoutMs: LARGE_COLLECTION_TIMEOUT_MS,
+  });
 }
 
 export function uploadTaskCollectionImage(

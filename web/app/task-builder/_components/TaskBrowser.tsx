@@ -13,6 +13,7 @@ import TaskPreview from "./TaskPreview";
 import TopicCombobox from "./TopicCombobox";
 
 const PAGE_SIZE = 100;
+const SELECT_ALL_CONFIRM_THRESHOLD = 500;
 const LEVELS = ["A", "B", "C"] as const;
 const TYPES: Array<{ value: ConstructorQuestionType; label: MessageKey }> = [
   { value: "mcq", label: "constructor.type.mcq" },
@@ -62,6 +63,7 @@ export default function TaskBrowser({
   const [items, setItems] = useState<ConstructorTask[]>([]);
   const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [selectingAll, setSelectingAll] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState(false);
   const [expandedTwinIds, setExpandedTwinIds] = useState<Set<number>>(() => new Set());
   const [twinsByTaskId, setTwinsByTaskId] = useState<Record<number, ConstructorTask[]>>({});
@@ -76,6 +78,9 @@ export default function TaskBrowser({
     () => summarizeVisibleSelection(items, selectedIds, selectedCount, maxTasks),
     [items, selectedIds, selectedCount, maxTasks],
   );
+  const unlimited = !Number.isFinite(maxTasks);
+  const unloadedCount = total !== null ? Math.max(0, total - items.length) : 0;
+  const hasMoreMatching = unlimited && unloadedCount > 0;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -164,6 +169,7 @@ export default function TaskBrowser({
 
   const load = async (offset: number) => {
     const current = ++generation.current;
+    setSelectingAll(null);
     setLoading(true);
     setError(false);
     const result = await getConstructorTasks({ ...query, limit: PAGE_SIZE, offset }, email);
@@ -176,6 +182,49 @@ export default function TaskBrowser({
     const page = result.data;
     setTotal(page.total);
     setItems((previous) => (offset === 0 ? page.items : [...previous, ...page.items]));
+  };
+
+  const handleSelectAll = async () => {
+    if (selectingAll || loading) return;
+    if (!hasMoreMatching) {
+      onAddMany(items);
+      return;
+    }
+    let expectedTotal = total ?? items.length;
+    if (expectedTotal > SELECT_ALL_CONFIRM_THRESHOLD) {
+      if (!window.confirm(t("constructor.selectAllLargeConfirm", { count: expectedTotal }))) return;
+    }
+    const current = ++generation.current;
+    const seen = new Set(items.map((item) => item.id));
+    const collected = [...items];
+    let nextOffset = items.length;
+    setError(false);
+    setSelectingAll({ done: collected.length, total: expectedTotal });
+    while (nextOffset < expectedTotal) {
+      const result = await getConstructorTasks({ ...query, limit: PAGE_SIZE, offset: nextOffset }, email);
+      if (current !== generation.current || !mountedRef.current) return;
+      if (!result.data) {
+        setItems(collected);
+        setError(true);
+        setSelectingAll(null);
+        return;
+      }
+      const page = result.data;
+      expectedTotal = page.total;
+      for (const task of page.items) {
+        if (seen.has(task.id)) continue;
+        seen.add(task.id);
+        collected.push(task);
+      }
+      nextOffset += page.items.length;
+      setTotal(expectedTotal);
+      setSelectingAll({ done: Math.min(collected.length, expectedTotal), total: expectedTotal });
+      if (!page.has_more || page.items.length === 0) break;
+    }
+    if (current !== generation.current || !mountedRef.current) return;
+    setItems(collected);
+    setSelectingAll(null);
+    onAddMany(collected);
   };
 
   useEffect(() => {
@@ -333,29 +382,36 @@ export default function TaskBrowser({
         </p>
         {visibleSummary.visibleCount > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            {!visibleSummary.allVisibleSelected && (
+            {(!visibleSummary.allVisibleSelected || hasMoreMatching) && (
               <button
                 type="button"
-                disabled={visibleSummary.canAddCount === 0}
-                title={visibleSummary.canAddCount === 0 ? t("constructor.full", { max: maxTasks }) : undefined}
-                onClick={() => onAddMany(items)}
+                disabled={selectingAll !== null || loading || (!hasMoreMatching && visibleSummary.canAddCount === 0)}
+                title={!hasMoreMatching && visibleSummary.canAddCount === 0 ? t("constructor.full", { max: maxTasks }) : undefined}
+                onClick={() => void handleSelectAll()}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <Icon name="check" className="h-3.5 w-3.5" />
-                {visibleSummary.selectedInView > 0
-                  ? t("constructor.selectRemainingVisible", {
-                      count: visibleSummary.canAddCount > 0 ? visibleSummary.canAddCount : visibleSummary.unselectedInView,
-                    })
-                  : t("constructor.selectAllVisible", {
-                      count: visibleSummary.canAddCount > 0 ? visibleSummary.canAddCount : visibleSummary.visibleCount,
-                    })}
+                <Icon name={selectingAll ? "loader" : "check"} className={`h-3.5 w-3.5 ${selectingAll ? "animate-spin" : ""}`} />
+                {selectingAll
+                  ? t("constructor.selectingAll", selectingAll)
+                  : hasMoreMatching
+                    ? visibleSummary.selectedInView > 0
+                      ? t("constructor.selectRemainingVisible", { count: visibleSummary.unselectedInView + unloadedCount })
+                      : t("constructor.selectAllVisible", { count: total ?? visibleSummary.visibleCount })
+                    : visibleSummary.selectedInView > 0
+                      ? t("constructor.selectRemainingVisible", {
+                          count: visibleSummary.canAddCount > 0 ? visibleSummary.canAddCount : visibleSummary.unselectedInView,
+                        })
+                      : t("constructor.selectAllVisible", {
+                          count: visibleSummary.canAddCount > 0 ? visibleSummary.canAddCount : visibleSummary.visibleCount,
+                        })}
               </button>
             )}
             {visibleSummary.selectedInView > 0 && (
               <button
                 type="button"
+                disabled={selectingAll !== null}
                 onClick={() => onRemoveMany(items.map((item) => item.id))}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="close" className="h-3.5 w-3.5" />
                 {t("constructor.deselectVisible", { count: visibleSummary.selectedInView })}
@@ -596,7 +652,7 @@ export default function TaskBrowser({
         <button
           type="button"
           onClick={() => void load(items.length)}
-          disabled={loading}
+          disabled={loading || selectingAll !== null}
           className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-purple-300 hover:text-purple-700 disabled:opacity-50"
         >
           {loading ? t("constructor.preparingShort") : t("constructor.loadMore")}

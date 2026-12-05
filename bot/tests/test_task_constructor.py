@@ -435,3 +435,55 @@ class TaskConstructorTests(PostgresTestCase):
             ).json()
             self.assertIn(created["id"], {item["id"] for item in by_root["items"]})
             self.assertIn(created["id"], {item["id"] for item in by_section["items"]})
+
+    async def test_admins_have_no_collection_task_limit_while_regular_users_keep_100(self):
+        admin_user = await self.db.users.create_user_by_email("admin@example.test")
+        async with self.seed() as connection:
+            await connection.execute(
+                "UPDATE users SET is_admin = 1, admin_role = 'super_admin' WHERE id = ?",
+                (admin_user["id"],),
+            )
+        extra = await self.db.bank_tasks.create_tasks_bulk_atomic(
+            tasks=[_task(100 + i) for i in range(105)],
+            created_by=admin_user["id"],
+            actor_email="admin@example.test",
+        )
+        extra_ids = [int(t["id"]) for t in extra]
+
+        teacher = {"email": "teacher@example.test"}
+        admin = {"email": "admin@example.test"}
+        async with self.client() as client:
+            teacher_list = (await client.get("/api/constructor/collections", params=teacher)).json()
+            self.assertEqual(teacher_list["max_tasks"], 100)
+            teacher_col = (
+                await client.post("/api/constructor/collections", params=teacher, json={"title": "Обычный"})
+            ).json()
+            self.assertEqual(teacher_col["max_tasks"], 100)
+            self.assertEqual(
+                (
+                    await client.put(
+                        f"/api/constructor/collections/{teacher_col['id']}",
+                        params=teacher,
+                        json={"task_ids": extra_ids[:101]},
+                    )
+                ).status_code,
+                422,
+            )
+
+            admin_list = (await client.get("/api/constructor/collections", params=admin)).json()
+            self.assertIsNone(admin_list["max_tasks"])
+            admin_col = (
+                await client.post("/api/constructor/collections", params=admin, json={"title": "Без лимита"})
+            ).json()
+            self.assertIsNone(admin_col["max_tasks"])
+            url = f"/api/constructor/collections/{admin_col['id']}"
+
+            saved = await client.put(url, params=admin, json={"task_ids": extra_ids})
+            self.assertEqual(saved.status_code, 200)
+            saved_body = saved.json()
+            self.assertIsNone(saved_body["max_tasks"])
+            self.assertEqual([task["id"] for task in saved_body["tasks"]], extra_ids)
+
+            exported = (await client.get(f"{url}/export", params=admin)).json()
+            self.assertEqual(len(exported["tasks"]), 105)
+            self.assertTrue(all("answer" in task for task in exported["tasks"]))

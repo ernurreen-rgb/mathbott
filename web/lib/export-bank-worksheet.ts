@@ -213,7 +213,19 @@ export async function exportBankWorksheet(
     const answers = root.querySelector<HTMLElement>('[data-pdf-answers]');
     if (answers) {
       newPage();
-      await place(await capture(answers), true);
+      const answerChunks = Array.from(answers.querySelectorAll<HTMLElement>('[data-pdf-answers-chunk]'));
+      if (answerChunks.length > 0) {
+        const answersHeader = answers.querySelector<HTMLElement>('[data-pdf-answers-header]');
+        if (answersHeader) {
+          await place(await capture(answersHeader));
+        }
+        for (const chunk of answerChunks) {
+          await place(await capture(chunk), true);
+          await frame();
+        }
+      } else {
+        await place(await capture(answers), true);
+      }
     }
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const footer = root.querySelector<HTMLElement>('[data-pdf-footer]');

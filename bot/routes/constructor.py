@@ -21,6 +21,7 @@ from repositories.task_collection_repository import (
     MAX_COLLECTIONS_PER_USER,
     TaskCollectionLimitError,
 )
+from utils.admin_roles import normalize_admin_role
 from utils.file_storage import delete_image_file_async, save_image_upload
 
 logger = logging.getLogger(__name__)
@@ -29,6 +30,8 @@ QUESTION_TYPES = Literal["input", "tf", "mcq", "mcq6", "select", "context"]
 IMAGE_KINDS = Literal["title", "background"]
 _BACKGROUND_TYPES = {"image/jpeg", "image/png"}
 _TITLE_MAX = 120
+# Generous safety ceiling for admin collections; regular users are still capped at MAX_COLLECTION_TASKS.
+MAX_ADMIN_COLLECTION_TASKS = 50_000
 # The fonts the deck can be set in (web/lib/pptx/fonts.ts offers the same list). The deck names
 # the font and does not embed it, so PowerPoint uses it where it is installed. The first one is
 # the default: the font of the Juz40 live-lesson decks, which most teachers using this have.
@@ -55,10 +58,20 @@ class CreateCollectionRequest(BaseModel):
         return cleaned
 
 
+def _has_unlimited_tasks(user: Optional[Dict[str, Any]]) -> bool:
+    if not user or not user.get("is_admin"):
+        return False
+    return normalize_admin_role(user.get("admin_role")) is not None
+
+
+def _collection_max_tasks(user: Optional[Dict[str, Any]]) -> Optional[int]:
+    return None if _has_unlimited_tasks(user) else MAX_COLLECTION_TASKS
+
+
 class UpdateCollectionRequest(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1, max_length=_TITLE_MAX)
     header_text: Optional[str] = Field(default=None, max_length=_TITLE_MAX)
-    task_ids: Optional[List[int]] = Field(default=None, max_length=MAX_COLLECTION_TASKS)
+    task_ids: Optional[List[int]] = Field(default=None, max_length=MAX_ADMIN_COLLECTION_TASKS)
     pptx_font: Optional[PptxFont] = None
 
     @field_validator("title")
@@ -134,10 +147,17 @@ def _collection_summary(collection: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-async def _collection_with_tasks(db: Database, collection: Dict[str, Any], *, with_answers: bool) -> Dict[str, Any]:
+async def _collection_with_tasks(
+    db: Database,
+    collection: Dict[str, Any],
+    *,
+    with_answers: bool,
+    max_tasks: Optional[int] = MAX_COLLECTION_TASKS,
+) -> Dict[str, Any]:
     tasks = await db.bank_tasks.get_active_tasks_by_ids(collection["task_ids"], allow_approved_twins=True)
     return {
         **_collection_summary(collection),
+        "max_tasks": max_tasks,
         "tasks": [_public_task(task, with_answers=with_answers) for task in tasks],
     }
 
@@ -258,7 +278,7 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
         return {
             "items": await db.task_collections.list_for_user(int(current_user["id"])),
             "max_collections": MAX_COLLECTIONS_PER_USER,
-            "max_tasks": MAX_COLLECTION_TASKS,
+            "max_tasks": _collection_max_tasks(current_user),
         }
 
     @app.post("/api/constructor/collections")
@@ -276,7 +296,9 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
                 status_code=409,
                 detail=f"You can keep at most {MAX_COLLECTIONS_PER_USER} collections. Delete one first.",
             )
-        return await _collection_with_tasks(db, collection, with_answers=False)
+        return await _collection_with_tasks(
+            db, collection, with_answers=False, max_tasks=_collection_max_tasks(current_user)
+        )
 
     @app.get("/api/constructor/collections/{collection_id}")
     @limiter.limit("60/minute")
@@ -287,7 +309,9 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
         db: Database = Depends(get_db),
     ):
         collection = await _owned_collection(db, collection_id, current_user)
-        return await _collection_with_tasks(db, collection, with_answers=False)
+        return await _collection_with_tasks(
+            db, collection, with_answers=False, max_tasks=_collection_max_tasks(current_user)
+        )
 
     @app.put("/api/constructor/collections/{collection_id}")
     @limiter.limit("60/minute")
@@ -298,6 +322,12 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
         current_user: dict = Depends(require_internal_identity),
         db: Database = Depends(get_db),
     ):
+        max_tasks = _collection_max_tasks(current_user)
+        if max_tasks is not None and payload.task_ids is not None and len(payload.task_ids) > max_tasks:
+            raise HTTPException(
+                status_code=422,
+                detail=f"A collection can hold at most {max_tasks} tasks",
+            )
         updated = await db.task_collections.update(
             collection_id,
             int(current_user["id"]),
@@ -305,10 +335,11 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
             header_text=payload.header_text,
             task_ids=payload.task_ids,
             pptx_font=payload.pptx_font,
+            max_tasks=max_tasks,
         )
         if not updated:
             raise HTTPException(status_code=404, detail="Collection not found")
-        return await _collection_with_tasks(db, updated, with_answers=False)
+        return await _collection_with_tasks(db, updated, with_answers=False, max_tasks=max_tasks)
 
     @app.delete("/api/constructor/collections/{collection_id}")
     @limiter.limit("30/minute")
@@ -337,7 +368,9 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
     ):
         """The collection with answers, for the answer key of the PDF and the PPTX."""
         collection = await _owned_collection(db, collection_id, current_user)
-        payload = await _collection_with_tasks(db, collection, with_answers=True)
+        payload = await _collection_with_tasks(
+            db, collection, with_answers=True, max_tasks=_collection_max_tasks(current_user)
+        )
         if format in ("pdf", "pptx"):
             try:
                 await db.task_collections.record_download(

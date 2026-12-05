@@ -180,4 +180,32 @@ describe("constructor collection save synchronization", () => {
     await Promise.all([delPromise, listAfterDelete]);
     expect(events).toEqual(["delete:start:keepalive=true", "delete:done", "get:list"]);
   });
+
+  it("omits keepalive when a very large admin collection payload exceeds the browser keepalive budget", async () => {
+    const keepaliveFlags: boolean[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      keepaliveFlags.push(Boolean(init?.keepalive));
+      return new Response(
+        JSON.stringify({
+          id: 99,
+          title: "Большой сборник",
+          header_text: "",
+          pptx_font: "JUZ40 FONTS",
+          title_image: null,
+          background_image: null,
+          created_at: null,
+          updated_at: null,
+          max_tasks: null,
+          tasks: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const hugeTaskIds = Array.from({ length: 10_000 }, (_, i) => 10_000 + i);
+    await updateTaskCollection(99, { task_ids: hugeTaskIds }, "admin@example.test", { keepalive: true });
+    await updateTaskCollection(99, { task_ids: [1, 2, 3] }, "admin@example.test", { keepalive: true });
+
+    expect(keepaliveFlags).toEqual([false, true]);
+  });
 });

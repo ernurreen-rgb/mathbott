@@ -100,6 +100,11 @@ export const constructorMessages = {
   "constructor.added": ["Қосылды", "Добавлена"],
   "constructor.selectAllVisible": ["Барлығын таңдау ({count})", "Выбрать все ({count})"],
   "constructor.selectRemainingVisible": ["Барлығын таңдау (+{count})", "Выбрать все (+{count})"],
+  "constructor.selectingAll": ["Жүктелуде… ({done} / {total})", "Загрузка… ({done} / {total})"],
+  "constructor.selectAllLargeConfirm": [
+    "Сүзгідегі барлық {count} есепті жүктеп таңдау керек пе?",
+    "Загрузить и выбрать {count} задачу по фильтру?|Загрузить и выбрать {count} задачи по фильтру?|Загрузить и выбрать все {count} задач по фильтру?",
+  ],
   "constructor.deselectVisible": ["Таңдауды алу ({count})", "Снять выбор ({count})"],
   "constructor.addAria": ["№{id} есепті жинаққа қосу", "Добавить задачу №{id} в сборник"],
   "constructor.removeAddedAria": ["№{id} есепті жинақтан алып тастау", "Убрать задачу №{id} из сборника"],
@@ -115,6 +120,10 @@ export const constructorMessages = {
   "constructor.stepPick": ["Есептерді таңдау", "Выбор задач"],
   "constructor.stepFiles": ["Файл баптаулары", "Настройки файла"],
   "constructor.selectedSummary": ["{count} / {max} есеп таңдалды", "Выбрано {count} из {max}"],
+  "constructor.selectedSummaryUnlimited": [
+    "{count} есеп таңдалды",
+    "Выбрана {count} задача|Выбраны {count} задачи|Выбрано {count} задач",
+  ],
   "constructor.proceedToFiles": ["Файл баптауларына өту", "Перейти к файлам"],
   "constructor.addMoreTasks": ["Тағы есеп қосу", "Добавить ещё задачи"],
   "constructor.removeAllTasks": ["Барлығын алып тастау", "Убрать все"],

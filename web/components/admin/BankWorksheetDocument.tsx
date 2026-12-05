@@ -13,6 +13,18 @@ export interface WorksheetAnswer {
   pieces: AnswerPiece[];
 }
 
+// Divisible by 3, 2, and 1 columns; keeps every answer-key canvas chunk well below the 4000px PDF capture limit.
+const ANSWERS_CHUNK_SIZE = 36;
+
+function chunkAnswers(entries: WorksheetAnswer[] | undefined, size: number): WorksheetAnswer[][] {
+  if (!entries || entries.length === 0) return [];
+  const chunks: WorksheetAnswer[][] = [];
+  for (let start = 0; start < entries.length; start += size) {
+    chunks.push(entries.slice(start, start + size));
+  }
+  return chunks;
+}
+
 const WORDS: Record<ConstructorLanguage, { true: string; false: string; answers: string; untitled: string }> = {
   kk: { true: 'Дұрыс', false: 'Жалған', answers: 'Жауаптар', untitled: 'Есептер жинағы' },
   ru: { true: 'Верно', false: 'Неверно', answers: 'Ответы', untitled: 'Сборник задач' },
@@ -34,6 +46,7 @@ export default function BankWorksheetDocument({ title, tasks, brand, language = 
   const words = WORDS[language];
   const heading = allowEmptyHeader ? title.trim() : (title.trim() || words.untitled);
   const showHeader = Boolean(brandLine || heading);
+  const answerChunks = chunkAnswers(answerKey, ANSWERS_CHUNK_SIZE);
   const options = (task: WorksheetTask) => {
     const labelOnly = hasEmptyMcqOptionTexts(task.options);
     if (labelOnly) {
@@ -107,18 +120,22 @@ export default function BankWorksheetDocument({ title, tasks, brand, language = 
       </div>
     </article>;
     })}
-    {answerKey && answerKey.length > 0 && <section data-pdf-answers style={{ paddingTop: 4 }}>
-      <h2 style={{ margin: '0 0 14px', fontSize: 22, fontWeight: 700 }}>{words.answers}</h2>
-      <div data-pdf-answers-grid style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px 20px' }}>
-        {answerKey.map((entry) => <div key={entry.number} data-pdf-answer-item style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
-          <strong style={{ flexShrink: 0 }}>{entry.number})</strong>
-          <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-            {entry.pieces.length ? entry.pieces.map((piece, index) => piece.kind === 'text'
-              ? <span key={index}>{piece.text}</span>
-              : <MathRender key={index} latex={piece.latex} inline />) : '—'}
-          </span>
-        </div>)}
-      </div>
+    {answerChunks.length > 0 && <section data-pdf-answers style={{ paddingTop: 4 }}>
+      <h2 data-pdf-answers-header style={{ margin: 0, paddingBottom: 6, fontSize: 22, fontWeight: 700 }}>{words.answers}</h2>
+      {answerChunks.map((chunk) => (
+        <div key={chunk[0].number} data-pdf-answers-chunk>
+          <div data-pdf-answers-grid style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px 20px' }}>
+            {chunk.map((entry) => <div key={entry.number} data-pdf-answer-item style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
+              <strong style={{ flexShrink: 0 }}>{entry.number})</strong>
+              <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                {entry.pieces.length ? entry.pieces.map((piece, index) => piece.kind === 'text'
+                  ? <span key={index}>{piece.text}</span>
+                  : <MathRender key={index} latex={piece.latex} inline />) : '—'}
+              </span>
+            </div>)}
+          </div>
+        </div>
+      ))}
     </section>}
     <footer data-pdf-footer style={{ fontSize: 12, lineHeight: 1.4, color: '#64748b', minHeight: 17 }}>{brandLine}</footer>
   </div>;

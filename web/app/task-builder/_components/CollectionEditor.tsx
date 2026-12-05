@@ -18,6 +18,7 @@ import { addTasksUpToLimit, removeTasksByIds } from "@/lib/constructor-selection
 import type { WorksheetTask } from "@/lib/bank-worksheet";
 import { useI18n } from "@/lib/i18n/provider";
 import { DEFAULT_PPTX_FONT, isPptxFont, PPTX_FONTS, type PptxFont } from "@/lib/pptx/fonts";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import type { ConstructorTask, TaskCollection, TaskCollectionSummary } from "@/types/constructor";
 import BackgroundPicker from "./BackgroundPicker";
 import TaskBrowser from "./TaskBrowser";
@@ -53,6 +54,7 @@ const isChunkLoadError = (problem: unknown): boolean =>
 
 export default function CollectionEditor({ collectionId, email, author }: { collectionId: number | null; email: string; author: string }) {
   const { t, locale } = useI18n();
+  const isAdmin = useIsAdmin(email);
   const [activeId, setActiveId] = useState<number | null>(collectionId);
   const [collection, setCollection] = useState<TaskCollection | null>(
     collectionId === null ? EMPTY_DRAFT_COLLECTION : null,
@@ -92,6 +94,9 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
 
   const ids = useMemo(() => tasks.map((task) => task.id), [tasks]);
   const selectedIds = useMemo(() => new Set(ids), [ids]);
+  const unlimitedTasks = isAdmin || collection?.max_tasks === null;
+  const maxTasks = unlimitedTasks ? Number.POSITIVE_INFINITY : (collection?.max_tasks ?? MAX_TASKS);
+  const isAtTaskLimit = tasks.length >= maxTasks;
   draft.current = { title, header, font, ids };
   defaultTitleRef.current = t("constructor.defaultTitle");
 
@@ -295,13 +300,13 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
   const toggle = (task: ConstructorTask) => {
     setTasks((current) => {
       if (current.some((item) => item.id === task.id)) return current.filter((item) => item.id !== task.id);
-      if (current.length >= MAX_TASKS) return current;
+      if (current.length >= maxTasks) return current;
       return [...current, task];
     });
   };
 
   const addMany = (candidates: ConstructorTask[]) => {
-    setTasks((current) => addTasksUpToLimit(current, candidates, MAX_TASKS));
+    setTasks((current) => addTasksUpToLimit(current, candidates, maxTasks));
   };
 
   const removeMany = (idsToRemove: number[]) => {
@@ -584,8 +589,8 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
           email={email}
           selectedIds={selectedIds}
           selectedCount={tasks.length}
-          maxTasks={MAX_TASKS}
-          full={tasks.length >= MAX_TASKS}
+          maxTasks={maxTasks}
+          full={isAtTaskLimit}
           onToggle={toggle}
           onAddMany={addMany}
           onRemoveMany={removeMany}
@@ -599,10 +604,12 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                   {tasks.length}
                 </span>
                 <span className="font-semibold text-slate-800">
-                  {t("constructor.selectedSummary", { count: tasks.length, max: MAX_TASKS })}
+                  {unlimitedTasks
+                    ? t("constructor.selectedSummaryUnlimited", { count: tasks.length })
+                    : t("constructor.selectedSummary", { count: tasks.length, max: maxTasks })}
                 </span>
-                {tasks.length >= MAX_TASKS && (
-                  <span className="text-xs text-amber-700">{t("constructor.full", { max: MAX_TASKS })}</span>
+                {isAtTaskLimit && (
+                  <span className="text-xs text-amber-700">{t("constructor.full", { max: maxTasks })}</span>
                 )}
               </div>
               <button
@@ -628,7 +635,11 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2.5">
                 <h2 id="selection-heading" className="text-lg font-bold text-slate-900">{t("constructor.selection")}</h2>
-                <span className="text-sm text-slate-500">{t("constructor.selectionCount", { count: tasks.length, max: MAX_TASKS })}</span>
+                <span className="text-sm text-slate-500">
+                  {unlimitedTasks
+                    ? t("constructor.taskCount", { count: tasks.length })
+                    : t("constructor.selectionCount", { count: tasks.length, max: maxTasks })}
+                </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {tasks.length > 0 && (
@@ -642,7 +653,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                     {t("constructor.removeAllTasks")}
                   </button>
                 )}
-                {tasks.length < MAX_TASKS && (
+                {!isAtTaskLimit && (
                   <button
                     type="button"
                     onClick={() => setStep("pick")}
@@ -700,7 +711,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                           </svg>
                         </span>
                       )}
-                      <span className="w-6 shrink-0 pt-0.5 text-right text-sm font-bold text-slate-700">{index + 1}.</span>
+                      <span className="min-w-[1.75rem] shrink-0 pt-0.5 text-right text-sm font-bold text-slate-700">{index + 1}.</span>
                       <div className="min-w-0 flex-1"><TaskPreview task={task} compact /></div>
                       <div className="flex shrink-0 gap-0.5">
                         <button type="button" onClick={() => move(index, -1)} disabled={index === 0}
@@ -724,7 +735,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                 })}
               </ol>
             )}
-            {tasks.length >= MAX_TASKS && <p className="mt-2 text-xs text-amber-700">{t("constructor.full", { max: MAX_TASKS })}</p>}
+            {isAtTaskLimit && <p className="mt-2 text-xs text-amber-700">{t("constructor.full", { max: maxTasks })}</p>}
           </section>
 
           <aside className="lg:sticky lg:top-4 lg:self-start">

@@ -118,6 +118,7 @@ class TaskCollectionRepository(BaseRepository):
         header_text: Optional[str] = None,
         task_ids: Optional[List[int]] = None,
         pptx_font: Optional[str] = None,
+        max_tasks: Optional[int] = MAX_COLLECTION_TASKS,
     ) -> Optional[Dict[str, Any]]:
         """Change the given fields. task_ids keeps only bank tasks that exist and are not deleted."""
         assignments: List[str] = []
@@ -135,8 +136,10 @@ class TaskCollectionRepository(BaseRepository):
             db.row_factory = db_driver.Row
             if task_ids is not None:
                 kept = await self._existing_bank_task_ids(db, task_ids)
+                if max_tasks is not None:
+                    kept = kept[:max_tasks]
                 assignments.append("task_ids = CAST(? AS JSONB)")
-                params.append(json.dumps(kept[:MAX_COLLECTION_TASKS]))
+                params.append(json.dumps(kept))
             assignments.append(f"updated_at = {_NOW}")
             async with db.execute(
                 f"UPDATE task_collections SET {', '.join(assignments)} WHERE id = ? AND user_id = ? RETURNING *",

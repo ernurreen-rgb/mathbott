@@ -43,13 +43,14 @@ export interface TaskCollectionSummary {
 }
 
 export interface TaskCollection extends TaskCollectionSummary {
+  max_tasks?: number | null;
   tasks: ConstructorTask[];
 }
 
 export interface TaskCollectionList {
   items: TaskCollectionSummary[];
   max_collections: number;
-  max_tasks: number;
+  max_tasks: number | null;
 }
 
 export interface ConstructorTopicNode {

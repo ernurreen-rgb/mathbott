@@ -1815,6 +1815,157 @@ class Sprint3RegressionTests(unittest.TestCase):
         self.assertEqual(manual_custom["sources"], ["Educon"])
         self.assertEqual(parent_source_mutations, [])
 
+    def test_constructor_admin_unlimited_tasks_and_non_admin_cap(self):
+        import json
+        from repositories.task_collection_repository import MAX_COLLECTION_TASKS, TaskCollectionRepository
+        from routes.constructor import setup_constructor_routes
+        from slowapi import Limiter
+        from slowapi.util import get_remote_address
+
+        # 1. Repository update truncates at 100 by default and preserves all tasks when max_tasks=None.
+        captured_payloads: list[list[int]] = []
+
+        class _Cursor:
+            def __init__(self, row=None):
+                self._row = row
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *args):
+                return False
+
+            async def fetchone(self):
+                return self._row
+
+        class _Db:
+            row_factory = None
+
+            def execute(self, sql, params=()):
+                saved_ids = json.loads(params[0])
+                captured_payloads.append(saved_ids)
+                return _Cursor(
+                    row={
+                        "id": 7,
+                        "user_id": 1,
+                        "title": "Big",
+                        "header_text": "",
+                        "pptx_font": "JUZ40 FONTS",
+                        "task_ids": json.dumps(saved_ids),
+                        "title_image": None,
+                        "background_image": None,
+                        "created_at": None,
+                        "updated_at": None,
+                    }
+                )
+
+        class _Ctx:
+            async def __aenter__(self):
+                return _Db()
+
+            async def __aexit__(self, *args):
+                return False
+
+        class _Repo(TaskCollectionRepository):
+            def _write_transaction(self, lock_key=None):
+                return _Ctx()
+
+            async def _existing_bank_task_ids(self, db, task_ids):
+                return list(dict.fromkeys(task_ids))
+
+        repo = _Repo("postgresql://fake")
+        ids_150 = list(range(1, 151))
+        capped = asyncio.run(repo.update(7, 1, task_ids=ids_150))
+        self.assertEqual(len(capped["task_ids"]), MAX_COLLECTION_TASKS)
+        self.assertEqual(len(captured_payloads[-1]), MAX_COLLECTION_TASKS)
+
+        unlimited = asyncio.run(repo.update(7, 1, task_ids=ids_150, max_tasks=None))
+        self.assertEqual(unlimited["task_ids"], ids_150)
+        self.assertEqual(captured_payloads[-1], ids_150)
+
+        # 2. Constructor API enforces 100-task cap for regular users and unroled admins, but lifts it for valid admins.
+        users = {
+            "teacher@example.test": {"id": 10, "email": "teacher@example.test", "is_admin": False, "admin_role": None},
+            "broken-admin@example.test": {"id": 11, "email": "broken-admin@example.test", "is_admin": True, "admin_role": None},
+            "admin@example.test": {"id": 12, "email": "admin@example.test", "is_admin": True, "admin_role": "super_admin"},
+        }
+        stored_collection = {
+            "id": 42,
+            "title": "Сборник",
+            "header_text": "",
+            "pptx_font": "JUZ40 FONTS",
+            "title_image": None,
+            "background_image": None,
+            "created_at": None,
+            "updated_at": None,
+            "task_ids": [],
+        }
+
+        fake_db = MagicMock()
+        fake_db.users = MagicMock()
+        fake_db.users.get_user_by_email = AsyncMock(side_effect=lambda email: users.get(email))
+
+        async def _fake_update(collection_id, user_id, **kwargs):
+            task_ids = kwargs.get("task_ids")
+            max_tasks = kwargs.get("max_tasks", MAX_COLLECTION_TASKS)
+            if task_ids is not None:
+                stored_collection["task_ids"] = task_ids if max_tasks is None else task_ids[:max_tasks]
+            return dict(stored_collection)
+
+        fake_db.task_collections = MagicMock()
+        fake_db.task_collections.list_for_user = AsyncMock(return_value=[])
+        fake_db.task_collections.get = AsyncMock(side_effect=lambda cid, uid: dict(stored_collection))
+        fake_db.task_collections.update = AsyncMock(side_effect=_fake_update)
+        fake_db.task_collections.record_download = AsyncMock()
+
+        fake_db.bank_tasks = MagicMock()
+        fake_db.bank_tasks.get_active_tasks_by_ids = AsyncMock(
+            side_effect=lambda ids, **kw: [
+                {"id": tid, "text": f"Task {tid}", "answer": "42", "difficulty": "B", "topics": [], "sources": []}
+                for tid in ids
+            ]
+        )
+
+        app = FastAPI()
+        app.state.db = fake_db
+        setup_constructor_routes(app, fake_db, Limiter(key_func=get_remote_address))
+
+        with patch.dict(os.environ, {"ENVIRONMENT": "development"}, clear=False):
+            client = TestClient(app)
+
+            for restricted_email in ("teacher@example.test", "broken-admin@example.test"):
+                listed = client.get("/api/constructor/collections", params={"email": restricted_email})
+                self.assertEqual(listed.status_code, 200)
+                self.assertEqual(listed.json()["max_tasks"], MAX_COLLECTION_TASKS)
+
+                too_many = client.put(
+                    "/api/constructor/collections/42",
+                    params={"email": restricted_email},
+                    json={"task_ids": list(range(1, 102))},
+                )
+                self.assertEqual(too_many.status_code, 422)
+
+            admin_list = client.get("/api/constructor/collections", params={"email": "admin@example.test"})
+            self.assertEqual(admin_list.status_code, 200)
+            self.assertIsNone(admin_list.json()["max_tasks"])
+
+            admin_save = client.put(
+                "/api/constructor/collections/42",
+                params={"email": "admin@example.test"},
+                json={"task_ids": ids_150},
+            )
+            self.assertEqual(admin_save.status_code, 200)
+            self.assertIsNone(admin_save.json()["max_tasks"])
+            self.assertEqual(len(admin_save.json()["tasks"]), 150)
+
+            admin_export = client.get(
+                "/api/constructor/collections/42/export",
+                params={"email": "admin@example.test"},
+            )
+            self.assertEqual(admin_export.status_code, 200)
+            self.assertEqual(len(admin_export.json()["tasks"]), 150)
+            self.assertEqual(admin_export.json()["tasks"][-1]["answer"], "42")
+
 
 if __name__ == "__main__":
     unittest.main()

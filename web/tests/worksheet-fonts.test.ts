@@ -221,4 +221,33 @@ describe("fitWorksheetLayout", () => {
 
     expect(answersGrid.style.gridTemplateColumns).toBe("minmax(0, 1fr)");
   });
+
+  it("fits each chunked answer-key grid independently for large worksheets", () => {
+    const compactChunk = makeEl({
+      clientWidth: 720,
+      scrollWidth: () => 680,
+      style: { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+      children: { "[data-pdf-answer-item]": [] },
+    });
+    const wideChunk = makeEl({
+      clientWidth: 720,
+      scrollWidth: () => {
+        if (wideChunk.style.gridTemplateColumns === "repeat(2, minmax(0, 1fr))") return 700;
+        return 920;
+      },
+      style: { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+      children: { "[data-pdf-answer-item]": [] },
+    });
+
+    const root = makeEl({
+      clientWidth: 720,
+      scrollWidth: () => 720,
+      children: { "[data-pdf-answers-grid]": [compactChunk, wideChunk] },
+    });
+
+    fitWorksheetLayout(root as unknown as HTMLElement);
+
+    expect(compactChunk.style.gridTemplateColumns).toBe("repeat(3, minmax(0, 1fr))");
+    expect(wideChunk.style.gridTemplateColumns).toBe("repeat(2, minmax(0, 1fr))");
+  });
 });
