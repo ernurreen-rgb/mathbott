@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { tr } from "@/lib/i18n/translate";
 import { activateQuizQuestion, getQuizLeaderboard, getQuizProgress, getQuizSession, submitQuizAnswer, updateQuizParticipantAvatar } from "@/lib/api/quizzes";
+import { sendWithNetworkRetry } from "@/lib/quiz-network";
 import { readQuizPlayer, saveQuizPlayer } from "@/lib/quiz-player-storage";
 import { useQuizConnection } from "@/lib/use-quiz-connection";
 import { quizPlayerPollMs } from "@/lib/quiz-polling";
@@ -115,9 +116,13 @@ export function useQuizPlayer(sessionId: number) {
     setError(null);
     let recover = false;
     try {
-      const result = await submitQuizAnswer(sessionId, {
-        participant_id: credentials.participantId, question_id: question.id, answer,
-      }, { participantToken: credentials.token });
+      // A dropped connection gets one more try on its own; the API never saves an answer twice.
+      const result = await sendWithNetworkRetry(
+        () => submitQuizAnswer(sessionId, {
+          participant_id: credentials.participantId, question_id: question.id, answer,
+        }, { participantToken: credentials.token }),
+        () => live.current && version === mutationVersion.current,
+      );
       if (!live.current || version !== mutationVersion.current) return;
       if (result.data) {
         pendingAnswer.current = null;
@@ -154,7 +159,10 @@ export function useQuizPlayer(sessionId: number) {
     const version = ++mutationVersion.current;
     setSubmitting(true);
     try {
-      const result = await activateQuizQuestion(sessionId, { participantToken: credentials.token }, true, progress.current_question?.id);
+      const result = await sendWithNetworkRetry(
+        () => activateQuizQuestion(sessionId, { participantToken: credentials.token }, true, progress.current_question?.id),
+        () => live.current && version === mutationVersion.current,
+      );
       if (!live.current || version !== mutationVersion.current) return false;
       if (result.data) {
         applyProgress(result.data);

@@ -7,6 +7,7 @@
  * is dropped before sending.
  */
 import { apiPath } from "@/lib/api/client";
+import { reloadOnceForChunkError } from "@/lib/chunk-recovery";
 
 export const MAX_REPORTS_PER_PAGE = 5;
 const MAX_STACK = 8000;
@@ -29,6 +30,9 @@ const NOISE = [
   /Non-Error promise rejection captured/i,
   /^AbortError/i,
   /The (user aborted|operation was aborted)/i,
+  // A request that never got an answer (offline, a dropped connection, the page left): the network,
+  // not a bug. Slow and failed requests are measured separately (lib/request-timing.ts).
+  /^TypeError: (Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.?|cancelled|Network request failed)$/i,
 ];
 const EXTENSION_FRAME = /(chrome|moz|safari(-web)?)-extension:\/\//i;
 
@@ -74,26 +78,32 @@ export function buildReport(kind: ErrorKind, value: unknown, extraStack = ""): C
 let sentThisPage = 0;
 const seenThisPage = new Set<string>();
 
-/** Sends one error report; never throws. */
+/** Sends one error report, then reloads the page once if a script file failed to load; never throws. */
 export function reportClientError(value: unknown, kind: ErrorKind = "error", componentStack = ""): void {
   try {
-    if (typeof window === "undefined" || sentThisPage >= MAX_REPORTS_PER_PAGE) return;
-    const report = buildReport(kind, value, componentStack);
-    if (!report) return;
-    const key = `${report.name}|${report.message}|${report.page}`;
-    if (seenThisPage.has(key)) return;
-    seenThisPage.add(key);
-    sentThisPage += 1;
-    void fetch(apiPath("client-errors"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(report),
-      credentials: "same-origin",
-      keepalive: true,
-    }).catch(() => undefined);
+    sendReport(value, kind, componentStack);
+    // keepalive lets the report finish while the page reloads.
+    reloadOnceForChunkError(value);
   } catch {
     // Reporting must never break the page it reports on.
   }
+}
+
+function sendReport(value: unknown, kind: ErrorKind, componentStack: string): void {
+  if (typeof window === "undefined" || sentThisPage >= MAX_REPORTS_PER_PAGE) return;
+  const report = buildReport(kind, value, componentStack);
+  if (!report) return;
+  const key = `${report.name}|${report.message}|${report.page}`;
+  if (seenThisPage.has(key)) return;
+  seenThisPage.add(key);
+  sentThisPage += 1;
+  void fetch(apiPath("client-errors"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(report),
+    credentials: "same-origin",
+    keepalive: true,
+  }).catch(() => undefined);
 }
 
 let installed = false;
