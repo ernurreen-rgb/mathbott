@@ -19,6 +19,7 @@ import { hasEmptyMcqOptionTexts, parseComparisonTask } from "@/lib/comparison-ta
 import toast from "react-hot-toast";
 import { completeQuizParticipant } from "@/lib/api/quizzes";
 import { useI18n } from "@/lib/i18n/provider";
+import SoloSummary from "./_components/SoloSummary";
 import type { Translate } from "@/lib/i18n/translate";
 
 interface PageProps {
@@ -333,6 +334,7 @@ export default function PlayQuizPage({ params }: PageProps) {
   // STATE C: FINISHED (PLAYER SUMMARY)
   if (progress && (isFinished || (!showFinalAnswerFeedback && isAllAnswered))) {
     const accuracy = questionCount > 0 ? Math.round((correctCount / questionCount) * 100) : 0;
+    const solo = sessionData?.mode === "solo";
 
     return (
       <div className="min-h-screen bg-slate-50 text-gray-900 flex flex-col items-center justify-center p-6 text-center select-none">
@@ -351,8 +353,10 @@ export default function PlayQuizPage({ params }: PageProps) {
           </h1>
           <p className="text-xs text-gray-500 mb-6">{t("quizPlay.finished")}</p>
 
-          {/* Rank Badge */}
-          {rank && (
+          {solo && <SoloSummary quizId={sessionData?.quiz_id} sessionId={sessionId} />}
+
+          {/* Rank Badge: a solo game has one player, so no place to show. */}
+          {rank && !solo && (
             <div className="w-full bg-amber-50 border border-amber-300 rounded-2xl p-4 mb-6 shadow-sm">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-800 block mb-0.5">
                 {t("quizPlay.yourPlace")}

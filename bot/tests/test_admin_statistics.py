@@ -529,7 +529,7 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(data["summary"], {
             "sessions": {"value": 1, "previous": 1}, "participants": {"value": 2, "previous": 1},
             "answers": {"value": 3, "previous": 0}, "accuracy": {"value": 0.6667, "previous": None},
-            "finished_sessions": 1, "guests": 1, "hosts": 1, "quizzes_total": 1, "quizzes_played": 1,
+            "finished_sessions": 1, "guests": 1, "hosts": 1, "solo_sessions": 0, "quizzes_total": 1, "quizzes_played": 1,
         })
         self.assertEqual(data["quizzes"], [{
             "quiz_id": 1, "title": "Жылдам есеп", "sessions": 1, "participants": 2, "answers": 3,
@@ -537,7 +537,8 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         }])
         self.assertEqual(data["recent"], [{
             "session_id": 1, "quiz_id": 1, "title": "Жылдам есеп", "host_nickname": "reviewer", "status": "finished",
-            "created_at": "2026-11-08T08:00:00Z", "participants": 2, "guests": 1, "answers": 3, "accuracy": 0.6667,
+            "created_at": "2026-11-08T08:00:00Z", "mode": "live", "participants": 2, "guests": 1, "answers": 3,
+            "accuracy": 0.6667,
         }])
         self.assertEqual(sum(point["sessions"] for point in data["series"]["points"]), 1)
         self.assertFalse(data["emails_visible"])

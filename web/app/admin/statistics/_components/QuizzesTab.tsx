@@ -41,7 +41,8 @@ export default function QuizzesTab({ data }: { data: StatisticsQuizzes }) {
         note={<span>{formatNumber(summary.guests)} қонақ (аккаунтсыз)</span>} />
       <StatTile label="Ойналған квиздер" value={formatNumber(summary.quizzes_played)} unit={`/ ${formatNumber(summary.quizzes_total)}`}
         hint="Осы кезеңде кемінде бір рет өткізілген квиздер / платформадағы барлық квиз."
-        note={<span>{formatNumber(summary.finished_sessions)} сессия аяқталды · {formatNumber(summary.hosts)} жүргізуші</span>} />
+        note={<span>{formatNumber(summary.finished_sessions)} сессия аяқталды · {formatNumber(summary.hosts)} жүргізуші
+          {summary.solo_sessions ? ` · ${formatNumber(summary.solo_sessions)} жеке ойын` : ""}</span>} />
     </div>
 
     <p className={styles.note}>
@@ -106,7 +107,7 @@ export default function QuizzesTab({ data }: { data: StatisticsQuizzes }) {
                   </td>
                   <td><span className={styles.badge} data-tone={session.status === "finished" ? "good" : session.status === "in_progress" ? "accent" : undefined}>
                     {QUIZ_STATUS_LABELS[session.status] || session.status}
-                  </span></td>
+                  </span>{session.mode === "solo" && <span className={styles.badge} style={{ marginLeft: 4 }}>жеке</span>}</td>
                   <td className={styles.num}>
                     {formatNumber(session.participants)}
                     {session.guests > 0 && <span className={styles.muted}> · {formatNumber(session.guests)} қонақ</span>}

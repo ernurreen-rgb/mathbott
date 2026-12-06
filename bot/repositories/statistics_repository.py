@@ -17,6 +17,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 import storage as db_driver
 from services.quiz_analysis import analyze_quiz_session
 from settings import get_settings
+from utils.quiz import is_solo_settings
 from utils.timezone import APP_TZ
 
 from .bank.twins import NOT_DRAFT_TWIN_SQL
@@ -1350,14 +1351,14 @@ class StatisticsRepository(BaseRepository):
         async with self._connection() as db:
             session_rows = await self._rows(db, f"""
                 WITH period_sessions AS (
-                    SELECT s.id, s.quiz_id, s.host_id, s.status, s.created_at
+                    SELECT s.id, s.quiz_id, s.host_id, s.status, s.created_at, s.settings
                     FROM quiz_sessions s
                     WHERE s.created_at >= ? AND s.created_at < ?
                 )
                 SELECT s.id, s.quiz_id, q.title, s.host_id, host.nickname, s.status, s.created_at,
                        {window.local_day("s.created_at")},
                        COALESCE(p.participants, 0), COALESCE(p.guests, 0),
-                       COALESCE(a.answers, 0), COALESCE(a.correct, 0), host.email
+                       COALESCE(a.answers, 0), COALESCE(a.correct, 0), host.email, s.settings
                 FROM period_sessions s
                 JOIN quizzes q ON q.id = s.quiz_id
                 LEFT JOIN users host ON host.id = s.host_id
@@ -1384,6 +1385,8 @@ class StatisticsRepository(BaseRepository):
                 "participants": _int(row[8]), "guests": _int(row[9]), "answers": _int(row[10]),
                 "correct": _int(row[11]), "accuracy": _ratio(_int(row[11]), _int(row[10])),
                 "host_email": row[12],
+                # «Жеке ойнау» games: one player who is also the host.
+                "mode": "solo" if is_solo_settings(row[13]) else "live",
             }
             for row in session_rows
         ]
@@ -1446,7 +1449,9 @@ class StatisticsRepository(BaseRepository):
                 "accuracy": self._kpi(window, now["accuracy"], before["accuracy"]),
                 "finished_sessions": sum(1 for item in current if item["status"] == "finished"),
                 "guests": sum(item["guests"] for item in current),
-                "hosts": len({item["host_id"] for item in current}),
+                # People who ran a game for others; a student playing alone is not a host.
+                "hosts": len({item["host_id"] for item in current if item["mode"] != "solo"}),
+                "solo_sessions": sum(1 for item in current if item["mode"] == "solo"),
                 "quizzes_total": quizzes_total,
                 "quizzes_played": len(quizzes),
             },
@@ -1456,7 +1461,7 @@ class StatisticsRepository(BaseRepository):
             "recent": [
                 {
                     **{key: item[key] for key in (
-                        "session_id", "quiz_id", "title", "host_nickname", "status", "created_at",
+                        "session_id", "quiz_id", "title", "host_nickname", "status", "created_at", "mode",
                         "participants", "guests", "answers", "accuracy",
                     )},
                     **({"host_email": item["host_email"]} if include_email else {}),

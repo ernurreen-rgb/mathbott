@@ -9,7 +9,11 @@ from settings import get_settings
 
 from utils.admin_roles import is_content_admin
 from utils.quiz import (QUIZ_STALE_HOURS, QuizError, token_hash, public_participant, public_question,
-                        answer_result, answer_in_time, check_question_answer, calculate_speed_points)
+                        answer_result, answer_in_time, check_question_answer, calculate_speed_points,
+                        SOLO_MODE, is_solo_settings)
+
+# quiz_sessions.settings is JSON text; solo games carry {"mode": "solo"}.
+SOLO_SQL = "COALESCE(quiz_sessions.settings::jsonb ->> 'mode', '') = 'solo'"
 
 
 class QuizSessionsMixin:
@@ -93,9 +97,69 @@ class QuizSessionsMixin:
             return session
 
     async def get_session_by_pin(self, pin_code: str):
+        """A live game others may join. Solo games have a PIN too (the column needs one) but are never found by it."""
         async with self._connection() as db:
-            row = await self._row(db, "SELECT id FROM quiz_sessions WHERE pin_code = ? AND status != 'finished'", (pin_code,))
+            row = await self._row(
+                db,
+                f"SELECT id FROM quiz_sessions WHERE pin_code = ? AND status != 'finished' AND NOT {SOLO_SQL}",
+                (pin_code,),
+            )
         return await self.get_session_by_id(row['id']) if row else None
+
+    async def start_solo_session(self, quiz_id: int, user_id: int, *, shuffle_questions: bool = False):
+        """A game with one player that starts at once (/quizzes/[id], «Жеке ойнау").
+
+        The signed-in player hosts it and is its only participant; nobody can join by PIN, and the
+        game finishes as soon as the player does. An unfinished solo game of the same quiz by the
+        same player is closed first, so playing again always starts afresh."""
+        async with self._write_transaction(lock_key=f"quiz_solo:{user_id}") as db:
+            await db.execute(
+                f"""UPDATE quiz_sessions SET status = 'finished', finished_at = mathbot_datetime('now')
+                    WHERE host_id = ? AND quiz_id = ? AND status <> 'finished' AND {SOLO_SQL}""",
+                (user_id, quiz_id),
+            )
+            user = await self._row(db, "SELECT nickname, email FROM users WHERE id = ?", (user_id,))
+        if not user:
+            raise QuizError("not_found", "Quiz or host not found")
+        session = await self.create_session(quiz_id, user_id, {"mode": SOLO_MODE, "shuffle_questions": bool(shuffle_questions)})
+        nickname = (user.get("nickname") or "").strip()[:30] or "Ойыншы"
+        joined = await self.join_session(session["id"], nickname, user_id=user_id)
+        session = await self.update_session_status(session["id"], "in_progress", shuffle_questions=bool(shuffle_questions))
+        credential = joined.pop("participant_token")
+        return {"session": session, "participant": joined, "participant_token": credential}
+
+    @staticmethod
+    async def _finish_solo_if_done(db, session_id) -> None:
+        """A solo game ends with its player; a live game waits for its host."""
+        await db.execute(
+            f"""UPDATE quiz_sessions SET status = 'finished', finished_at = mathbot_datetime('now')
+                WHERE id = ? AND status = 'in_progress' AND {SOLO_SQL}
+                  AND NOT EXISTS (SELECT 1 FROM quiz_participants p WHERE p.session_id = quiz_sessions.id AND p.is_finished = 0)""",
+            (session_id,),
+        )
+
+    async def get_user_quiz_best(self, user_id: int, quiz_id: int):
+        """The player's best finished game of a quiz (solo or live): most correct answers, then points."""
+        async with self._connection() as db:
+            best = await self._row(db, """
+                SELECT p.score, p.correct_count, p.session_id, s.finished_at, s.created_at,
+                       (SELECT COUNT(*) FROM quiz_session_questions x WHERE x.session_id = s.id) AS question_count
+                FROM quiz_participants p JOIN quiz_sessions s ON s.id = p.session_id
+                WHERE p.user_id = ? AND s.quiz_id = ? AND p.is_finished = 1
+                ORDER BY p.correct_count DESC, p.score DESC, p.id
+                LIMIT 1""", (user_id, quiz_id))
+            plays = await self._row(db, """
+                SELECT COUNT(*) AS n FROM quiz_participants p JOIN quiz_sessions s ON s.id = p.session_id
+                WHERE p.user_id = ? AND s.quiz_id = ? AND p.is_finished = 1""", (user_id, quiz_id))
+        return {
+            "quiz_id": quiz_id,
+            "plays": int(plays["n"]) if plays else 0,
+            "best": None if not best else {
+                "score": int(best["score"]), "correct": int(best["correct_count"]),
+                "total": int(best["question_count"]), "session_id": int(best["session_id"]),
+                "played_at": best["finished_at"] or best["created_at"],
+            },
+        }
 
     async def update_session_status(self, session_id: int, status: str, shuffle_questions: Optional[bool] = None):
         async with self._write_transaction(lock_key=f"quiz_session:{session_id}") as db:
@@ -166,6 +230,8 @@ class QuizSessionsMixin:
         async with self._write_transaction(lock_key=f"quiz_session:{session_id}") as db:
             session = await self._row(db, 'SELECT * FROM quiz_sessions WHERE id = ?', (session_id,))
             if not session or session['status'] == 'finished':
+                raise QuizError('conflict', 'Session is not accepting participants')
+            if is_solo_settings(session.get('settings')) and user_id != session['host_id']:
                 raise QuizError('conflict', 'Session is not accepting participants')
             existing_by_nick = await self._row(
                 db, 'SELECT * FROM quiz_participants WHERE session_id = ? AND nickname = ?', (session_id, nickname)
@@ -348,7 +414,7 @@ class QuizSessionsMixin:
             return await self._snapshot_questions(db, session_id)
 
     async def _progress(self, db, session_id, participant, now):
-        session = await self._row(db, '''SELECT s.id, s.status, s.pin_code,
+        session = await self._row(db, '''SELECT s.id, s.status, s.pin_code, s.quiz_id, s.settings,
             q.title AS quiz_title, u.nickname AS host_nickname,
             (SELECT COUNT(*) FROM quiz_session_questions WHERE session_id = s.id) AS question_count
             FROM quiz_sessions s JOIN quizzes q ON q.id = s.quiz_id
@@ -369,6 +435,8 @@ class QuizSessionsMixin:
         started_at = participant['question_started_at']
         visible = question if started_at is not None or answer else None
         question_count = session.pop('question_count')
+        # Players get the game's mode, not its settings: a solo game ends with «Қайта ойнау» instead of a podium.
+        session['mode'] = SOLO_MODE if is_solo_settings(session.pop('settings')) else 'live'
         if session['status'] == 'lobby':
             session['participants'] = await self._public_participants(db, session_id)
         rank = None
@@ -438,6 +506,7 @@ class QuizSessionsMixin:
                     raise QuizError('conflict', 'Answer the current question first')
                 if index + 1 == total_count:
                     await db.execute('UPDATE quiz_participants SET is_finished = 1 WHERE session_id = ? AND id = ?', (session_id, participant['id']))
+                    await self._finish_solo_if_done(db, session_id)
                 else:
                     await db.execute('UPDATE quiz_participants SET current_question_index = ?, question_started_at = ? WHERE session_id = ? AND id = ?',
                                      (index + 1, now, session_id, participant['id']))
@@ -536,6 +605,8 @@ class QuizSessionsMixin:
                 is_finished = CASE WHEN ? = 1 THEN 1 ELSE is_finished END,
                 last_active_at = mathbot_datetime('now') WHERE session_id = ? AND id = ?''',
                 (points, participant['streak'] + 1 if is_correct else 0, int(is_correct), int(should_finish), session_id, participant_id))
+            if should_finish:
+                await self._finish_solo_if_done(db, session_id)
             participant = await self._row(db, 'SELECT * FROM quiz_participants WHERE id = ?', (participant_id,))
             return {**answer_result({'is_correct': is_correct, 'points_awarded': points}, participant, question),
                     'reused': False, 'progress': await self._progress(db, session_id, participant, time.time())}
@@ -548,6 +619,7 @@ class QuizSessionsMixin:
             if answer_count['n'] != question_count['n']:
                 raise QuizError('conflict', 'Not all questions have been answered')
             await db.execute('UPDATE quiz_participants SET is_finished = 1 WHERE session_id = ? AND id = ?', (session_id, participant['id']))
+            await self._finish_solo_if_done(db, session_id)
 
     async def get_session_leaderboard(self, session_id):
         return await self.list_participants(session_id)
@@ -663,7 +735,7 @@ class QuizSessionsMixin:
             async with db.execute("""
                 SELECT p.id AS participant_id, p.session_id, p.nickname, p.avatar_color,
                        p.score, p.correct_count, p.total_answered, p.is_finished, p.joined_at,
-                       s.quiz_id, s.status AS session_status, s.pin_code, s.created_at AS session_date,
+                       s.quiz_id, s.status AS session_status, s.pin_code, s.created_at AS session_date, s.settings,
                        q.title AS quiz_title,
                        (SELECT COUNT(*) FROM quiz_session_questions WHERE session_id = s.id) AS question_count,
                        (SELECT COUNT(*) + 1 FROM quiz_participants
@@ -678,6 +750,7 @@ class QuizSessionsMixin:
                 history = [dict(row) for row in await cursor.fetchall()]
 
             for item in history:
+                item['mode'] = SOLO_MODE if is_solo_settings(item.pop('settings', None)) else 'live'
                 total = item['question_count'] or item['total_answered'] or 1
                 item['accuracy_percent'] = round((item['correct_count'] / total) * 100) if total > 0 else 0
 

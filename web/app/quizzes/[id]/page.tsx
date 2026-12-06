@@ -30,6 +30,9 @@ import toast from "react-hot-toast";
 import { useI18n } from "@/lib/i18n/provider";
 import { formatShortDateTime } from "@/lib/date-format";
 import { tr } from "@/lib/i18n/translate";
+import { getQuizBest } from "@/lib/api/quizzes";
+import { startSoloGame } from "@/lib/quiz-solo";
+import type { QuizBest } from "@/types/quiz";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -51,6 +54,8 @@ export default function QuizDetailPage({ params }: PageProps) {
 
   const [loading, setLoading] = useState(true);
   const [startingSession, setStartingSession] = useState(false);
+  const [startingSolo, setStartingSolo] = useState(false);
+  const [best, setBest] = useState<QuizBest["best"]>(null);
   const [togglingPrivacy, setTogglingPrivacy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
@@ -111,6 +116,35 @@ export default function QuizDetailPage({ params }: PageProps) {
       cancelled = true;
     };
   }, [isValidQuizId, quizId, session?.user?.email]);
+
+  // «Сенің рекордың» under «Жеке ойнау», for a signed-in player who finished this quiz before.
+  useEffect(() => {
+    const email = session?.user?.email;
+    if (!email || !isValidQuizId) return;
+    let cancelled = false;
+    void getQuizBest(quizId, email).then((result) => { if (!cancelled) setBest(result.data?.best ?? null); });
+    return () => { cancelled = true; };
+  }, [isValidQuizId, quizId, session?.user?.email]);
+
+  const handlePlaySolo = async () => {
+    const email = session?.user?.email;
+    if (!email) {
+      toast.error(t("quiz.signInToPlaySolo"));
+      return;
+    }
+    if (questions.length === 0) {
+      toast.error(t("quiz.noQuestions"));
+      return;
+    }
+    setStartingSolo(true);
+    const started = await startSoloGame(quizId, email);
+    if (started.sessionId) {
+      router.push(`/quiz/play/${started.sessionId}`);
+      return;
+    }
+    toast.error(started.error || t("quiz.soloFailed"));
+    setStartingSolo(false);
+  };
 
   const handleStartLiveGame = async () => {
     if (questions.length === 0) {
@@ -388,6 +422,20 @@ export default function QuizDetailPage({ params }: PageProps) {
                 )}
                 <span>{t("quiz.startLive")}</span>
               </button>
+              <button
+                onClick={() => void handlePlaySolo()}
+                disabled={startingSolo || questions.length === 0}
+                title={t("quiz.playSoloHint")}
+                className="w-full md:w-auto px-8 py-3 rounded-2xl font-bold text-sm border-2 border-purple-200 bg-white text-purple-700 hover:bg-purple-50 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {startingSolo ? <Icon name="loader" className="animate-spin" /> : <Icon name="user" className="w-5 h-5" />}
+                <span>{t("quiz.playSolo")}</span>
+              </button>
+              {best && (
+                <p className="text-center text-xs font-semibold text-gray-600" data-testid="quiz-best">
+                  {t("quiz.yourBest", { correct: best.correct, total: best.total, score: best.score.toLocaleString(intlLocale) })}
+                </p>
+              )}
 
               {quiz.can_manage && (
                 <div className="flex items-center justify-end gap-2 flex-wrap">

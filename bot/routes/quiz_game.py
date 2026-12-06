@@ -21,6 +21,10 @@ class CreateSessionRequest(BaseModel):
     quiz_id: int = Field(gt=0)
     settings: Optional[Dict[str, Any]] = None
 
+class SoloSessionRequest(BaseModel):
+    quiz_id: int = Field(gt=0)
+    shuffle_questions: bool = False
+
 class JoinSessionRequest(BaseModel):
     pin_code: str = Field(pattern=r"^[0-9]{6}$")
     nickname: str = Field(min_length=1, max_length=30)
@@ -198,6 +202,20 @@ def setup_quiz_game_routes(app: FastAPI, db: Database, limiter: Limiter):
     async def create_game_session(request: Request, payload: CreateSessionRequest,
                                   current_user: dict = Depends(require_internal_identity), db: Database = Depends(get_db)):
         return await db.quizzes.create_session(payload.quiz_id, current_user['id'], payload.settings)
+
+    @app.post('/api/quiz-sessions/solo')
+    @limiter.limit('10/minute')
+    async def start_solo_game(request: Request, payload: SoloSessionRequest,
+                              current_user: dict = Depends(require_internal_identity), db: Database = Depends(get_db)):
+        """«Жеке ойнау»: a one-player game that starts at once; the response is what a PIN join returns."""
+        return await db.quizzes.start_solo_session(payload.quiz_id, current_user['id'],
+                                                   shuffle_questions=payload.shuffle_questions)
+
+    @app.get('/api/quiz-sessions/user/best')
+    async def user_quiz_best(quiz_id: int = Query(..., gt=0),
+                             current_user: dict = Depends(require_internal_identity), db: Database = Depends(get_db)):
+        """The signed-in player's best finished game of a quiz, for «Сенің рекордың»."""
+        return await db.quizzes.get_user_quiz_best(current_user['id'], quiz_id)
 
     @app.get('/api/quiz-sessions/pin/{pin_code}')
     async def lookup_session(request: Request, pin_code: str = Path(..., pattern=r"^[0-9]{6}$"), db: Database = Depends(get_db)):

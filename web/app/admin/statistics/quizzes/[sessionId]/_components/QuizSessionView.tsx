@@ -61,6 +61,7 @@ export default function QuizSessionView({ data, onFinish, finishing, onExport, e
           <strong>Ойын #{session.session_id}</strong>
           {` · ${formatDateTime(session.started_at || session.created_at)}`}
           {host.main ? ` · жүргізуші ${host.main}${host.sub ? ` (${host.sub})` : ""}` : ""}
+          {session.mode === "solo" ? " · жеке ойын" : ""}
           {session.shuffle_questions ? " · сұрақтар араласқан" : ""}
           {" · "}
           <span className={styles.badge} data-tone={session.status === "finished" ? "good" : session.status === "in_progress" ? "accent" : undefined}>

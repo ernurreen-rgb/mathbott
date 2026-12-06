@@ -170,6 +170,9 @@ export interface QuizPlayerProgress {
 
 export type QuizPlayerSession = Pick<QuizSession, "id" | "status" | "pin_code" | "quiz_title" | "host_nickname"> & {
   participants?: QuizParticipant[];
+  quiz_id?: number;
+  /** "solo": a «Жеке ойнау» game (one player, ends with «Қайта ойнау»); "live": a hosted game. */
+  mode?: "solo" | "live";
 };
 
 export interface QuizAnswerResponse extends QuizAnswerResult {
@@ -239,4 +242,13 @@ export interface UserQuizHistoryItem {
   rank: number;
   total_participants: number;
   accuracy_percent: number;
+  /** "solo": a «Жеке ойнау» game (the player alone); "live": a game someone hosted. */
+  mode?: "solo" | "live";
+}
+
+/** The signed-in player's best finished game of one quiz (GET /api/quiz-sessions/user/best). */
+export interface QuizBest {
+  quiz_id: number;
+  plays: number;
+  best: { score: number; correct: number; total: number; session_id: number; played_at: string | null } | null;
 }

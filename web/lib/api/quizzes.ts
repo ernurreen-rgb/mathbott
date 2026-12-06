@@ -1,21 +1,5 @@
 import { apiPath, fetchWithErrorHandling as fetchBase, FetchResult } from "./client";
-import {
-  Quiz,
-  QuizCatalog,
-  QuizCatalogQuery,
-  QuizQuestion,
-  QuizSession,
-  QuizParticipant,
-  QuizAnswerResponse,
-  QuizSessionStats,
-  QuizSessionSummary,
-  QuizSessionFullResults,
-  UserQuizHistoryItem,
-  QuizReview,
-  QuizPracticeResult,
-  QuizAuth,
-  QuizPlayerProgress,
-} from "@/types/quiz";
+import { Quiz, QuizCatalog, QuizCatalogQuery, QuizQuestion, QuizSession, QuizParticipant, QuizAnswerResponse, QuizSessionStats, QuizSessionSummary, QuizSessionFullResults, UserQuizHistoryItem, QuizReview, QuizPracticeResult, QuizAuth, QuizPlayerProgress, QuizBest } from "@/types/quiz";
 
 // Quiz reads carry changing state and guest capabilities; never reuse URL-only caches.
 const fetchWithErrorHandling = <T>(url: string, options?: RequestInit) =>
@@ -118,6 +102,25 @@ export async function createQuizSession(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ quiz_id: quizId, settings }),
   });
+}
+
+/** «Жеке ойнау»: a one-player game that starts at once; answers like a PIN join. */
+export async function startSoloQuizSession(
+  quizId: number,
+  email: string,
+): Promise<FetchResult<{ session: QuizSession; participant: QuizParticipant; participant_token: string }>> {
+  return fetchWithErrorHandling<{ session: QuizSession; participant: QuizParticipant; participant_token: string }>(
+    `${apiPath("quiz-sessions/solo")}?email=${encodeURIComponent(email)}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quiz_id: quizId }) },
+  );
+}
+
+/** The signed-in player's best finished game of a quiz (solo or live). */
+export async function getQuizBest(quizId: number, email: string): Promise<FetchResult<QuizBest>> {
+  return fetchWithErrorHandling<QuizBest>(
+    `${apiPath("quiz-sessions/user/best")}?quiz_id=${quizId}&email=${encodeURIComponent(email)}`,
+    { cache: "no-store" },
+  );
 }
 
 export async function getQuizSession(sessionId: number, auth?: QuizAuth): Promise<FetchResult<QuizSession>> {

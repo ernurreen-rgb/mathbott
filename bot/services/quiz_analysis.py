@@ -211,6 +211,7 @@ def analyze_quiz_session(
             **({"host_email": session.get("host_email")} if include_email else {}),
             "status": status,
             "shuffle_questions": bool((settings or {}).get("shuffle_questions")),
+            "mode": "solo" if (settings or {}).get("mode") == "solo" else "live",
             "created_at": _iso(_moment(session.get("created_at"))),
             "started_at": _iso(_moment(session.get("started_at"))),
             "finished_at": _iso(_moment(session.get("finished_at"))),

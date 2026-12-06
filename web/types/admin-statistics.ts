@@ -351,7 +351,10 @@ export interface StatisticsQuizzes {
     accuracy: StatisticsKpi<number | null>;
     finished_sessions: number;
     guests: number;
+    /** People who ran a game for others; «Жеке ойнау» players are not counted. */
     hosts: number;
+    /** «Жеке ойнау» games (one player, no host) in the period. */
+    solo_sessions?: number;
     quizzes_total: number;
     quizzes_played: number;
   };
@@ -376,6 +379,8 @@ export interface StatisticsQuizzes {
     host_email?: string | null;
     status: string;
     created_at: string | null;
+    /** "solo": a «Жеке ойнау» game; "live": a hosted game. */
+    mode?: "solo" | "live";
     participants: number;
     guests: number;
     answers: number;
@@ -484,6 +489,8 @@ export interface QuizSessionAnalysis {
     host_email?: string | null;
     status: string;
     shuffle_questions: boolean;
+    /** "solo": a «Жеке ойнау» game; "live": a hosted game. */
+    mode?: "solo" | "live";
     created_at: string | null;
     started_at: string | null;
     finished_at: string | null;
