@@ -436,7 +436,7 @@ class QuizSessionsMixin:
         visible = question if started_at is not None or answer else None
         question_count = session.pop('question_count')
         # Players get the game's mode, not its settings: a solo game ends with «Қайта ойнау» instead of a podium.
-        session['mode'] = SOLO_MODE if is_solo_settings(session.pop('settings')) else 'live'
+        session['mode'] = SOLO_MODE if is_solo_settings(session.pop('settings', None)) else 'live'
         if session['status'] == 'lobby':
             session['participants'] = await self._public_participants(db, session_id)
         rank = None
