@@ -116,45 +116,15 @@ math-field[data-math-keyboard-preset="student"]::part(menu-toggle) {
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  
+  /* Legacy admin utilities (kept for /admin/** and /task-builder). */
   .glass {
     background: rgb(var(--qm-surface) / 0.7);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
-  
-  .glass-dark {
-    background: rgba(0, 0, 0, 0.3);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-  
-  .shadow-glow {
-    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
-  }
-  
+
   .shadow-glow-pink {
     box-shadow: 0 0 20px rgba(236, 72, 153, 0.3);
-  }
-  
-  .shadow-glow-green {
-    box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
-  }
-  
-  @keyframes shimmer {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(100%);
-    }
-  }
-  
-  .animate-shimmer {
-    animation: shimmer 2s infinite;
   }
 }
 

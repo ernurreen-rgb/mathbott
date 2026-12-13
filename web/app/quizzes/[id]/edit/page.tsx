@@ -132,10 +132,10 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="qmu-page min-h-screen flex items-center justify-center p-4">
         <div className="text-center">
-          <div className="w-10 h-10 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm font-semibold text-gray-600">{t("edit.loading")}</p>
+          <div className="w-10 h-10 border-4 border-[var(--qmu-brand)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="qmu-display text-sm font-bold text-[var(--qmu-muted)]">{t("edit.loading")}</p>
         </div>
       </div>
     );
@@ -143,22 +143,27 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
 
   if (error || !quiz) {
     return (
-      <div className="min-h-screen bg-slate-50 pb-20 md:pb-8 md:pl-64 flex items-center justify-center">
+      <div className="qmu-page min-h-screen pb-24 md:pb-8 md:pl-64 flex items-center justify-center p-4">
         <DesktopNav currentPage="quizzes" />
         <MobileNav currentPage="quizzes" />
-        <div className="text-center p-8 bg-white rounded-3xl shadow-md border border-gray-100 max-w-sm">
-          <h2 className="text-xl font-bold text-gray-800 mb-2">{t("edit.loadFailed")}</h2>
-          <p role="alert" className="text-sm text-gray-500 mb-4">{error || t("edit.badLink")}</p>
+        <div className="qmu-card text-center p-8 max-w-sm w-full">
+          <h2 className="qmu-display text-xl font-extrabold text-[var(--qmu-fg)] mb-2">
+            {t("edit.loadFailed")}
+          </h2>
+          <p role="alert" className="text-sm font-semibold text-[var(--qmu-muted)] mb-5">
+            {error || t("edit.badLink")}
+          </p>
           <div className="flex flex-col gap-3">
             <button
+              type="button"
               onClick={() => setLoadAttempt((attempt) => attempt + 1)}
-              className="px-5 py-2.5 bg-purple-600 text-white rounded-xl font-bold text-sm"
+              className="qmu-btn-primary px-5 py-2.5 text-sm"
             >
               {t("profile.reload")}
             </button>
             <Link
               href="/quizzes"
-              className="inline-block px-5 py-2.5 border border-gray-200 text-gray-700 rounded-xl font-bold text-sm"
+              className="qmu-btn-secondary inline-flex items-center justify-center px-5 py-2.5 text-sm"
             >
               {t("quiz.backToAll")}
             </Link>
@@ -171,15 +176,17 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
   // If user cannot manage (not the author)
   if (!quiz.can_manage) {
     return (
-      <div className="min-h-screen bg-slate-50 pb-20 md:pb-8 md:pl-64 flex items-center justify-center">
+      <div className="qmu-page min-h-screen pb-24 md:pb-8 md:pl-64 flex items-center justify-center p-4">
         <DesktopNav currentPage="quizzes" />
         <MobileNav currentPage="quizzes" />
-        <div className="text-center p-8 bg-white rounded-3xl shadow-lg border border-purple-100 max-w-md mx-4">
-          <div className="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+        <div className="qmu-card text-center p-8 max-w-md w-full">
+          <div className="w-14 h-14 bg-[var(--qmu-warm-soft)] border-2 border-[var(--qmu-warm-line)] text-[var(--qmu-warm)] rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
             <Icon name="lock" />
           </div>
-          <h2 className="text-xl font-extrabold text-gray-900 mb-2">{t("edit.noAccess")}</h2>
-          <p className="text-sm text-gray-600 mb-6">
+          <h2 className="qmu-display text-xl font-extrabold text-[var(--qmu-fg)] mb-2">
+            {t("edit.noAccess")}
+          </h2>
+          <p className="text-sm font-semibold text-[var(--qmu-muted)] mb-6">
             {quiz.is_public
               ? t("edit.otherAuthor")
               : t("edit.privateOnlyAuthor")}
@@ -188,15 +195,16 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href={`/quizzes/${quiz.id}`}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-gray-200 text-gray-700 font-bold text-sm hover:bg-gray-50 transition-colors"
+              className="qmu-btn-secondary w-full sm:w-auto px-5 py-2.5 text-sm inline-flex items-center justify-center"
             >
               {t("host.backToQuiz")}
             </Link>
             {quiz.is_public && (
               <button
+                type="button"
                 onClick={handleForkAndEdit}
                 disabled={forking}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-sm shadow-md hover:from-purple-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="qmu-btn-primary w-full sm:w-auto px-5 py-2.5 text-sm flex items-center justify-center gap-2"
               >
                 {forking ? (
                   <Icon name="loader" className="animate-spin w-4 h-4" />
