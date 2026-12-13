@@ -1,6 +1,5 @@
 "use client";
 import Icon from "@/components/ui/Icon";
-import MathText from "@/components/ui/MathText";
 
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -932,38 +931,28 @@ export default function LessonPage() {
                   </div>
                 ) : (
                   <div className="space-y-5">
-                    {/* Task counter + lesson context + retry badge */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
+                    {/* Task counter + retry badge */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                        style={{
+                          backgroundColor: "var(--qmu-brand-soft)",
+                          color: "var(--qmu-brand-ink)",
+                          border: "1.5px solid var(--qmu-brand-line)",
+                        }}
+                      >
+                        {t("lesson.taskOf", { n: currentTaskIndex + 1, total: orderedMiniTasks.length })}
+                      </span>
+                      {retryTaskIds.has(activeTask.id) && activeTask.status !== "completed" && (
                         <span
-                          className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                          className="qmu-display inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold"
                           style={{
-                            backgroundColor: "var(--qmu-brand-soft)",
-                            color: "var(--qmu-brand-ink)",
-                            border: "1.5px solid var(--qmu-brand-line)",
+                            backgroundColor: "var(--qmu-warm-soft)",
+                            color: "var(--qmu-warm)",
+                            border: "1.5px solid var(--qmu-warm-line)",
                           }}
                         >
-                          {t("lesson.taskOf", { n: currentTaskIndex + 1, total: orderedMiniTasks.length })}
-                        </span>
-                        {retryTaskIds.has(activeTask.id) && activeTask.status !== "completed" && (
-                          <span
-                            className="qmu-display inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold"
-                            style={{
-                              backgroundColor: "var(--qmu-warm-soft)",
-                              color: "var(--qmu-warm)",
-                              border: "1.5px solid var(--qmu-warm-line)",
-                            }}
-                          >
-                            <Icon name="target" size={14} /> {t("lesson.fixMistake")}
-                          </span>
-                        )}
-                      </div>
-                      {lesson.title?.trim() && (
-                        <span
-                          className="text-xs font-bold truncate max-w-[220px] sm:max-w-xs"
-                          style={{ color: "var(--qmu-muted)" }}
-                        >
-                          <MathText text={lesson.title} />
+                          <Icon name="target" size={14} /> {t("lesson.fixMistake")}
                         </span>
                       )}
                     </div>
