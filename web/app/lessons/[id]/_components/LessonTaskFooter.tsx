@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Icon from "@/components/ui/Icon";
 import MathRender from "@/components/ui/MathRender";
 import { useI18n } from "@/lib/i18n/provider";
@@ -36,6 +36,9 @@ type Props = {
   /** Without it there is no "Шағым" button (mistake review twins cannot be reported). */
   onReport?: () => void;
 };
+
+/** Directions of the little sparks around the check after a correct answer. */
+const SPARKLE_ANGLES = [0, 60, 120, 180, 240, 300];
 
 const formatStoredAnswer = (value: string, t: Translate, questionType?: string): string => {
   const trimmed = value.trim();
@@ -173,15 +176,25 @@ export default function LessonTaskFooter({
     >
       <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3 min-w-0 flex-1">
-          <span
-            aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-static-white animate-pop-in motion-reduce:animate-none"
-            style={{
-              backgroundColor: wrong ? "var(--qmu-danger-solid)" : "var(--qmu-success-solid)",
-              boxShadow: `0 3px 0 ${wrong ? "var(--qmu-danger-edge)" : "var(--qmu-success-edge)"}`,
-            }}
-          >
-            <Icon name={wrong ? "close" : "check"} variant="outline" className="h-6 w-6" />
+          <span aria-hidden="true" className="relative shrink-0">
+            <span
+              className={`flex h-11 w-11 items-center justify-center rounded-2xl text-static-white ${
+                wrong ? "qmu-verdict-shake" : "animate-pop-in motion-reduce:animate-none"
+              }`}
+              style={{
+                backgroundColor: wrong ? "var(--qmu-danger-solid)" : "var(--qmu-success-solid)",
+                boxShadow: `0 3px 0 ${wrong ? "var(--qmu-danger-edge)" : "var(--qmu-success-edge)"}`,
+              }}
+            >
+              <Icon name={wrong ? "close" : "check"} variant="outline" className="h-6 w-6" />
+            </span>
+            {verdict === "correct" && (
+              <span className="qmu-sparkles">
+                {SPARKLE_ANGLES.map((angle) => (
+                  <span key={angle} style={{ "--angle": `${angle}deg` } as CSSProperties} />
+                ))}
+              </span>
+            )}
           </span>
 
           <div className="min-w-0 flex-1">

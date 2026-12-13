@@ -1,6 +1,10 @@
 "use client";
 
+import type { CSSProperties } from "react";
+
+import CountUp from "@/components/student/CountUp";
 import Icon from "@/components/ui/Icon";
+import { confettiPieces } from "@/lib/celebrate";
 
 import StreakReminderPrompt from "./StreakReminderPrompt";
 import { useI18n } from "@/lib/i18n/provider";
@@ -19,6 +23,8 @@ type Props = {
   onBackToSection: (() => void) | null;
   /** Signed-in student: offers the daily streak reminder. */
   email?: string | null;
+  /** Finished during this visit: confetti and counting numbers. A revisit opens it still. */
+  celebrate?: boolean;
 };
 
 export default function MiniLessonSummary({
@@ -30,6 +36,7 @@ export default function MiniLessonSummary({
   onPrevTask,
   onBackToSection,
   email,
+  celebrate = false,
 }: Props) {
   const { t } = useI18n();
   const firstTry = mistakes === null ? null : Math.max(0, totalTasks - mistakes);
@@ -38,26 +45,46 @@ export default function MiniLessonSummary({
 
   return (
     <div className="flex flex-col items-center py-5 text-center md:py-8">
-      <span
-        aria-hidden="true"
-        className="flex h-20 w-20 items-center justify-center rounded-3xl animate-pop-in motion-reduce:animate-none"
-        style={
-          flawless
-            ? {
-                backgroundColor: "var(--qmu-gold-soft)",
-                color: "var(--qmu-gold)",
-                border: "2px solid var(--qmu-gold-line)",
-                boxShadow: "0 5px 0 var(--qmu-gold-line)",
-              }
-            : {
-                backgroundColor: "var(--qmu-brand-soft)",
-                color: "var(--qmu-brand-ink)",
-                border: "2px solid var(--qmu-brand-line)",
-                boxShadow: "0 5px 0 var(--qmu-brand-line)",
-              }
-        }
-      >
-        <Icon name={flawless ? "crown" : "trophy"} className="h-10 w-10" />
+      <span aria-hidden="true" className="relative flex">
+        {celebrate && (
+          <span className="qmu-confetti">
+            {confettiPieces(flawless ? 22 : 16, flawless).map((piece, index) => (
+              <span
+                key={index}
+                data-shape={piece.shape}
+                style={
+                  {
+                    "--dx": `${piece.dx}px`,
+                    "--dy": `${piece.dy}px`,
+                    "--rot": `${piece.rotate}deg`,
+                    "--delay": `${piece.delay}s`,
+                    "--c": piece.color,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </span>
+        )}
+        <span
+          className="relative flex h-20 w-20 items-center justify-center rounded-3xl animate-pop-in motion-reduce:animate-none"
+          style={
+            flawless
+              ? {
+                  backgroundColor: "var(--qmu-gold-soft)",
+                  color: "var(--qmu-gold)",
+                  border: "2px solid var(--qmu-gold-line)",
+                  boxShadow: "0 5px 0 var(--qmu-gold-line)",
+                }
+              : {
+                  backgroundColor: "var(--qmu-brand-soft)",
+                  color: "var(--qmu-brand-ink)",
+                  border: "2px solid var(--qmu-brand-line)",
+                  boxShadow: "0 5px 0 var(--qmu-brand-line)",
+                }
+          }
+        >
+          <Icon name={flawless ? "crown" : "trophy"} className="h-10 w-10" />
+        </span>
       </span>
 
       <h2
@@ -90,7 +117,7 @@ export default function MiniLessonSummary({
             className="qmu-mono mt-1.5 text-2xl font-bold"
             style={{ color: "var(--qmu-fg)" }}
           >
-            {totalTasks}
+            <CountUp value={totalTasks} durationMs={celebrate ? 700 : 0} />
           </dd>
         </div>
 
@@ -111,7 +138,7 @@ export default function MiniLessonSummary({
             className="qmu-mono mt-1.5 text-2xl font-bold"
             style={{ color: "var(--qmu-success)" }}
           >
-            {firstTry === null ? "—" : `${firstTry}/${totalTasks}`}
+            {firstTry === null ? "—" : <CountUp value={firstTry} format={(n) => `${n}/${totalTasks}`} durationMs={celebrate ? 700 : 0} />}
           </dd>
           {share !== null && (
             <div
@@ -120,7 +147,7 @@ export default function MiniLessonSummary({
               aria-hidden="true"
             >
               <div
-                className="h-full rounded-full transition-[width] duration-500"
+                className={`${celebrate ? "qmu-fill-in " : ""}h-full rounded-full`}
                 style={{ width: `${share}%`, backgroundColor: "var(--qmu-success-solid)" }}
               />
             </div>

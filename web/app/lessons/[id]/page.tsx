@@ -531,15 +531,20 @@ export default function LessonPage() {
     const answered = task.status === "completed" || selectedAnswers[task.id] !== undefined;
     const correct = task.status === "completed" || !!feedback[task.id]?.ok;
     const value = getTaskCurrentAnswer(task);
+    const fresh = feedback[task.id];
+    // Only an answer checked just now animates; a task solved on an earlier visit stays still.
+    const justChecked = fresh && !fresh.error ? (fresh.ok ? "correct" : "wrong") : undefined;
     return (
-      <StudentAnswerField
-        task={task}
-        value={value}
-        onChange={(next) => setAnswers((m) => ({ ...m, [task.id]: next }))}
-        result={answered ? { correct, correctAnswer: correctAnswers[task.id] || (correct && value ? value : task.answer || "") } : null}
-        onSubmit={(next) => void submitCheck(task, next)}
-        checking={!!checking[task.id]}
-      />
+      <div data-answer-verdict={justChecked}>
+        <StudentAnswerField
+          task={task}
+          value={value}
+          onChange={(next) => setAnswers((m) => ({ ...m, [task.id]: next }))}
+          result={answered ? { correct, correctAnswer: correctAnswers[task.id] || (correct && value ? value : task.answer || "") } : null}
+          onSubmit={(next) => void submitCheck(task, next)}
+          checking={!!checking[task.id]}
+        />
+      </div>
     );
   };
 
@@ -825,7 +830,7 @@ export default function LessonPage() {
                             aria-hidden="true"
                           >
                             <div
-                              className="h-full rounded-full transition-[width] duration-300"
+                              className="h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
                               style={{
                                 width: `${clamp01(ml.progress?.progress ?? 0) * 100}%`,
                                 backgroundColor: completed ? "var(--qmu-success-solid)" : "var(--qmu-brand)",
@@ -927,6 +932,7 @@ export default function LessonPage() {
                       onPrevTask={() => setActiveTaskId(orderedMiniTasks[orderedMiniTasks.length - 1].id)}
                       onBackToSection={"backToSection" in summaryPrimary ? null : () => router.push(sectionHref)}
                       email={email}
+                      celebrate={orderedMiniTasks.some((task) => feedback[task.id]?.ok)}
                     />
                   </div>
                 ) : (

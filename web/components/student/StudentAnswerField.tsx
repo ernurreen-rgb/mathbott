@@ -163,7 +163,7 @@ export default function StudentAnswerField({
           </p>
         )}
         <div
-          className={answered ? "rounded-2xl p-1.5" : ""}
+          className={answered ? "qmu-answer-box rounded-2xl p-1.5" : ""}
           style={
             answered
               ? {
@@ -187,7 +187,7 @@ export default function StudentAnswerField({
 
   return (
     <div
-      className={answered ? "rounded-2xl p-1.5" : ""}
+      className={answered ? "qmu-answer-box rounded-2xl p-1.5" : ""}
       style={
         answered
           ? {

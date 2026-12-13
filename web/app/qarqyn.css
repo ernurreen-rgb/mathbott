@@ -570,6 +570,153 @@
   border-left: 2px solid var(--qmu-border);
 }
 
+/* ---------- Answer feedback and rewards (lessons) ---------- */
+
+/* An answer checked just now (data-answer-verdict is set only then): a right answer pops
+   with a fading ring, a wrong one shakes, and the missed right option rings after it. */
+[data-answer-verdict="correct"] .qmu-choice[data-state="correct"],
+[data-answer-verdict="correct"] .qmu-answer-box {
+  animation:
+    qmu-answer-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    qmu-answer-ring 650ms ease-out;
+}
+
+[data-answer-verdict="wrong"] .qmu-choice[data-state="wrong"],
+[data-answer-verdict="wrong"] .qmu-answer-box {
+  animation: qmu-answer-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+[data-answer-verdict="wrong"] .qmu-choice[data-state="missed-correct"] {
+  animation: qmu-answer-ring 800ms ease-out 380ms backwards;
+}
+
+/* The check mark draws itself in. */
+[data-answer-verdict] .qmu-choice[data-state="correct"] [data-icon="check"] path:last-of-type {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: qmu-draw 380ms ease-out 140ms forwards;
+}
+
+.qmu-verdict-shake {
+  animation: qmu-answer-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Sparks around the check in the footer after a right answer. */
+.qmu-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.qmu-sparkles > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 9999px;
+  background-color: var(--qmu-success-solid);
+  opacity: 0;
+  animation: qmu-spark 620ms ease-out 100ms forwards;
+}
+
+.qmu-sparkles > span:nth-child(even) {
+  background-color: var(--qmu-gold-solid);
+}
+
+/* Confetti from the trophy when a mini-lesson ends. */
+.qmu-confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.qmu-confetti > span {
+  position: absolute;
+  top: -5px;
+  left: -3px;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--c);
+  opacity: 0;
+  animation: qmu-confetti 1150ms cubic-bezier(0.12, 0.75, 0.3, 1) var(--delay) forwards;
+}
+
+.qmu-confetti > span[data-shape="dot"] {
+  top: -3.5px;
+  left: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+
+/* A bar that fills from empty when it appears. */
+.qmu-fill-in {
+  animation: qmu-fill-in 800ms cubic-bezier(0.25, 0.8, 0.3, 1) 300ms backwards;
+}
+
+@keyframes qmu-answer-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes qmu-answer-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-7px); }
+  36% { transform: translateX(6px); }
+  54% { transform: translateX(-4px); }
+  72% { transform: translateX(2px); }
+}
+
+@keyframes qmu-answer-ring {
+  from { outline: 3px solid var(--qmu-success-line); outline-offset: 0; }
+  to { outline: 3px solid transparent; outline-offset: 9px; }
+}
+
+@keyframes qmu-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes qmu-spark {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateY(-24px) scale(0.5); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(-44px) scale(1); }
+}
+
+@keyframes qmu-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.5); }
+  65% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.08), calc(var(--dy) + 28px)) rotate(var(--rot)) scale(0.9); }
+}
+
+@keyframes qmu-fill-in {
+  from { width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-answer-verdict] .qmu-choice,
+  [data-answer-verdict] .qmu-answer-box,
+  [data-answer-verdict] .qmu-choice [data-icon="check"] path,
+  .qmu-verdict-shake,
+  .qmu-fill-in {
+    animation: none !important;
+  }
+
+  [data-answer-verdict] .qmu-choice [data-icon="check"] path {
+    stroke-dashoffset: 0;
+  }
+
+  .qmu-sparkles,
+  .qmu-confetti {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .qmu-tactile,
   .qmu-card-interactive,
