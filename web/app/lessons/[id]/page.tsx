@@ -1,5 +1,6 @@
 "use client";
 import Icon from "@/components/ui/Icon";
+import MathText from "@/components/ui/MathText";
 
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -962,7 +963,7 @@ export default function LessonPage() {
                           className="text-xs font-bold truncate max-w-[220px] sm:max-w-xs"
                           style={{ color: "var(--qmu-muted)" }}
                         >
-                          {lesson.title}
+                          <MathText text={lesson.title} />
                         </span>
                       )}
                     </div>

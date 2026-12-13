@@ -10,6 +10,7 @@ import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import DonutRing from "@/components/ui/DonutRing";
 import Icon from "@/components/ui/Icon";
+import MathText from "@/components/ui/MathText";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { dismissAnnouncement, getModulesMap } from "@/lib/api";
 import { readClosedAnnouncements, rememberClosedAnnouncement } from "@/lib/announcements";
@@ -185,41 +186,12 @@ export default function ModulesPage() {
             QazMath
           </span>
         </Link>
-        {!loading && modules.length > 0 && (
-          <span
-            className="qmu-mono rounded-full px-2.5 py-1 text-xs font-semibold"
-            style={{
-              backgroundColor: "var(--qmu-surface-2)",
-              color: "var(--qmu-muted)",
-              border: "1.5px solid var(--qmu-border)",
-            }}
-          >
-            {t("modules.modulesCount", { count: modules.length })}
-          </span>
-        )}
       </header>
 
       <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <h1 className="sr-only">{t("modules.mapTitle")}</h1>
         <div className="mx-auto w-full max-w-5xl space-y-6">
           {announcement ? <AnnouncementBanner announcement={announcement} onClose={closeAnnouncement} /> : null}
-
-          {/* Page Title Bar */}
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h1
-              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight"
-              style={{ color: "var(--qmu-fg)" }}
-            >
-              {t("modules.mapTitle")}
-            </h1>
-            {!loading && modules.length > 0 && (
-              <span
-                className="qmu-mono hidden md:inline-block text-xs font-semibold"
-                style={{ color: "var(--qmu-muted)" }}
-              >
-                {t("modules.modulesCount", { count: modules.length })}
-              </span>
-            )}
-          </div>
 
           {loading ? (
             <div className="space-y-6" role="status" aria-label={t("modules.loadingAria")}>
@@ -310,7 +282,7 @@ export default function ModulesPage() {
                             className="mt-1 text-sm font-semibold line-clamp-2"
                             style={{ color: "var(--qmu-fg-2)" }}
                           >
-                            {heroEntry.mod.description}
+                            <MathText text={heroEntry.mod.description} />
                           </p>
                         ) : null}
                         <div className="mt-3 flex items-center gap-3 max-w-sm">
@@ -391,7 +363,7 @@ export default function ModulesPage() {
                                 className="mt-1 text-xs sm:text-sm font-semibold line-clamp-2"
                                 style={{ color: "var(--qmu-muted)" }}
                               >
-                                {mod.description}
+                                <MathText text={mod.description} />
                               </p>
                             )}
                           </div>

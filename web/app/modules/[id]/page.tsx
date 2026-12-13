@@ -20,6 +20,7 @@ import ModuleLessonJourney, {
   sortJourneySections,
 } from "@/components/modules/ModuleLessonJourney";
 import Icon from "@/components/ui/Icon";
+import MathText from "@/components/ui/MathText";
 import { getModuleDetails } from "@/lib/api";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import type { ModuleDetails } from "@/types";
@@ -337,7 +338,7 @@ export default function ModuleDetailPage() {
                 color: "var(--qmu-fg-2)",
               }}
             >
-              {module.description}
+              <MathText text={module.description} />
             </div>
           )}
 
@@ -383,7 +384,7 @@ export default function ModuleDetailPage() {
                   {t("module.guide")}
                 </div>
                 <h2 id="module-guide-title" className="qmu-display mt-0.5 text-lg sm:text-xl font-extrabold">
-                  {guideSection.name}
+                  <MathText text={guideSection.name} />
                 </h2>
               </div>
               <button
@@ -405,7 +406,9 @@ export default function ModuleDetailPage() {
               className="max-h-[70vh] overflow-y-auto whitespace-pre-wrap px-5 py-5 text-sm sm:text-base font-medium leading-relaxed sm:px-7"
               style={{ color: "var(--qmu-fg-2)" }}
             >
-              {guideSection.guide?.trim() || (
+              {guideSection.guide?.trim() ? (
+                <MathText text={guideSection.guide} />
+              ) : (
                 <span style={{ color: "var(--qmu-muted)" }}>{t("module.noGuide")}</span>
               )}
             </div>

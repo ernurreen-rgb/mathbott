@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import Icon from "@/components/ui/Icon";
+import MathText from "@/components/ui/MathText";
 import type { LessonSummary, Section } from "@/types";
 import styles from "./ModuleLessonJourney.module.css";
 import { useI18n } from "@/lib/i18n/provider";
@@ -179,11 +180,11 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
                   {t("module.lessonsUnit", { count: lessons.length })}
                 </div>
                 <h2 className="qmu-display mt-0.5 text-xl sm:text-2xl font-extrabold leading-tight">
-                  {section.name}
+                  <MathText text={section.name} />
                 </h2>
                 {section.description?.trim() && (
                   <p className="mt-1 line-clamp-2 max-w-xl text-xs sm:text-sm font-semibold opacity-90">
-                    {section.description}
+                    <MathText text={section.description} />
                   </p>
                 )}
               </div>
@@ -295,12 +296,12 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
                           }}
                         >
                           <span
-                            className="qmu-display block text-sm sm:text-base font-extrabold leading-snug"
+                            className="block text-[15px] sm:text-base font-bold leading-snug"
                             style={{
                               color: status === "locked" ? "var(--qmu-muted)" : "var(--qmu-fg)",
                             }}
                           >
-                            {title}
+                            <MathText text={title} />
                           </span>
                           <MiniProgressMarks lesson={lesson} status={status} />
                         </span>

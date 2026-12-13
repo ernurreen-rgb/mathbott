@@ -9,33 +9,31 @@
 }
 
 .lessonRow {
-  max-width: 28rem;
-  transition: padding 180ms ease;
+  max-width: 26rem;
+  transition: transform 180ms ease;
 }
 
-/* Gentle S-curve stagger on phones — leaves generous width for Kazakh lesson titles */
+/* Gentle S-curve stagger on phones — keeps every card identical width */
 .lessonRow[data-offset="right"] {
-  padding-left: 14px;
+  transform: translateX(8px);
 }
 
 .lessonRow[data-offset="left"] {
-  padding-right: 10px;
+  transform: translateX(-8px);
 }
 
-/* Wider playful S-curve on tablet & desktop */
+/* Wider playful S-curve on tablet & desktop while keeping uniform card width */
 @media (min-width: 640px) {
   .lessonRow {
-    max-width: 32rem;
+    max-width: 30rem;
   }
 
   .lessonRow[data-offset="right"] {
-    padding-left: 64px;
-    padding-right: 0;
+    transform: translateX(26px);
   }
 
   .lessonRow[data-offset="left"] {
-    padding-left: 0;
-    padding-right: 64px;
+    transform: translateX(-26px);
   }
 }
 

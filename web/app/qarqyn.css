@@ -225,6 +225,52 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Textbook inline math typography for titles, descriptions & guides (uses bundled KaTeX fonts) */
+.qmu-math {
+  font-family: KaTeX_Main, "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.08em;
+  letter-spacing: 0.005em;
+}
+
+.qmu-math-var {
+  font-family: KaTeX_Math, KaTeX_Main, Georgia, serif;
+  font-style: italic;
+}
+
+.qmu-math-op {
+  padding-inline: 0.18em;
+}
+
+.qmu-math-sup,
+.qmu-math-sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.qmu-math-sup {
+  top: -0.44em;
+  margin-left: 0.03em;
+}
+
+.qmu-math-sub {
+  bottom: -0.24em;
+  margin-left: 0.03em;
+}
+
+.qmu-math-sqrt {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.qmu-math-radicand {
+  border-top: 1.25px solid currentColor;
+  padding-inline: 0.1em;
+  line-height: 1.1;
+}
+
 /* Tactile 2.5D cards & buttons */
 .qmu-card {
   background-color: var(--qmu-surface);
