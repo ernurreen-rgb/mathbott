@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import AuthRedirectScreen from "@/components/AuthRedirectScreen";
 import AnnouncementBanner from "@/components/modules/AnnouncementBanner";
-import ModuleMathArt from "@/components/modules/ModuleMathArt";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import DonutRing from "@/components/ui/DonutRing";
@@ -27,13 +26,19 @@ const DEBUG_UI = process.env.NEXT_PUBLIC_DEBUG_UI === "true";
 function ModuleCardSkeleton() {
   return (
     <div className="qmu-card overflow-hidden">
-      <div className="px-4 py-4 flex items-center justify-between" style={{ backgroundColor: "var(--qmu-surface-2)" }}>
-        <SkeletonLoader variant="rect" width={44} height={44} className="rounded-2xl" />
-        <SkeletonLoader variant="circle" width={38} height={38} />
-      </div>
-      <div className="p-4 space-y-3">
-        <SkeletonLoader variant="rect" width="68%" height={20} className="rounded-lg" />
-        <SkeletonLoader variant="rect" width="45%" height={14} className="rounded-md" />
+      <div className="h-1.5 w-full" style={{ backgroundColor: "var(--qmu-surface-2)" }} />
+      <div className="p-5 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-2 flex-1">
+            <SkeletonLoader variant="rect" width="72%" height={20} className="rounded-lg" />
+            <SkeletonLoader variant="rect" width="48%" height={14} className="rounded-md" />
+          </div>
+          <SkeletonLoader variant="circle" width={36} height={36} className="shrink-0" />
+        </div>
+        <div className="pt-3 flex items-center justify-between" style={{ borderTop: "1.5px solid var(--qmu-surface-2)" }}>
+          <SkeletonLoader variant="rect" width={76} height={14} className="rounded-md" />
+          <SkeletonLoader variant="rect" width={58} height={14} className="rounded-md" />
+        </div>
       </div>
     </div>
   );
@@ -187,13 +192,10 @@ export default function ModulesPage() {
           {loading ? (
             <div className="space-y-6" role="status" aria-label={t("modules.loadingAria")}>
               <div className="qmu-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <SkeletonLoader variant="rect" width={60} height={60} className="rounded-2xl shrink-0" />
-                  <div className="space-y-2 w-48">
-                    <SkeletonLoader variant="rect" width="60%" height={14} className="rounded-full" />
-                    <SkeletonLoader variant="rect" width="90%" height={24} className="rounded-lg" />
-                    <SkeletonLoader variant="rect" width="75%" height={14} className="rounded-md" />
-                  </div>
+                <div className="space-y-2 w-56">
+                  <SkeletonLoader variant="rect" width="55%" height={14} className="rounded-full" />
+                  <SkeletonLoader variant="rect" width="90%" height={24} className="rounded-lg" />
+                  <SkeletonLoader variant="rect" width="75%" height={14} className="rounded-md" />
                 </div>
                 <SkeletonLoader variant="rect" width={150} height={46} className="rounded-2xl" />
               </div>
@@ -242,60 +244,49 @@ export default function ModulesPage() {
                   }}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-                    <div className="flex items-start gap-4 min-w-0">
-                      <div
-                        className="p-2.5 rounded-2xl shrink-0"
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className="qmu-display inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
                         style={{
-                          backgroundColor: "var(--qmu-surface)",
-                          border: "2px solid var(--qmu-mod-line)",
+                          backgroundColor: "var(--qmu-brand)",
+                          color: "var(--qmu-brand-fg)",
                         }}
                       >
-                        <ModuleMathArt kind={heroEntry.visual.art} size={48} />
-                      </div>
-                      <div className="min-w-0">
-                        <span
-                          className="qmu-display inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
-                          style={{
-                            backgroundColor: "var(--qmu-brand)",
-                            color: "var(--qmu-brand-fg)",
-                          }}
+                        {t("modules.currentBadge")} · {heroEntry.pct}%
+                      </span>
+                      <h2
+                        className="qmu-display mt-2 text-xl sm:text-2xl font-extrabold leading-tight"
+                        style={{ color: "var(--qmu-fg)" }}
+                      >
+                        {heroEntry.mod.name}
+                      </h2>
+                      {heroEntry.mod.description?.trim() ? (
+                        <p
+                          className="mt-1 text-sm font-semibold line-clamp-2"
+                          style={{ color: "var(--qmu-fg-2)" }}
                         >
-                          {t("modules.currentBadge")} · {heroEntry.pct}%
-                        </span>
-                        <h2
-                          className="qmu-display mt-1.5 text-xl sm:text-2xl font-extrabold leading-tight"
-                          style={{ color: "var(--qmu-fg)" }}
+                          <MathText text={heroEntry.mod.description} />
+                        </p>
+                      ) : null}
+                      <div className="mt-3 flex items-center gap-3 max-w-sm">
+                        <div
+                          className="h-2 flex-1 overflow-hidden rounded-full"
+                          style={{ backgroundColor: "var(--qmu-surface)" }}
                         >
-                          {heroEntry.mod.name}
-                        </h2>
-                        {heroEntry.mod.description?.trim() ? (
-                          <p
-                            className="mt-1 text-sm font-semibold line-clamp-2"
-                            style={{ color: "var(--qmu-fg-2)" }}
-                          >
-                            <MathText text={heroEntry.mod.description} />
-                          </p>
-                        ) : null}
-                        <div className="mt-3 flex items-center gap-3 max-w-sm">
                           <div
-                            className="h-2 flex-1 overflow-hidden rounded-full"
-                            style={{ backgroundColor: "var(--qmu-surface)" }}
-                          >
-                            <div
-                              className="qmu-fill-in h-full rounded-full"
-                              style={{
-                                width: `${heroEntry.pct}%`,
-                                backgroundColor: "var(--qmu-mod-accent)",
-                              }}
-                            />
-                          </div>
-                          <span
-                            className="qmu-mono shrink-0 text-xs font-semibold"
-                            style={{ color: "var(--qmu-muted)" }}
-                          >
-                            {formatModuleMeta(heroEntry.mod)}
-                          </span>
+                            className="qmu-fill-in h-full rounded-full"
+                            style={{
+                              width: `${heroEntry.pct}%`,
+                              backgroundColor: "var(--qmu-mod-accent)",
+                            }}
+                          />
                         </div>
+                        <span
+                          className="qmu-mono shrink-0 text-xs font-semibold"
+                          style={{ color: "var(--qmu-muted)" }}
+                        >
+                          {formatModuleMeta(heroEntry.mod)}
+                        </span>
                       </div>
                     </div>
 
@@ -326,38 +317,43 @@ export default function ModulesPage() {
                         href={`/modules/${mod.id}`}
                         className={`${visual.themeClass} qmu-card-interactive group flex h-full flex-col overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]`}
                       >
-                        {/* Colored visual band with math art + progress ring */}
+                        {/* Clean color accent stripe */}
                         <div
-                          className="px-4 py-4 flex items-center justify-between gap-3"
-                          style={{ backgroundColor: "var(--qmu-mod-bg)" }}
-                        >
-                          <ModuleMathArt kind={visual.art} size={44} />
-                          <DonutRing
-                            percent={done ? 100 : pct}
-                            size={40}
-                            stroke={4}
-                            fillDelayMs={200 + Math.min(index, 8) * 60}
-                            color={done ? "var(--qmu-success-solid)" : "var(--qmu-mod-accent)"}
-                          />
-                        </div>
+                          aria-hidden="true"
+                          className="h-1.5 w-full shrink-0"
+                          style={{
+                            backgroundColor: done ? "var(--qmu-success-solid)" : "var(--qmu-mod-accent)",
+                          }}
+                        />
 
                         {/* Module body */}
-                        <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-                          <div>
-                            <h3
-                              className="qmu-display text-base sm:text-lg font-extrabold leading-snug"
-                              style={{ color: "var(--qmu-fg)" }}
-                            >
-                              {mod.name}
-                            </h3>
-                            {mod.description?.trim() && (
-                              <p
-                                className="mt-1 text-xs sm:text-sm font-semibold line-clamp-2"
-                                style={{ color: "var(--qmu-muted)" }}
+                        <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <h3
+                                className="qmu-display text-base sm:text-lg font-extrabold leading-snug"
+                                style={{ color: "var(--qmu-fg)" }}
                               >
-                                <MathText text={mod.description} />
-                              </p>
-                            )}
+                                {mod.name}
+                              </h3>
+                              {mod.description?.trim() && (
+                                <p
+                                  className="mt-1 text-xs sm:text-sm font-semibold line-clamp-2"
+                                  style={{ color: "var(--qmu-muted)" }}
+                                >
+                                  <MathText text={mod.description} />
+                                </p>
+                              )}
+                            </div>
+
+                            <DonutRing
+                              percent={done ? 100 : pct}
+                              size={36}
+                              stroke={3.5}
+                              fillDelayMs={200 + Math.min(index, 8) * 60}
+                              color={done ? "var(--qmu-success-solid)" : "var(--qmu-mod-accent)"}
+                              className="shrink-0"
+                            />
                           </div>
 
                           <div
