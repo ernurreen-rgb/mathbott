@@ -22,8 +22,12 @@ export default function SoloSummary({ quizId, sessionId }: { quizId?: number; se
   useEffect(() => {
     if (!email || !quizId) return;
     let cancelled = false;
-    void getQuizBest(quizId, email).then((result) => { if (!cancelled) setBest(result.data?.best ?? null); });
-    return () => { cancelled = true; };
+    void getQuizBest(quizId, email).then((result) => {
+      if (!cancelled) setBest(result.data?.best ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [email, quizId]);
 
   const playAgain = async () => {
@@ -40,11 +44,42 @@ export default function SoloSummary({ quizId, sessionId }: { quizId?: number; se
 
   const isRecord = best?.session_id === sessionId;
   return (
-    <div className="w-full mb-6 flex flex-col items-center gap-3" data-testid="solo-summary">
-      <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">{t("quizPlay.soloGame")}</span>
+    <div className="mb-6 flex w-full flex-col items-center gap-3" data-testid="solo-summary">
+      <span
+        className="qmu-display rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wide"
+        style={{
+          backgroundColor: "var(--qmu-brand-soft)",
+          color: "var(--qmu-brand-ink)",
+          border: "1.5px solid var(--qmu-brand-line)",
+        }}
+      >
+        {t("quizPlay.soloGame")}
+      </span>
       {best && (
-        <div className={`w-full rounded-2xl border p-3 text-sm font-bold ${isRecord ? "border-amber-300 bg-amber-50 text-amber-800" : "border-purple-100 bg-purple-50/60 text-gray-700"}`}>
-          {isRecord ? <><Icon name="trophy" /> {t("quizPlay.newRecord")}</> : t("quizPlay.bestSoFar", { correct: best.correct, total: best.total })}
+        <div
+          className="qmu-display w-full rounded-2xl p-3 text-sm font-extrabold"
+          style={
+            isRecord
+              ? {
+                  backgroundColor: "var(--qmu-gold-soft)",
+                  border: "2px solid var(--qmu-gold-line)",
+                  color: "var(--qmu-gold)",
+                }
+              : {
+                  backgroundColor: "var(--qmu-surface-2)",
+                  border: "2px solid var(--qmu-border)",
+                  color: "var(--qmu-fg-2)",
+                }
+          }
+        >
+          {isRecord ? (
+            <span className="inline-flex items-center justify-center gap-1.5">
+              <Icon name="trophy" size={16} />
+              {t("quizPlay.newRecord")}
+            </span>
+          ) : (
+            t("quizPlay.bestSoFar", { correct: best.correct, total: best.total })
+          )}
         </div>
       )}
       {email && quizId && (
@@ -52,10 +87,10 @@ export default function SoloSummary({ quizId, sessionId }: { quizId?: number; se
           type="button"
           onClick={() => void playAgain()}
           disabled={starting}
-          className="w-full rounded-2xl border-2 border-purple-200 bg-white py-3 text-sm font-bold text-purple-700 hover:bg-purple-50 disabled:opacity-50 flex items-center justify-center gap-2"
+          className="qmu-btn-secondary flex w-full items-center justify-center gap-2 py-3 text-sm disabled:opacity-50"
         >
-          {starting ? <Icon name="loader" className="animate-spin" /> : <Icon name="play" className="w-4 h-4" />}
-          {t("quizPlay.playAgain")}
+          {starting ? <Icon name="loader" className="h-4 w-4 animate-spin" /> : <Icon name="play" className="h-4 w-4" />}
+          <span>{t("quizPlay.playAgain")}</span>
         </button>
       )}
     </div>

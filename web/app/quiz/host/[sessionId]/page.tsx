@@ -159,10 +159,10 @@ export default function HostQuizPage({ params }: PageProps) {
   }
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-gray-800">
+      <div className="qmu-page min-h-screen flex items-center justify-center p-4">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="font-bold text-lg">{t("host.roomLoading")}</p>
+          <div className="w-14 h-14 border-4 border-[var(--qmu-brand)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="qmu-display font-bold text-lg text-[var(--qmu-fg)]">{t("host.roomLoading")}</p>
         </div>
       </div>
     );
@@ -170,12 +170,14 @@ export default function HostQuizPage({ params }: PageProps) {
 
   if (!quizSession) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-gray-800 p-4">
-        <div className="bg-white p-8 rounded-3xl border border-gray-200 text-center max-w-md shadow-lg">
-          <h2 className="text-2xl font-bold mb-3">{t("host.sessionNotFound")}</h2>
+      <div className="qmu-page min-h-screen flex items-center justify-center p-4">
+        <div className="qmu-card p-8 text-center max-w-md w-full">
+          <h2 className="qmu-display text-2xl font-bold text-[var(--qmu-fg)] mb-4">
+            {t("host.sessionNotFound")}
+          </h2>
           <Link
             href="/quizzes"
-            className="px-6 py-2.5 bg-purple-600 text-white rounded-xl font-bold inline-block"
+            className="qmu-btn-primary px-6 py-3 text-sm inline-flex items-center justify-center"
           >
             {t("host.backToQuizzes")}
           </Link>
@@ -190,37 +192,47 @@ export default function HostQuizPage({ params }: PageProps) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-gray-900 flex flex-col select-none">
+    <div className="qmu-page min-h-screen flex flex-col select-none">
       {refreshError && (
-        <div role="alert" className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-xs font-semibold text-amber-900 flex items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="bg-[var(--qmu-warm-soft)] border-b-2 border-[var(--qmu-warm-line)] px-4 sm:px-6 py-2.5 text-xs font-bold text-[var(--qmu-warm)] flex items-center justify-between gap-2"
+        >
           <span>{t("host.connectionLost", { error: refreshError })}</span>
-          <button type="button" onClick={() => void refreshSession()} className="underline font-bold">
+          <button
+            type="button"
+            onClick={() => void refreshSession()}
+            className="underline font-extrabold shrink-0"
+          >
             {t("common.retry")}
           </button>
         </div>
       )}
       {/* Top Presentation Bar */}
-      <header className="h-20 border-b border-purple-100 bg-white/90 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-        <div className="flex items-center gap-4">
+      <header className="min-h-[76px] border-b-2 border-[var(--qmu-border)] bg-[var(--qmu-surface)] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <Link
             href={`/quizzes/${quizSession.quiz_id}`}
-            className="p-2.5 rounded-2xl bg-gray-50 border border-gray-200 hover:border-purple-300 text-gray-600 hover:text-gray-900 transition-colors"
+            className="qmu-btn-secondary w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0"
             title={t("host.backToQuiz")}
           >
             <Icon name="arrowLeft" className="w-5 h-5" />
           </Link>
-          <div>
-            <h1 className="text-lg font-extrabold text-gray-900 flex items-center gap-2">
-              <span>{quizSession.quiz_title || t("host.quizGame")}</span>
+          <div className="min-w-0">
+            <h1 className="qmu-display text-base sm:text-lg font-extrabold text-[var(--qmu-fg)] flex items-center gap-2 flex-wrap">
+              <span className="truncate">{quizSession.quiz_title || t("host.quizGame")}</span>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border ${
                   quizSession.status === "lobby"
-                    ? "bg-amber-100 text-amber-800 border border-amber-200"
+                    ? "bg-[var(--qmu-warm-soft)] text-[var(--qmu-warm)] border-[var(--qmu-warm-line)]"
                     : quizSession.status === "in_progress"
-                    ? "bg-emerald-100 text-emerald-800 border border-emerald-200 animate-pulse"
-                    : "bg-purple-100 text-purple-800 border border-purple-200"
+                    ? "bg-[var(--qmu-success-soft)] text-[var(--qmu-success)] border-[var(--qmu-success-line)]"
+                    : "bg-[var(--qmu-brand-soft)] text-[var(--qmu-brand-ink)] border-[var(--qmu-brand-line)]"
                 }`}
               >
+                {quizSession.status === "in_progress" && (
+                  <span className="w-2 h-2 rounded-full bg-[var(--qmu-success-solid)] animate-pulse" />
+                )}
                 {quizSession.status === "lobby"
                   ? t("host.statusLobby")
                   : quizSession.status === "in_progress"
@@ -228,38 +240,42 @@ export default function HostQuizPage({ params }: PageProps) {
                   : t("host.statusFinished")}
               </span>
             </h1>
-            <p className="text-xs text-gray-500">
-              {t("host.participantsCount")}: <strong className="text-gray-900 font-bold">{participants.length}</strong>
+            <p className="text-xs font-semibold text-[var(--qmu-muted)] mt-0.5">
+              {t("host.participantsCount")}:{" "}
+              <strong className="qmu-mono text-[var(--qmu-fg)] font-extrabold">
+                {participants.length}
+              </strong>
             </p>
           </div>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
           {quizSession.status === "lobby" && (
             <>
               <label
                 title={t("host.shuffleHint")}
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white border border-purple-200/90 shadow-sm cursor-pointer hover:bg-purple-50/60 transition-colors select-none"
+                className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[var(--qmu-surface-2)] border-2 border-[var(--qmu-border)] hover:border-[var(--qmu-brand-line)] cursor-pointer transition-colors select-none"
               >
                 <input
                   type="checkbox"
                   checked={shuffleQuestions}
                   onChange={(e) => setShuffleQuestions(e.target.checked)}
-                  className="w-4 h-4 rounded text-purple-600 border-purple-300 focus:ring-purple-500 cursor-pointer"
+                  className="w-4 h-4 rounded accent-[var(--qmu-brand)] cursor-pointer"
                 />
-                <span className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
-                  <Icon name="dice" className="w-4 h-4 text-purple-600" />
+                <span className="text-xs font-bold text-[var(--qmu-fg-2)] flex items-center gap-1.5">
+                  <Icon name="dice" className="w-4 h-4 text-[var(--qmu-brand-ink)]" />
                   {t("host.shuffle")}
                 </span>
               </label>
 
               <button
+                type="button"
                 onClick={handleStartGame}
                 disabled={actionLoading}
-                className="px-8 py-3.5 rounded-2xl font-black text-base bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white shadow-xl shadow-emerald-500/30 transition-all hover:scale-105 active:scale-95 flex items-center gap-2.5 disabled:opacity-50"
+                className="qmu-btn-success px-6 sm:px-8 py-3 text-sm sm:text-base flex items-center gap-2.5"
               >
-                <Icon name="play" className="w-5 h-5 " />
+                <Icon name="play" className="w-5 h-5" />
                 {t("host.start")}
               </button>
             </>
@@ -267,9 +283,10 @@ export default function HostQuizPage({ params }: PageProps) {
 
           {quizSession.status === "in_progress" && (
             <button
+              type="button"
               onClick={handleFinishGame}
               disabled={actionLoading}
-              className="px-6 py-3 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-xl shadow-red-500/30 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+              className="qmu-btn-danger px-5 sm:px-6 py-3 text-sm flex items-center gap-2"
             >
               <Icon name="stop" className="w-5 h-5" />
               {t("host.finish")}
@@ -279,7 +296,7 @@ export default function HostQuizPage({ params }: PageProps) {
           {quizSession.status === "finished" && (
             <Link
               href="/quizzes"
-              className="px-6 py-3 rounded-2xl font-bold text-sm bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 transition-all shadow-sm"
+              className="qmu-btn-secondary px-5 py-2.5 text-sm inline-flex items-center gap-2"
             >
               {t("host.backToCatalog")}
             </Link>
@@ -289,45 +306,52 @@ export default function HostQuizPage({ params }: PageProps) {
 
       {/* VIEW 1: LOBBY */}
       {quizSession.status === "lobby" && (
-        <main className="flex-1 max-w-7xl mx-auto w-full p-6 flex flex-col lg:flex-row items-center gap-8 justify-center">
+        <main className="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 flex flex-col lg:flex-row items-stretch lg:items-center gap-6 lg:gap-8 justify-center">
           {/* Join Instructions Card */}
-          <div className="w-full lg:w-[460px] bg-white/95 backdrop-blur-xl rounded-3xl p-8 border border-purple-100 shadow-xl flex flex-col items-center text-center">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-700 mb-2">
+          <div className="w-full lg:w-[440px] qmu-card p-6 sm:p-8 flex flex-col items-center text-center">
+            <span className="qmu-display text-xs font-bold uppercase tracking-wider text-[var(--qmu-brand-ink)] mb-1">
               {t("host.joinFromDevice")}
             </span>
 
             {/* Huge PIN Display */}
-            <div
+            <button
+              type="button"
               onClick={copyPin}
               title={t("host.clickToCopyPin")}
-              className="w-full bg-gradient-to-b from-purple-50 via-indigo-50/60 to-purple-50 border-2 border-purple-300 rounded-3xl py-6 px-4 my-4 cursor-pointer hover:border-purple-500 transition-all group shadow-sm"
+              className="qmu-tactile w-full bg-[var(--qmu-brand-soft)] border-2 border-[var(--qmu-brand-line)] hover:border-[var(--qmu-brand)] rounded-2xl py-5 px-4 my-4 cursor-pointer group text-center"
+              style={{ boxShadow: "0 4px 0 var(--qmu-brand-line)" }}
             >
-              <span className="text-xs font-bold text-purple-800 block mb-1">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--qmu-brand-ink)] block mb-1">
                 {t("host.gamePin")}
               </span>
-              <div className="text-6xl sm:text-7xl font-black font-mono tracking-widest text-purple-700 group-hover:scale-105 transition-transform">
+              <div className="qmu-mono text-5xl sm:text-6xl font-black tracking-[0.14em] text-[var(--qmu-brand-ink)] group-hover:scale-[1.03] transition-transform">
                 {quizSession.pin_code}
               </div>
-              <span className="text-[11px] text-purple-600 font-semibold block mt-2">
-                {t("host.clickToCopy")} <Icon name="test" />
+              <span className="text-[11px] text-[var(--qmu-muted)] font-bold inline-flex items-center justify-center gap-1 mt-2">
+                {t("host.clickToCopy")}
+                <Icon name="copy" className="w-3.5 h-3.5" />
               </span>
-            </div>
+            </button>
 
-            {/* QR Code */}
+            {/* QR Code (always crisp black-on-white so cameras scan reliably in dark theme too) */}
             {joinUrl && (
-              <div className="bg-white p-4 rounded-2xl shadow-md border-2 border-purple-100 my-2">
-                <QRCode value={joinUrl} size={180} />
+              <div
+                className="p-4 rounded-2xl border-2 border-[var(--qmu-border)] my-2"
+                style={{ backgroundColor: "#ffffff" }}
+              >
+                <QRCode value={joinUrl} size={176} bgColor="#ffffff" fgColor="#141824" />
               </div>
             )}
 
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs font-semibold text-[var(--qmu-muted)] mt-3">
               {t("host.orOpenInBrowser")}{" "}
-              <strong className="text-purple-700 font-mono">/join</strong>
+              <strong className="qmu-mono text-[var(--qmu-brand-ink)]">/join</strong>
             </p>
 
             <button
+              type="button"
               onClick={copyJoinLink}
-              className="mt-4 px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-700 transition-colors flex items-center gap-1.5"
+              className="qmu-btn-secondary mt-4 px-4 py-2 text-xs inline-flex items-center gap-1.5"
             >
               <Icon name="copy" className="w-3.5 h-3.5" />
               {t("host.copyLink")}
@@ -335,40 +359,42 @@ export default function HostQuizPage({ params }: PageProps) {
           </div>
 
           {/* Joined Players Arena */}
-          <div className="flex-1 w-full bg-white/90 backdrop-blur-xl rounded-3xl p-8 border border-purple-100 shadow-xl flex flex-col h-[560px]">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-6">
+          <div className="flex-1 w-full qmu-card p-6 sm:p-8 flex flex-col min-h-[420px] lg:h-[560px]">
+            <div className="flex items-center justify-between gap-3 border-b-2 border-[var(--qmu-border)] pb-4 mb-5">
               <div>
-                <h2 className="text-2xl font-black text-gray-900">{t("host.participantsArea")}</h2>
-                <p className="text-xs text-gray-500">
+                <h2 className="qmu-display text-xl sm:text-2xl font-extrabold text-[var(--qmu-fg)]">
+                  {t("host.participantsArea")}
+                </h2>
+                <p className="text-xs font-semibold text-[var(--qmu-muted)]">
                   {t("host.studentsJoining")}
                 </p>
               </div>
-              <div className="px-4 py-2 rounded-2xl bg-purple-50 border border-purple-200 text-purple-800 font-extrabold text-lg flex items-center gap-2 shadow-sm">
-                <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping" />
+              <div className="px-4 py-2 rounded-2xl bg-[var(--qmu-brand-soft)] border-2 border-[var(--qmu-brand-line)] text-[var(--qmu-brand-ink)] qmu-display font-extrabold text-base sm:text-lg flex items-center gap-2 shrink-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--qmu-success-solid)] animate-pulse" />
                 {t("host.peopleCount", { count: participants.length })}
               </div>
             </div>
 
             {participants.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-                <div className="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 mb-4 animate-bounce">
-                  <Icon name="users" className="w-10 h-10" />
+                <div className="w-20 h-20 rounded-full bg-[var(--qmu-brand-soft)] border-2 border-[var(--qmu-brand-line)] flex items-center justify-center text-[var(--qmu-brand-ink)] mb-4">
+                  <Icon name="users" className="w-9 h-9" />
                 </div>
-                <h3 className="text-lg font-bold text-gray-800 mb-1">
+                <h3 className="qmu-display text-lg font-bold text-[var(--qmu-fg)] mb-1">
                   {t("host.waiting")}
                 </h3>
-                <p className="text-xs text-gray-500 max-w-xs">
+                <p className="text-xs font-semibold text-[var(--qmu-muted)] max-w-xs">
                   {t("host.waitingHint")}
                 </p>
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto pr-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 gap-3.5 content-start">
+              <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 content-start">
                 {participants.map((p) => {
                   const pAvatar = parseQuizAvatar(p.avatar_color, p.nickname);
                   return (
                     <div
                       key={p.id}
-                      className="p-3.5 rounded-2xl bg-white border border-purple-100/90 shadow-sm hover:shadow-md flex items-center gap-3 animate-fadeIn transition-all hover:scale-105"
+                      className="p-3 rounded-2xl bg-[var(--qmu-surface-2)] border-2 border-[var(--qmu-border)] hover:border-[var(--qmu-brand-line)] flex items-center gap-3 transition-colors"
                     >
                       <QuizAvatar
                         avatarColor={p.avatar_color}
@@ -376,10 +402,10 @@ export default function HostQuizPage({ params }: PageProps) {
                         size="lg"
                       />
                       <div className="min-w-0 flex-1">
-                        <span className="font-extrabold text-sm text-gray-900 truncate block">
+                        <span className="qmu-display font-bold text-sm text-[var(--qmu-fg)] truncate block">
                           {p.nickname}
                         </span>
-                        <span className="text-[11px] font-semibold text-gray-500 truncate block">
+                        <span className="text-[11px] font-semibold text-[var(--qmu-muted)] truncate block">
                           {pAvatar.character.name}
                         </span>
                       </div>
@@ -394,31 +420,34 @@ export default function HostQuizPage({ params }: PageProps) {
 
       {/* VIEW 2: IN PROGRESS (LIVE LEADERBOARD) */}
       {quizSession.status === "in_progress" && (
-        <main className="flex-1 max-w-5xl mx-auto w-full p-6 flex flex-col justify-between">
-          <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-purple-100 shadow-xl flex-1 flex flex-col">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-6">
+        <main className="flex-1 max-w-5xl mx-auto w-full p-4 sm:p-6 flex flex-col justify-between">
+          <div className="qmu-card p-5 sm:p-8 flex-1 flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--qmu-border)] pb-4 mb-5">
               <div>
-                <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
+                <h2 className="qmu-display text-xl sm:text-2xl font-extrabold text-[var(--qmu-fg)] flex items-center gap-2.5">
                   <span>{t("host.liveLeaderboard")}</span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--qmu-success-solid)] animate-pulse" />
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs font-semibold text-[var(--qmu-muted)]">
                   {t("host.liveLeaderboardHint")}
                 </p>
               </div>
 
               <div className="text-right">
-                <span className="text-xs font-semibold text-gray-500 block">
+                <span className="text-xs font-bold text-[var(--qmu-muted)] block">
                   {t("host.finishedLabel")}
                 </span>
-                <span className="text-sm font-extrabold text-purple-700">
-                  {t("host.finishedOfStudents", { done: participants.filter((p) => p.is_finished).length, total: participants.length })}
+                <span className="qmu-mono text-sm font-extrabold text-[var(--qmu-brand-ink)]">
+                  {t("host.finishedOfStudents", {
+                    done: participants.filter((p) => p.is_finished).length,
+                    total: participants.length,
+                  })}
                 </span>
               </div>
             </div>
 
             {/* Dynamic Rank List */}
-            <div className="flex-1 overflow-y-auto space-y-3 pr-2">
+            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
               {sortedLeaderboard.map((p, idx) => {
                 const maxScore = sortedLeaderboard[0]?.score || 1;
                 const percentage = Math.min(100, Math.max(8, (p.score / (maxScore || 1)) * 100));
@@ -427,33 +456,36 @@ export default function HostQuizPage({ params }: PageProps) {
                 return (
                   <div
                     key={p.id}
-                    className={`relative p-4 rounded-2xl border transition-all flex items-center justify-between overflow-hidden shadow-sm ${
+                    className={`relative p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 overflow-hidden ${
                       idx === 0
-                        ? "bg-amber-50/80 border-amber-300"
+                        ? "bg-[var(--qmu-gold-soft)] border-[var(--qmu-gold-line)]"
                         : idx === 1
-                        ? "bg-slate-50 border-gray-300"
+                        ? "bg-[var(--qmu-surface-2)] border-[var(--qmu-border-strong)]"
                         : idx === 2
-                        ? "bg-orange-50/70 border-orange-200"
-                        : "bg-white border-gray-200"
+                        ? "bg-[var(--qmu-warm-soft)] border-[var(--qmu-warm-line)]"
+                        : "bg-[var(--qmu-surface)] border-[var(--qmu-border)]"
                     }`}
                   >
                     {/* Animated Score Bar Background */}
                     <div
-                      className="absolute left-0 top-0 bottom-0 bg-purple-500/10 transition-all duration-500 pointer-events-none rounded-2xl"
-                      style={{ width: `${percentage}%` }}
+                      className="absolute left-0 top-0 bottom-0 transition-all duration-500 pointer-events-none"
+                      style={{
+                        width: `${percentage}%`,
+                        backgroundColor: "rgba(37, 99, 235, 0.11)",
+                      }}
                     />
 
-                    <div className="flex items-center gap-4 relative z-10">
+                    <div className="flex items-center gap-3 sm:gap-4 relative z-10 min-w-0">
                       {/* Rank badge */}
                       <span
-                        className={`w-9 h-9 rounded-xl font-black text-sm flex items-center justify-center ${
+                        className={`w-9 h-9 rounded-xl qmu-mono font-black text-sm flex items-center justify-center shrink-0 ${
                           idx === 0
-                            ? "bg-amber-400 text-static-ink shadow-md"
+                            ? "bg-[#f59e0b] text-[#141824]"
                             : idx === 1
-                            ? "bg-slate-300 text-gray-900"
+                            ? "bg-[#cbd5e1] text-[#141824]"
                             : idx === 2
-                            ? "bg-orange-400 text-white"
-                            : "bg-gray-100 text-gray-600"
+                            ? "bg-[#ea580c] text-white"
+                            : "bg-[var(--qmu-surface-2)] border border-[var(--qmu-border)] text-[var(--qmu-muted)]"
                         }`}
                       >
                         {idx + 1}
@@ -467,35 +499,38 @@ export default function HostQuizPage({ params }: PageProps) {
                       />
 
                       {/* Nickname & streak */}
-                      <div>
-                        <div className="font-extrabold text-base text-gray-900 flex items-center gap-2">
-                          <span>{p.nickname}</span>
-                          <span className="text-xs font-semibold text-gray-400 hidden sm:inline">
+                      <div className="min-w-0">
+                        <div className="qmu-display font-extrabold text-sm sm:text-base text-[var(--qmu-fg)] flex items-center gap-2 flex-wrap">
+                          <span className="truncate">{p.nickname}</span>
+                          <span className="text-xs font-semibold text-[var(--qmu-muted)] hidden sm:inline">
                             ({pAvatar.character.name})
                           </span>
                           {p.streak > 1 && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-orange-100 text-orange-700 border border-orange-300 flex items-center gap-1">
-                              <Icon name="flame" /> {p.streak}
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-[var(--qmu-warm-soft)] text-[var(--qmu-warm)] border border-[var(--qmu-warm-line)] inline-flex items-center gap-1">
+                              <Icon name="flame" className="w-3 h-3" /> {p.streak}
                             </span>
                           )}
                           {p.is_finished && (
-                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
-                              {t("host.finishedBadge")} <Icon name="check" />
+                            <span className="text-[10px] font-bold text-[var(--qmu-success)] bg-[var(--qmu-success-soft)] border border-[var(--qmu-success-line)] px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                              {t("host.finishedBadge")} <Icon name="check" className="w-3 h-3" />
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-gray-500">
-                          {t("host.correctOfAnswered", { correct: p.correct_count, answered: p.total_answered })}
+                        <div className="text-xs font-semibold text-[var(--qmu-muted)]">
+                          {t("host.correctOfAnswered", {
+                            correct: p.correct_count,
+                            answered: p.total_answered,
+                          })}
                         </div>
                       </div>
                     </div>
 
                     {/* Points */}
-                    <div className="text-right relative z-10">
-                      <div className="text-2xl font-black font-mono text-purple-700">
+                    <div className="text-right relative z-10 shrink-0">
+                      <div className="qmu-mono text-xl sm:text-2xl font-black text-[var(--qmu-brand-ink)]">
                         {p.score.toLocaleString(intlLocale)}
                       </div>
-                      <span className="text-[11px] uppercase font-bold tracking-wider text-gray-500">
+                      <span className="text-[11px] uppercase font-bold tracking-wider text-[var(--qmu-muted)]">
                         {t("quizPlay.pointsUnit")}
                       </span>
                     </div>
@@ -509,119 +544,145 @@ export default function HostQuizPage({ params }: PageProps) {
 
       {/* VIEW 3: FINISHED (PODIUM & STATS) */}
       {quizSession.status === "finished" && (
-        <main className="flex-1 max-w-5xl mx-auto w-full p-6 flex flex-col">
+        <main className="flex-1 max-w-5xl mx-auto w-full p-4 sm:p-6 flex flex-col">
           {/* Subtabs */}
-          <div className="flex items-center justify-center gap-3 mb-6">
+          <div className="flex items-center justify-center gap-2.5 mb-6">
             <button
+              type="button"
               onClick={() => setActiveTab("podium")}
-              className={`px-5 py-2.5 rounded-2xl font-bold text-sm transition-all ${
-                activeTab === "podium"
-                  ? "bg-purple-600 text-white shadow-lg shadow-purple-600/20"
-                  : "bg-white border border-gray-200 text-gray-600 hover:text-gray-900"
+              className={`px-5 py-2.5 text-sm inline-flex items-center gap-2 ${
+                activeTab === "podium" ? "qmu-btn-primary" : "qmu-btn-secondary"
               }`}
             >
-              <Icon name="trophy" /> {t("host.podium")}
+              <Icon name="trophy" className="w-4 h-4" />
+              {t("host.podium")}
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab("questions")}
-              className={`px-5 py-2.5 rounded-2xl font-bold text-sm transition-all ${
-                activeTab === "questions"
-                  ? "bg-purple-600 text-white shadow-lg shadow-purple-600/20"
-                  : "bg-white border border-gray-200 text-gray-600 hover:text-gray-900"
+              className={`px-5 py-2.5 text-sm inline-flex items-center gap-2 ${
+                activeTab === "questions" ? "qmu-btn-primary" : "qmu-btn-secondary"
               }`}
             >
-              <Icon name="chart" /> {t("host.analytics")}
+              <Icon name="chart" className="w-4 h-4" />
+              {t("host.analytics")}
             </button>
           </div>
 
           {activeTab === "podium" ? (
-            <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-purple-100 shadow-xl flex-1 flex flex-col justify-center items-center">
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-8 sm:mb-10 text-center flex items-center justify-center gap-2 flex-wrap">
-                <Icon name="sparkles" className="text-amber-500" />
+            <div className="qmu-card p-6 sm:p-8 flex-1 flex flex-col justify-center items-center">
+              <h2 className="qmu-display text-2xl sm:text-3xl font-extrabold text-[var(--qmu-fg)] mb-8 sm:mb-10 text-center flex items-center justify-center gap-2.5 flex-wrap">
+                <Icon name="sparkles" className="w-6 h-6 text-[var(--qmu-gold)]" />
                 <span>{t("host.congrats")}</span>
-                <Icon name="sparkles" className="text-amber-500" />
+                <Icon name="sparkles" className="w-6 h-6 text-[var(--qmu-gold)]" />
               </h2>
 
               {/* 3D Podium Graphic */}
-              <div className="w-full max-w-2xl flex items-end justify-center gap-3 sm:gap-6 pt-4 pb-2">
+              <div className="w-full max-w-2xl flex items-end justify-center gap-3 sm:gap-5 pt-4 pb-2">
                 {/* 2nd Place (Silver) */}
-                <div className="flex-1 flex flex-col items-center">
+                <div className="flex-1 flex flex-col items-center min-w-0">
                   {sortedLeaderboard[1] && (
                     <div className="text-center mb-3 flex flex-col items-center">
                       <QuizAvatar
                         avatarColor={sortedLeaderboard[1].avatar_color}
                         nickname={sortedLeaderboard[1].nickname}
                         size="xl"
-                        className="mb-2 ring-4 ring-slate-300 shadow-lg"
+                        className="mb-2 ring-4 ring-[#94a3b8]"
                       />
-                      <div className="font-extrabold text-sm text-gray-800 truncate max-w-[120px]">
+                      <div className="qmu-display font-bold text-sm text-[var(--qmu-fg)] truncate max-w-[120px]">
                         {sortedLeaderboard[1].nickname}
                       </div>
-                      <div className="text-xs font-mono font-bold text-gray-500">
+                      <div className="qmu-mono text-xs font-bold text-[var(--qmu-muted)]">
                         {t("host.points", { count: sortedLeaderboard[1].score })}
                       </div>
                     </div>
                   )}
-                  <div className="w-full h-40 rounded-t-3xl bg-gradient-to-t from-slate-300 to-slate-200 border-t-4 border-slate-400 flex flex-col items-center justify-center text-slate-800 font-black text-3xl shadow-md">
-                    <span><Icon name="medal" /></span>
-                    <span className="text-xl">2</span>
+                  <div
+                    className="w-full h-36 sm:h-40 rounded-t-3xl border-2 border-b-0 flex flex-col items-center justify-center qmu-display font-black text-3xl"
+                    style={{
+                      backgroundColor: "#cbd5e1",
+                      borderColor: "#94a3b8",
+                      color: "#1e293b",
+                      boxShadow: "inset 0 6px 0 rgba(255, 255, 255, 0.45)",
+                    }}
+                  >
+                    <Icon name="medal" className="w-7 h-7 mb-1" />
+                    <span className="qmu-mono text-xl">2</span>
                   </div>
                 </div>
 
                 {/* 1st Place (Gold) */}
-                <div className="flex-1 flex flex-col items-center">
+                <div className="flex-1 flex flex-col items-center min-w-0">
                   {sortedLeaderboard[0] && (
                     <div className="text-center mb-3 flex flex-col items-center">
-                      <span className="text-3xl animate-bounce block mb-1 text-amber-500"><Icon name="crown" /></span>
+                      <span className="block mb-1 text-[var(--qmu-gold)]">
+                        <Icon name="crown" className="w-8 h-8" />
+                      </span>
                       <QuizAvatar
                         avatarColor={sortedLeaderboard[0].avatar_color}
                         nickname={sortedLeaderboard[0].nickname}
                         size="xl"
-                        className="mb-2 ring-4 ring-amber-400 shadow-xl"
+                        className="mb-2 ring-4 ring-[#f59e0b]"
                       />
-                      <div className="font-black text-base text-gray-900 truncate max-w-[140px]">
+                      <div className="qmu-display font-extrabold text-base text-[var(--qmu-fg)] truncate max-w-[140px]">
                         {sortedLeaderboard[0].nickname}
                       </div>
-                      <div className="text-sm font-mono font-extrabold text-amber-700">
+                      <div className="qmu-mono text-sm font-extrabold text-[var(--qmu-gold)]">
                         {t("host.points", { count: sortedLeaderboard[0].score })}
                       </div>
                     </div>
                   )}
-                  <div className="w-full h-56 rounded-t-3xl bg-gradient-to-t from-amber-400 to-amber-300 dark:from-amber-300 border-t-4 border-yellow-500 flex flex-col items-center justify-center text-amber-950 font-black text-4xl shadow-xl">
-                    <span><Icon name="medal" /></span>
-                    <span className="text-2xl">1</span>
+                  <div
+                    className="w-full h-52 sm:h-56 rounded-t-3xl border-2 border-b-0 flex flex-col items-center justify-center qmu-display font-black text-4xl"
+                    style={{
+                      backgroundColor: "#fbbf24",
+                      borderColor: "#d97706",
+                      color: "#451a03",
+                      boxShadow: "inset 0 6px 0 rgba(255, 255, 255, 0.45)",
+                    }}
+                  >
+                    <Icon name="medal" className="w-8 h-8 mb-1" />
+                    <span className="qmu-mono text-2xl">1</span>
                   </div>
                 </div>
 
                 {/* 3rd Place (Bronze) */}
-                <div className="flex-1 flex flex-col items-center">
+                <div className="flex-1 flex flex-col items-center min-w-0">
                   {sortedLeaderboard[2] && (
                     <div className="text-center mb-3 flex flex-col items-center">
                       <QuizAvatar
                         avatarColor={sortedLeaderboard[2].avatar_color}
                         nickname={sortedLeaderboard[2].nickname}
                         size="xl"
-                        className="mb-2 ring-4 ring-orange-300 shadow-lg"
+                        className="mb-2 ring-4 ring-[#f97316]"
                       />
-                      <div className="font-extrabold text-sm text-gray-800 truncate max-w-[120px]">
+                      <div className="qmu-display font-bold text-sm text-[var(--qmu-fg)] truncate max-w-[120px]">
                         {sortedLeaderboard[2].nickname}
                       </div>
-                      <div className="text-xs font-mono font-bold text-gray-500">
+                      <div className="qmu-mono text-xs font-bold text-[var(--qmu-muted)]">
                         {t("host.points", { count: sortedLeaderboard[2].score })}
                       </div>
                     </div>
                   )}
-                  <div className="w-full h-28 rounded-t-3xl bg-gradient-to-t from-orange-300 to-orange-200 border-t-4 border-orange-400 flex flex-col items-center justify-center text-orange-950 font-black text-3xl shadow-md">
-                    <span><Icon name="medal" /></span>
-                    <span className="text-xl">3</span>
+                  <div
+                    className="w-full h-24 sm:h-28 rounded-t-3xl border-2 border-b-0 flex flex-col items-center justify-center qmu-display font-black text-3xl"
+                    style={{
+                      backgroundColor: "#fdba74",
+                      borderColor: "#ea580c",
+                      color: "#431407",
+                      boxShadow: "inset 0 6px 0 rgba(255, 255, 255, 0.4)",
+                    }}
+                  >
+                    <Icon name="medal" className="w-6 h-6 mb-1" />
+                    <span className="qmu-mono text-xl">3</span>
                   </div>
                 </div>
               </div>
             </div>
           ) : (
             /* Questions Analytics View */
-            <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-purple-100 shadow-xl space-y-4">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
+            <div className="qmu-card p-5 sm:p-8 space-y-4">
+              <h3 className="qmu-display text-xl font-extrabold text-[var(--qmu-fg)] mb-2">
                 {t("host.accuracyByQuestion")}
               </h3>
 
@@ -633,48 +694,50 @@ export default function HostQuizPage({ params }: PageProps) {
                 return (
                   <div
                     key={qStat.question_id}
-                    className="p-4 rounded-2xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                    className="p-4 rounded-2xl bg-[var(--qmu-surface-2)] border-2 border-[var(--qmu-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                   >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="w-6 h-6 rounded-lg bg-purple-600 text-white font-bold text-xs flex items-center justify-center">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="px-2 min-w-[28px] h-6 rounded-lg bg-[var(--qmu-brand)] text-white qmu-mono font-bold text-xs flex items-center justify-center">
                           #{idx + 1}
                         </span>
-                        <span className="text-xs font-semibold text-gray-500">
-                          {qStat.avg_time ? t("host.avgTime", { seconds: qStat.avg_time }) : ""}
-                        </span>
+                        {qStat.avg_time ? (
+                          <span className="text-xs font-semibold text-[var(--qmu-muted)]">
+                            {t("host.avgTime", { seconds: qStat.avg_time })}
+                          </span>
+                        ) : null}
                       </div>
-                      <div className="text-sm font-medium text-gray-800">
+                      <div className="text-sm font-semibold text-[var(--qmu-fg)]">
                         <MathRender latex={qStat.question_text} />
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+                    <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end shrink-0">
                       <div className="text-right">
-                        <span className="text-xs text-gray-500 block">
+                        <span className="text-xs font-semibold text-[var(--qmu-muted)] block">
                           {t("host.correctOfTotal", { correct, total })}
                         </span>
                         <span
-                          className={`text-lg font-black font-mono ${
+                          className={`qmu-mono text-lg font-black ${
                             accuracy >= 70
-                              ? "text-emerald-600"
+                              ? "text-[var(--qmu-success)]"
                               : accuracy >= 40
-                              ? "text-amber-600"
-                              : "text-rose-600"
+                              ? "text-[var(--qmu-gold)]"
+                              : "text-[var(--qmu-danger)]"
                           }`}
                         >
                           {accuracy}%
                         </span>
                       </div>
 
-                      <div className="w-24 bg-gray-200 h-3 rounded-full overflow-hidden">
+                      <div className="w-28 bg-[var(--qmu-surface-3)] border border-[var(--qmu-border)] h-3 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
                             accuracy >= 70
-                              ? "bg-emerald-500"
+                              ? "bg-[var(--qmu-success-solid)]"
                               : accuracy >= 40
-                              ? "bg-amber-500"
-                              : "bg-rose-500"
+                              ? "bg-[var(--qmu-gold-solid)]"
+                              : "bg-[var(--qmu-danger-solid)]"
                           }`}
                           style={{ width: `${accuracy}%` }}
                         />

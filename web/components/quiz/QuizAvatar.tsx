@@ -595,8 +595,11 @@ export const QuizAvatar = React.memo(function QuizAvatar({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden select-none border border-gray-200/80 shadow-sm ${SIZE_CLASSES[size]} ${className}`}
-      style={{ backgroundColor: parsed.tileBg }}
+      className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden select-none shadow-sm ${SIZE_CLASSES[size]} ${className}`}
+      style={{
+        backgroundColor: parsed.tileBg,
+        border: "1.5px solid var(--qmu-border)",
+      }}
       title={`${nickname} (${characterName(t, parsed.character)})`}
     >
       <div className="relative z-10 w-full h-full flex items-center justify-center">
@@ -640,13 +643,16 @@ export function QuizAvatarPicker({
   return (
     <div className="space-y-4 text-left">
       {/* Header + Randomize Button */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <span className="block text-xs font-bold uppercase tracking-wider text-gray-600">
+          <span
+            className="qmu-display block text-[11px] font-extrabold uppercase tracking-wider"
+            style={{ color: "var(--qmu-muted)" }}
+          >
             {t("avatar.choose")}
           </span>
           {showCharacterNames && (
-            <span className="text-xs font-semibold text-purple-700">
+            <span className="qmu-display text-xs font-extrabold" style={{ color: "var(--qmu-brand-ink)" }}>
               {characterName(t, parsed.character)}
             </span>
           )}
@@ -654,9 +660,9 @@ export function QuizAvatarPicker({
         <button
           type="button"
           onClick={handleRandomize}
-          className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5"
+          className="qmu-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
         >
-          <span><Icon name="dice" /></span>
+          <Icon name="dice" size={14} />
           <span>{t("avatar.random")}</span>
         </button>
       </div>
@@ -673,11 +679,19 @@ export function QuizAvatarPicker({
               title={characterName(t, char)}
               aria-label={characterName(t, char)}
               aria-pressed={isSelected}
-              className={`group relative flex flex-col items-center p-1.5 rounded-2xl border-2 transition-all ${
+              className="qmu-tactile group relative flex flex-col items-center rounded-2xl p-1.5 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+              style={
                 isSelected
-                  ? "border-purple-600 bg-purple-50/80 shadow-md scale-105"
-                  : "border-gray-100 bg-white hover:border-purple-200"
-              }`}
+                  ? {
+                      backgroundColor: "var(--qmu-brand-soft)",
+                      border: "2px solid var(--qmu-brand)",
+                      boxShadow: "0 3px 0 var(--qmu-brand-line)",
+                    }
+                  : {
+                      backgroundColor: "var(--qmu-surface)",
+                      border: "2px solid var(--qmu-border)",
+                    }
+              }
             >
               <QuizAvatar
                 avatarColor={encodeQuizAvatar(parsed.color, char.id)}
@@ -686,7 +700,10 @@ export function QuizAvatarPicker({
                 className="group-hover:scale-105 transition-transform"
               />
               {!compact && showCharacterNames && (
-                <span className="mt-1 text-[10px] font-bold text-gray-700 truncate w-full text-center">
+                <span
+                  className="mt-1 text-[10px] font-bold truncate w-full text-center"
+                  style={{ color: isSelected ? "var(--qmu-brand-ink)" : "var(--qmu-fg-2)" }}
+                >
                   {characterName(t, char).split(" ").pop()}
                 </span>
               )}
@@ -697,7 +714,10 @@ export function QuizAvatarPicker({
 
       {/* Soft Tile Background Picker */}
       <div>
-        <span className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+        <span
+          className="qmu-display block text-[11px] font-extrabold uppercase tracking-wider mb-2"
+          style={{ color: "var(--qmu-muted)" }}
+        >
           {t("avatar.backgroundTone")}
         </span>
         <div className="flex flex-wrap items-center gap-2">
@@ -711,12 +731,14 @@ export function QuizAvatarPicker({
                 title={colorName(t, c)}
                 aria-label={t("avatar.backgroundAria", { name: colorName(t, c) })}
                 aria-pressed={isSelected}
-                className={`w-7 h-7 rounded-full transition-all border ${
-                  isSelected
-                    ? "ring-2 ring-offset-2 ring-purple-600 scale-110 border-purple-500"
-                    : "border-gray-300 opacity-85 hover:opacity-100 hover:scale-105"
+                className={`w-7 h-7 rounded-full transition-transform focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+                  isSelected ? "scale-110" : "opacity-85 hover:opacity-100 hover:scale-105"
                 }`}
-                style={{ backgroundColor: c.hex }}
+                style={{
+                  backgroundColor: c.hex,
+                  border: isSelected ? "2.5px solid var(--qmu-brand)" : "1.5px solid var(--qmu-border-strong)",
+                  boxShadow: isSelected ? "0 0 0 2px var(--qmu-surface)" : undefined,
+                }}
               />
             );
           })}

@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import Icon from "@/components/ui/Icon";
+import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { deleteQuiz, forkQuiz, getQuizCatalog, setQuizCatalogFields, updateQuiz } from "@/lib/api/quizzes";
 import { Quiz, QuizCatalog, QuizCatalogSort } from "@/types/quiz";
 import QuizBulkBar from "./_components/QuizBulkBar";
@@ -73,35 +74,75 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+      className="qmu-display shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-extrabold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+      style={
         active
-          ? "border-purple-600 bg-purple-600 text-white"
-          : "border-slate-200 bg-white text-slate-700 hover:border-purple-300 hover:text-purple-700"
-      }`}
+          ? {
+              backgroundColor: "var(--qmu-brand)",
+              color: "var(--qmu-brand-fg)",
+              border: "2px solid var(--qmu-brand)",
+            }
+          : {
+              backgroundColor: "var(--qmu-surface)",
+              color: "var(--qmu-fg-2)",
+              border: "2px solid var(--qmu-border)",
+            }
+      }
     >
       {children}
     </button>
   );
 }
 
-function Segmented<T extends string>({ value, options, onChange, label }: {
-  value: T; options: Array<{ value: T; label: string }>; onChange: (value: T) => void; label: string;
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: Array<{ value: T; label: string }>;
+  onChange: (value: T) => void;
+  label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex shrink-0 rounded-xl bg-slate-200/70 p-1">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
-            value === option.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex shrink-0 gap-1 rounded-2xl p-1"
+      style={{
+        backgroundColor: "var(--qmu-surface-2)",
+        border: "2px solid var(--qmu-border)",
+      }}
+    >
+      {options.map((option) => {
+        const selected = value === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(option.value)}
+            className="qmu-display rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+            style={
+              selected
+                ? {
+                    backgroundColor: "var(--qmu-surface)",
+                    color: "var(--qmu-brand-ink)",
+                    border: "1.5px solid var(--qmu-brand-line)",
+                    boxShadow: "0 2px 0 var(--qmu-card-edge)",
+                  }
+                : {
+                    backgroundColor: "transparent",
+                    color: "var(--qmu-muted)",
+                    border: "1.5px solid transparent",
+                  }
+            }
+          >
+            {option.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -124,7 +165,10 @@ function QuizzesCatalog() {
   const urlFilters = useMemo(() => readFilters(searchParams), [searchParams]);
   // "My quizzes" needs an account; a shared ?scope=mine link falls back to the public catalog.
   const filters = useMemo<Filters>(
-    () => (urlFilters.scope === "mine" && status === "unauthenticated" ? { ...urlFilters, scope: "all", visibility: undefined } : urlFilters),
+    () =>
+      urlFilters.scope === "mine" && status === "unauthenticated"
+        ? { ...urlFilters, scope: "all", visibility: undefined }
+        : urlFilters,
     [urlFilters, status]
   );
 
@@ -140,13 +184,16 @@ function QuizzesCatalog() {
   const [applying, setApplying] = useState(false);
   const [knownTopics, setKnownTopics] = useState<string[]>([]);
 
-  const setFilters = useCallback((patch: Partial<Filters>) => {
-    // Any change except paging starts again from the first page.
-    const next = { ...filters, page: 1, ...patch };
-    if (next.scope !== "mine") next.visibility = undefined;
-    const query = writeFilters(next);
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [filters, pathname, router]);
+  const setFilters = useCallback(
+    (patch: Partial<Filters>) => {
+      // Any change except paging starts again from the first page.
+      const next = { ...filters, page: 1, ...patch };
+      if (next.scope !== "mine") next.visibility = undefined;
+      const query = writeFilters(next);
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [filters, pathname, router]
+  );
 
   // --- Search box: typed text is local, the URL follows after a pause ---
   const [searchText, setSearchText] = useState(urlFilters.q);
@@ -185,11 +232,20 @@ function QuizzesCatalog() {
   const load = useCallback(async () => {
     const id = ++request.current;
     setLoading(true);
-    const { data, error: loadError } = await getQuizCatalog({
-      scope: filters.scope, visibility: filters.visibility, q: filters.q, grade: filters.grade,
-      topic: filters.topic, untagged: filters.untagged, sort: filters.sort,
-      limit: PAGE_SIZE, offset: (filters.page - 1) * PAGE_SIZE,
-    }, email);
+    const { data, error: loadError } = await getQuizCatalog(
+      {
+        scope: filters.scope,
+        visibility: filters.visibility,
+        q: filters.q,
+        grade: filters.grade,
+        topic: filters.topic,
+        untagged: filters.untagged,
+        sort: filters.sort,
+        limit: PAGE_SIZE,
+        offset: (filters.page - 1) * PAGE_SIZE,
+      },
+      email
+    );
     if (id !== request.current) return; // a newer search already replaced this one
     if (loadError || !data) {
       setError(loadError || tr("catalog.loadError"));
@@ -256,9 +312,13 @@ function QuizzesCatalog() {
     if (result.error || !result.data) return void toast.error(result.error || t("catalog.privacyFailed"));
     toast.success(quiz.is_public ? t("catalog.nowPrivate") : t("catalog.nowPublic"));
     // Flip the switch at once; the reload then settles counts and drops the row if a filter excludes it now.
-    setCatalog((current) => current && {
-      ...current, items: current.items.map((item) => (item.id === quiz.id ? { ...item, is_public: !quiz.is_public } : item)),
-    });
+    setCatalog(
+      (current) =>
+        current && {
+          ...current,
+          items: current.items.map((item) => (item.id === quiz.id ? { ...item, is_public: !quiz.is_public } : item)),
+        }
+    );
     void load();
   };
 
@@ -331,37 +391,63 @@ function QuizzesCatalog() {
         type="button"
         onClick={onClick}
         aria-pressed={active}
-        className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
-          active ? "bg-purple-100 font-semibold text-purple-800" : "text-slate-700 hover:bg-slate-100"
-        }`}
+        className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold transition-colors hover:bg-[var(--qmu-surface-2)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+        style={
+          active
+            ? {
+                backgroundColor: "var(--qmu-brand-soft)",
+                color: "var(--qmu-brand-ink)",
+              }
+            : {
+                color: "var(--qmu-fg-2)",
+              }
+        }
       >
         <span className="min-w-0 break-words">{label}</span>
-        <span className={`shrink-0 text-xs tabular-nums ${active ? "text-purple-700" : "text-slate-400"}`}>{number.format(count)}</span>
+        <span
+          className="qmu-mono shrink-0 text-xs tabular-nums"
+          style={{ color: active ? "var(--qmu-brand-ink)" : "var(--qmu-muted)" }}
+        >
+          {number.format(count)}
+        </span>
       </button>
     </li>
   );
 
   return (
-    <div className={`min-h-screen bg-slate-50 md:pl-64 ${selected ? "pb-56 md:pb-28" : "pb-24 md:pb-10"}`}>
+    <div className={`qmu-page min-h-screen md:pl-64 ${selected ? "pb-56 md:pb-28" : "pb-24 md:pb-12"}`}>
       <DesktopNav currentPage="quizzes" />
       <MobileNav currentPage="quizzes" />
 
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
-        <header className="flex flex-wrap items-center gap-x-2 gap-y-3">
-          <h1 className="mr-auto bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400 bg-clip-text py-1 text-3xl font-bold leading-normal text-transparent sm:text-4xl">
+        <header className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
+          <h1
+            className="qmu-display mr-auto text-2xl sm:text-3xl font-extrabold tracking-tight"
+            style={{ color: "var(--qmu-fg)" }}
+          >
             {t("nav.quizzes")}
           </h1>
-          <Link href="/quiz/history" className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900">
+          <Link
+            href="/quiz/history"
+            className="qmu-display inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors hover:bg-[var(--qmu-surface-2)]"
+            style={{ color: "var(--qmu-muted)" }}
+          >
             <Icon name="clock" className="h-4 w-4" />
             {t("history.title")}
           </Link>
           {/* On a phone the two main actions share one full-width line under the title. */}
-          <div className="order-last flex w-full gap-2 sm:order-none sm:w-auto">
-            <Link href="/join" className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-purple-300 hover:text-purple-700">
-              <Icon name="logIn" className="h-4 w-4 text-purple-600" />
+          <div className="order-last flex w-full gap-2.5 sm:order-none sm:w-auto">
+            <Link
+              href="/join"
+              className="qmu-btn-secondary inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm"
+            >
+              <Icon name="logIn" className="h-4 w-4" style={{ color: "var(--qmu-brand-ink)" }} />
               {t("history.joinByPin")}
             </Link>
-            <Link href="/quizzes/create" className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-purple-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-purple-700">
+            <Link
+              href="/quizzes/create"
+              className="qmu-btn-primary inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm"
+            >
               <Icon name="plus" className="h-4 w-4" />
               {t("catalog.new")}
             </Link>
@@ -369,32 +455,60 @@ function QuizzesCatalog() {
         </header>
 
         {/* Search stays in reach while the list scrolls */}
-        <div className="sticky top-0 z-20 -mx-4 mt-4 bg-slate-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            <div className="relative">
-              <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-              <input
-                ref={searchRef}
-                type="search"
-                value={searchText}
-                maxLength={100}
-                onChange={(event) => setSearchText(event.target.value)}
-                placeholder={t("catalog.searchPlaceholder")}
-                aria-label={t("catalog.searchAria")}
-                className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-11 text-base text-slate-900 shadow-sm transition-shadow placeholder:text-slate-400 focus:border-purple-500 focus:outline-none focus:ring-4 focus:ring-purple-100 [&::-webkit-search-cancel-button]:hidden"
-              />
-              {searchText ? (
-                <button
-                  type="button"
-                  onClick={() => { setSearchText(""); searchRef.current?.focus(); }}
-                  aria-label={t("catalog.clearSearch")}
-                  className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                >
-                  <Icon name="close" className="h-4 w-4" />
-                </button>
-              ) : (
-                <kbd className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 px-1.5 text-xs font-semibold text-slate-400 md:block">/</kbd>
-              )}
-            </div>
+        <div
+          className="sticky top-0 z-20 -mx-4 mt-4 px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+          style={{
+            background: "linear-gradient(to bottom, var(--qmu-page) 82%, transparent)",
+          }}
+        >
+          <div className="relative">
+            <Icon
+              name="search"
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2"
+              style={{ color: "var(--qmu-muted)" }}
+            />
+            <input
+              ref={searchRef}
+              type="search"
+              value={searchText}
+              maxLength={100}
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder={t("catalog.searchPlaceholder")}
+              aria-label={t("catalog.searchAria")}
+              className="h-12 w-full rounded-2xl pl-12 pr-11 text-base font-semibold transition-shadow focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)] [&::-webkit-search-cancel-button]:hidden"
+              style={{
+                backgroundColor: "var(--qmu-surface)",
+                border: "2px solid var(--qmu-border)",
+                color: "var(--qmu-fg)",
+                boxShadow: "0 3px 0 var(--qmu-card-edge)",
+              }}
+            />
+            {searchText ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchText("");
+                  searchRef.current?.focus();
+                }}
+                aria-label={t("catalog.clearSearch")}
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full hover:bg-[var(--qmu-surface-2)]"
+                style={{ color: "var(--qmu-muted)" }}
+              >
+                <Icon name="close" className="h-4 w-4" />
+              </button>
+            ) : (
+              <kbd
+                className="qmu-mono pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md px-1.5 py-0.5 text-xs font-semibold md:block"
+                style={{
+                  border: "1.5px solid var(--qmu-border)",
+                  color: "var(--qmu-muted)",
+                  backgroundColor: "var(--qmu-surface-2)",
+                }}
+              >
+                /
+              </kbd>
+            )}
+          </div>
         </div>
 
         {/* Scope and grade */}
@@ -404,7 +518,10 @@ function QuizzesCatalog() {
               label={t("catalog.scopeLabel")}
               value={filters.scope}
               onChange={(scope) => setFilters({ scope })}
-              options={[{ value: "all", label: t("catalog.scopeAll") }, { value: "mine", label: t("catalog.scopeMine") }]}
+              options={[
+                { value: "all", label: t("catalog.scopeAll") },
+                { value: "mine", label: t("catalog.scopeMine") },
+              ]}
             />
           )}
           {filters.scope === "mine" && (
@@ -412,16 +529,30 @@ function QuizzesCatalog() {
               label={t("catalog.visibilityLabel")}
               value={filters.visibility || "any"}
               onChange={(visibility) => setFilters({ visibility: visibility === "any" ? undefined : visibility })}
-              options={[{ value: "any", label: t("catalog.all") }, { value: "public", label: t("catalog.public") }, { value: "private", label: t("catalog.private") }]}
+              options={[
+                { value: "any", label: t("catalog.all") },
+                { value: "public", label: t("catalog.public") },
+                { value: "private", label: t("catalog.private") },
+              ]}
             />
           )}
           {grades.length > 0 && (
             <>
-              {session && <span className="mx-1 hidden h-6 w-px shrink-0 bg-slate-200 sm:block" />}
-              <span className="shrink-0 text-sm font-semibold text-slate-500">{t("catalog.grade")}</span>
-              <Chip active={!filters.grade} onClick={() => setFilters({ grade: undefined })}>{t("catalog.all")}</Chip>
+              {session && (
+                <span className="mx-1 hidden h-6 w-0.5 shrink-0 sm:block" style={{ backgroundColor: "var(--qmu-border)" }} />
+              )}
+              <span className="shrink-0 text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+                {t("catalog.grade")}
+              </span>
+              <Chip active={!filters.grade} onClick={() => setFilters({ grade: undefined })}>
+                {t("catalog.all")}
+              </Chip>
               {grades.map((g) => (
-                <Chip key={g.grade} active={filters.grade === g.grade} onClick={() => setFilters({ grade: filters.grade === g.grade ? undefined : g.grade })}>
+                <Chip
+                  key={g.grade}
+                  active={filters.grade === g.grade}
+                  onClick={() => setFilters({ grade: filters.grade === g.grade ? undefined : g.grade })}
+                >
                   {g.grade}
                 </Chip>
               ))}
@@ -431,26 +562,44 @@ function QuizzesCatalog() {
 
         {/* Topics on small screens: one scrollable line */}
         {rail && (
-          <div className={`-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 pb-1 lg:hidden ${HIDE_SCROLLBAR}`}>
-            <Chip active={!filters.topic && !filters.untagged} onClick={() => setFilters({ topic: "", untagged: false })}>{t("catalog.allTopics")}</Chip>
+          <div className={`-mx-4 mt-2.5 flex items-center gap-2 overflow-x-auto px-4 pb-1 lg:hidden ${HIDE_SCROLLBAR}`}>
+            <Chip active={!filters.topic && !filters.untagged} onClick={() => setFilters({ topic: "", untagged: false })}>
+              {t("catalog.allTopics")}
+            </Chip>
             {/* The picked topic leads the line, or it would sit somewhere off screen. */}
-            {[...topics].sort((a, b) => Number(b.topic === filters.topic) - Number(a.topic === filters.topic)).map((t) => (
-              <Chip key={t.topic} active={filters.topic === t.topic} onClick={() => setFilters({ topic: filters.topic === t.topic ? "" : t.topic, untagged: false })}>
-                {t.topic} <span className="ml-1 font-normal opacity-70">{number.format(t.count)}</span>
-              </Chip>
-            ))}
+            {[...topics]
+              .sort((a, b) => Number(b.topic === filters.topic) - Number(a.topic === filters.topic))
+              .map((topicItem) => (
+                <Chip
+                  key={topicItem.topic}
+                  active={filters.topic === topicItem.topic}
+                  onClick={() =>
+                    setFilters({ topic: filters.topic === topicItem.topic ? "" : topicItem.topic, untagged: false })
+                  }
+                >
+                  {topicItem.topic} <span className="qmu-mono ml-1 font-normal opacity-75">{number.format(topicItem.count)}</span>
+                </Chip>
+              ))}
             {untaggedCount > 0 && (
               <Chip active={filters.untagged} onClick={() => setFilters({ topic: "", untagged: !filters.untagged })}>
-                {t("catalog.noTopic")} <span className="ml-1 font-normal opacity-70">{number.format(untaggedCount)}</span>
+                {t("catalog.noTopic")} <span className="qmu-mono ml-1 font-normal opacity-75">{number.format(untaggedCount)}</span>
               </Chip>
             )}
           </div>
         )}
 
-        <div className="mt-4 flex items-start gap-6">
+        <div className="mt-5 flex items-start gap-6">
           {rail && (
-            <aside aria-label={t("catalog.topicsAria")} className="sticky top-[84px] hidden max-h-[calc(100vh-108px)] w-60 shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-2 lg:flex">
-              <h2 className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-slate-500">{t("catalog.topics")}</h2>
+            <aside
+              aria-label={t("catalog.topicsAria")}
+              className="qmu-card sticky top-[84px] hidden max-h-[calc(100vh-108px)] w-60 shrink-0 flex-col p-2.5 lg:flex"
+            >
+              <h2
+                className="qmu-display px-3 pb-1.5 pt-1.5 text-[11px] font-extrabold uppercase tracking-wider"
+                style={{ color: "var(--qmu-muted)" }}
+              >
+                {t("catalog.topics")}
+              </h2>
               {topics.length > 10 && (
                 <input
                   type="search"
@@ -458,92 +607,186 @@ function QuizzesCatalog() {
                   onChange={(event) => setTopicFilter(event.target.value)}
                   placeholder={t("catalog.findTopic")}
                   aria-label={t("catalog.findTopic")}
-                  className="mx-1 mb-1 mt-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:border-purple-500 focus:bg-white focus:outline-none"
+                  className="mx-1 mb-2 mt-1 rounded-xl px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)]"
+                  style={{
+                    backgroundColor: "var(--qmu-surface-2)",
+                    border: "1.5px solid var(--qmu-border)",
+                    color: "var(--qmu-fg)",
+                  }}
                 />
               )}
               <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
-                {!topicFilter.trim() && topicButton(t("catalog.allTopics"), topicTotal, !filters.topic && !filters.untagged, () => setFilters({ topic: "", untagged: false }), "__all")}
-                {visibleTopics.map((t) => topicButton(t.topic, t.count, filters.topic === t.topic, () => setFilters({ topic: t.topic, untagged: false })))}
-                {!topicFilter.trim() && untaggedCount > 0 && topicButton(t("catalog.noTopic"), untaggedCount, filters.untagged, () => setFilters({ topic: "", untagged: true }), "__untagged")}
-                {visibleTopics.length === 0 && topicFilter.trim() && <li className="px-3 py-2 text-sm text-slate-400">{t("catalog.topicNotFound")}</li>}
+                {!topicFilter.trim() &&
+                  topicButton(
+                    t("catalog.allTopics"),
+                    topicTotal,
+                    !filters.topic && !filters.untagged,
+                    () => setFilters({ topic: "", untagged: false }),
+                    "__all"
+                  )}
+                {visibleTopics.map((topicItem) =>
+                  topicButton(topicItem.topic, topicItem.count, filters.topic === topicItem.topic, () =>
+                    setFilters({ topic: topicItem.topic, untagged: false })
+                  )
+                )}
+                {!topicFilter.trim() &&
+                  untaggedCount > 0 &&
+                  topicButton(
+                    t("catalog.noTopic"),
+                    untaggedCount,
+                    filters.untagged,
+                    () => setFilters({ topic: "", untagged: true }),
+                    "__untagged"
+                  )}
+                {visibleTopics.length === 0 && topicFilter.trim() && (
+                  <li className="px-3 py-2 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                    {t("catalog.topicNotFound")}
+                  </li>
+                )}
               </ul>
             </aside>
           )}
 
           <section className="min-w-0 flex-1" aria-busy={loading}>
-            <div className="mb-2 flex min-h-[32px] flex-wrap items-center gap-x-3 gap-y-1 px-1 text-sm text-slate-500">
+            <div
+              className="mb-2.5 flex min-h-[32px] flex-wrap items-center gap-x-3 gap-y-1 px-1 text-sm font-semibold"
+              style={{ color: "var(--qmu-muted)" }}
+            >
               <span role="status">
-                {firstLoad ? t("common.loading") : total === 0 ? "" : hasFilters
-                  ? t("catalog.foundCount", { count: total, n: number.format(total) })
-                  : t("catalog.totalCount", { count: total, n: number.format(total) })}
+                {firstLoad
+                  ? t("common.loading")
+                  : total === 0
+                    ? ""
+                    : hasFilters
+                      ? t("catalog.foundCount", { count: total, n: number.format(total) })
+                      : t("catalog.totalCount", { count: total, n: number.format(total) })}
               </span>
               {hasFilters && (
-                <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:underline">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1 font-bold hover:underline"
+                  style={{ color: "var(--qmu-brand-ink)" }}
+                >
                   <Icon name="close" className="h-3.5 w-3.5" />
                   {t("catalog.clearFilters")}
                 </button>
               )}
               {pageIds.length > 0 && selected === null && (
-                <button type="button" onClick={() => { setOpenMenuId(null); setSelected(new Set()); }}
-                  className="inline-flex items-center gap-1 font-semibold text-purple-700 hover:underline">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMenuId(null);
+                    setSelected(new Set());
+                  }}
+                  className="inline-flex items-center gap-1 font-bold hover:underline"
+                  style={{ color: "var(--qmu-brand-ink)" }}
+                >
                   <Icon name="checkCircle" className="h-3.5 w-3.5" />
                   {t("catalog.selectSeveral")}
                 </button>
               )}
               <div role="group" aria-label={t("catalog.sortAria")} className="ml-auto flex items-center gap-1">
-                {SORTS.map((sort) => (
-                  <button key={sort.value} type="button" aria-pressed={filters.sort === sort.value} onClick={() => setFilters({ sort: sort.value })}
-                    className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${filters.sort === sort.value ? "bg-slate-200/80 text-slate-900" : "hover:text-slate-900"}`}>
-                    {t(sort.label)}
-                  </button>
-                ))}
+                {SORTS.map((sort) => {
+                  const active = filters.sort === sort.value;
+                  return (
+                    <button
+                      key={sort.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFilters({ sort: sort.value })}
+                      className="qmu-display rounded-xl px-2.5 py-1 text-xs sm:text-sm font-extrabold transition-colors"
+                      style={
+                        active
+                          ? { backgroundColor: "var(--qmu-surface-2)", color: "var(--qmu-fg)" }
+                          : { color: "var(--qmu-muted)" }
+                      }
+                    >
+                      {t(sort.label)}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {firstLoad ? (
-              <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white" aria-hidden>
-                {Array.from({ length: 8 }, (_, i) => (
-                  <li key={i} className="flex animate-pulse items-center gap-4 px-4 py-3.5">
-                    <span className="h-11 w-11 shrink-0 rounded-xl bg-slate-100" />
+              <ul className="qmu-card divide-y overflow-hidden" style={{ borderColor: "var(--qmu-border)" }} aria-hidden>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <li
+                    key={i}
+                    className="flex items-center gap-4 px-4 py-4"
+                    style={i > 0 ? { borderTop: "1.5px solid var(--qmu-surface-2)" } : undefined}
+                  >
+                    <SkeletonLoader variant="rect" width={44} height={44} className="shrink-0 rounded-xl" />
                     <span className="flex-1 space-y-2">
-                      <span className="block h-4 w-2/5 rounded bg-slate-100" />
-                      <span className="block h-3 w-1/4 rounded bg-slate-100" />
+                      <SkeletonLoader variant="rect" width="42%" height={18} className="rounded-md" />
+                      <SkeletonLoader variant="rect" width="28%" height={13} className="rounded-md" />
                     </span>
                   </li>
                 ))}
               </ul>
             ) : error ? (
-              <div className="rounded-2xl border border-red-200 bg-white p-8 text-center">
-                <p className="font-medium text-red-600">{error}</p>
-                <button type="button" onClick={() => void load()} className="mt-3 rounded-lg bg-purple-100 px-4 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-200">
+              <div
+                role="alert"
+                className="rounded-3xl p-8 text-center space-y-4"
+                style={{
+                  backgroundColor: "var(--qmu-danger-soft)",
+                  border: "2px solid var(--qmu-danger-line)",
+                  color: "var(--qmu-danger)",
+                }}
+              >
+                <p className="font-bold">{error}</p>
+                <button type="button" onClick={() => void load()} className="qmu-btn-primary px-5 py-2.5 text-sm">
                   {t("common.retry")}
                 </button>
               </div>
             ) : items.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white px-4 py-16 text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
+              <div className="qmu-card px-5 py-14 text-center space-y-3">
+                <div
+                  className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+                  style={{
+                    backgroundColor: "var(--qmu-brand-soft)",
+                    border: "2px solid var(--qmu-brand-line)",
+                    color: "var(--qmu-brand-ink)",
+                  }}
+                >
                   <Icon name={hasFilters ? "search" : "layers"} className="h-7 w-7" />
                 </div>
                 {hasFilters ? (
                   <>
-                    <h2 className="text-lg font-bold text-slate-800">{t("catalog.nothingFound")}</h2>
-                    <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{t("catalog.nothingFoundHint")}</p>
-                    <button type="button" onClick={resetFilters} className="mt-5 rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-purple-700">
-                      {t("catalog.clearFilters")}
-                    </button>
+                    <h2 className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                      {t("catalog.nothingFound")}
+                    </h2>
+                    <p className="mx-auto max-w-sm text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                      {t("catalog.nothingFoundHint")}
+                    </p>
+                    <div className="pt-2">
+                      <button type="button" onClick={resetFilters} className="qmu-btn-primary px-5 py-2.5 text-sm">
+                        {t("catalog.clearFilters")}
+                      </button>
+                    </div>
                   </>
                 ) : (
                   <>
-                    <h2 className="text-lg font-bold text-slate-800">{filters.scope === "mine" ? t("catalog.noneMine") : t("catalog.none")}</h2>
-                    <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">{t("catalog.createHint")}</p>
-                    <Link href="/quizzes/create" className="mt-5 inline-flex rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-purple-700">
-                      {t("catalog.create")}
-                    </Link>
+                    <h2 className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                      {filters.scope === "mine" ? t("catalog.noneMine") : t("catalog.none")}
+                    </h2>
+                    <p className="mx-auto max-w-sm text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                      {t("catalog.createHint")}
+                    </p>
+                    <div className="pt-2">
+                      <Link href="/quizzes/create" className="qmu-btn-primary inline-flex px-5 py-2.5 text-sm">
+                        {t("catalog.create")}
+                      </Link>
+                    </div>
                   </>
                 )}
               </div>
             ) : (
-              <ul className={`divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white transition-opacity ${loading ? "opacity-60" : ""}`}>
+              <ul
+                className={`qmu-card divide-y overflow-hidden transition-opacity ${loading ? "opacity-60" : ""}`}
+                style={{ borderColor: "var(--qmu-border)" }}
+              >
                 {items.map((quiz) => (
                   <QuizRow
                     key={quiz.id}
@@ -556,7 +799,14 @@ function QuizzesCatalog() {
                     onTogglePrivacy={() => void handleTogglePrivacy(quiz)}
                     onDelete={() => void handleDelete(quiz)}
                     onFork={() => void handleFork(quiz)}
-                    selection={selected ? { selected: selected.has(quiz.id), onToggle: () => toggleSelected([quiz.id], !selected.has(quiz.id)) } : undefined}
+                    selection={
+                      selected
+                        ? {
+                            selected: selected.has(quiz.id),
+                            onToggle: () => toggleSelected([quiz.id], !selected.has(quiz.id)),
+                          }
+                        : undefined
+                    }
                   />
                 ))}
               </ul>
@@ -564,26 +814,46 @@ function QuizzesCatalog() {
 
             {!error && lastPage > 1 && items.length > 0 && (
               <nav aria-label={t("catalog.pagesAria")} className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm text-slate-500">
-                  {number.format((filters.page - 1) * PAGE_SIZE + 1)}–{number.format(Math.min(filters.page * PAGE_SIZE, total))} / {number.format(total)}
+                <span className="qmu-mono text-xs sm:text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                  {number.format((filters.page - 1) * PAGE_SIZE + 1)}–{number.format(Math.min(filters.page * PAGE_SIZE, total))} /{" "}
+                  {number.format(total)}
                 </span>
-                <div className="flex items-center gap-1">
-                  <button type="button" disabled={filters.page <= 1} onClick={() => goToPage(filters.page - 1)} aria-label={t("catalog.prevPage")}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-purple-300 disabled:opacity-40 disabled:hover:border-slate-200">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={filters.page <= 1}
+                    onClick={() => goToPage(filters.page - 1)}
+                    aria-label={t("catalog.prevPage")}
+                    className="qmu-btn-secondary flex h-10 w-10 items-center justify-center p-0 disabled:opacity-40"
+                  >
                     <Icon name="chevronLeft" className="h-4 w-4" />
                   </button>
-                  {pageWindow(filters.page, lastPage).map((page, index) => page === "gap" ? (
-                    <span key={`gap-${index}`} className="px-1 text-slate-400">…</span>
-                  ) : (
-                    <button key={page} type="button" onClick={() => goToPage(page)} aria-current={page === filters.page ? "page" : undefined}
-                      className={`h-10 min-w-10 rounded-xl px-2 text-sm font-semibold tabular-nums ${
-                        page === filters.page ? "bg-purple-600 text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-purple-300"
-                      }`}>
-                      {page}
-                    </button>
-                  ))}
-                  <button type="button" disabled={filters.page >= lastPage} onClick={() => goToPage(filters.page + 1)} aria-label={t("catalog.nextPage")}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-purple-300 disabled:opacity-40 disabled:hover:border-slate-200">
+                  {pageWindow(filters.page, lastPage).map((page, index) =>
+                    page === "gap" ? (
+                      <span key={`gap-${index}`} className="px-1 font-bold" style={{ color: "var(--qmu-muted)" }}>
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={page}
+                        type="button"
+                        onClick={() => goToPage(page)}
+                        aria-current={page === filters.page ? "page" : undefined}
+                        className={`qmu-mono h-10 min-w-10 rounded-xl px-2.5 text-sm font-bold ${
+                          page === filters.page ? "qmu-btn-primary" : "qmu-btn-secondary"
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    )
+                  )}
+                  <button
+                    type="button"
+                    disabled={filters.page >= lastPage}
+                    onClick={() => goToPage(filters.page + 1)}
+                    aria-label={t("catalog.nextPage")}
+                    className="qmu-btn-secondary flex h-10 w-10 items-center justify-center p-0 disabled:opacity-40"
+                  >
                     <Icon name="chevronRight" className="h-4 w-4" />
                   </button>
                 </div>
@@ -612,7 +882,7 @@ function QuizzesCatalog() {
 export default function QuizzesCatalogPage() {
   // useSearchParams needs a Suspense boundary to prerender.
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+    <Suspense fallback={<div className="qmu-page min-h-screen" />}>
       <QuizzesCatalog />
     </Suspense>
   );
