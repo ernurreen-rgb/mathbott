@@ -19,6 +19,7 @@ import {
   getUnfinishedTrialTasks,
   isTrialTaskAnswered,
 } from "@/lib/trial-test-answer";
+import { getTrialTaskMeta } from "@/lib/trial-test-review";
 import { TrialTestDetails, LessonTask } from "@/types";
 import styles from "./TrialTestWorkspace.module.css";
 import FinishTestDialog from "./_components/FinishTestDialog";
@@ -434,6 +435,7 @@ export default function TrialTestPage() {
   }
 
   const currentTask = test.tasks[currentTaskIndex];
+  const currentTaskMeta = getTrialTaskMeta(currentTask);
   const answeredTasksCount = getAnsweredTrialTaskCount(test.tasks, answers);
   const answerProgress = getTrialTaskAnswerProgress(test.tasks, answers);
   const unfinishedTasks = getUnfinishedTrialTasks(test.tasks, answers);
@@ -557,6 +559,27 @@ export default function TrialTestPage() {
               className={styles.taskCard}
               aria-label={t("trial.taskN", { n: currentTaskIndex + 1 })}
             >
+              <div className={styles.taskMetaHeader}>
+                <span className={styles.questionNumber}>
+                  {t("trial.questionNumber", { current: currentTaskIndex + 1, total: test.tasks.length })}
+                </span>
+                {(currentTaskMeta.topic || currentTaskMeta.difficulty) && (
+                  <div className={styles.taskMetaBadges}>
+                    {currentTaskMeta.topic && (
+                      <span className={styles.topicPill}>{currentTaskMeta.topic}</span>
+                    )}
+                    {currentTaskMeta.difficulty && (
+                      <span
+                        className={styles.difficultyBadge}
+                        aria-label={t("trial.difficultyAria", { level: currentTaskMeta.difficulty })}
+                        title={t("trial.difficultyAria", { level: currentTaskMeta.difficulty })}
+                      >
+                        {currentTaskMeta.difficulty}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
               <div className={styles.taskBody}>
                 <TaskStatement task={currentTask} />
                 <div key={`task-controls-${currentTask.id}`} className={styles.answers}>{renderTaskControls(currentTask)}</div>

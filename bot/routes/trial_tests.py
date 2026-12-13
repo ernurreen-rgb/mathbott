@@ -15,6 +15,7 @@ from database import Database
 from utils.cache import cache
 from utils.public_payload import public_options, public_review_answers, public_subquestions, task_review_snapshot
 from utils.learning_progress import build_completion_identity
+from utils.trial_test_topic import normalize_difficulty
 from utils.validation import get_mcq_answer_count, grade_task_answer, normalize_answer_mode
 
 logger = logging.getLogger(__name__)
@@ -162,6 +163,10 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
                         except Exception:
                             subquestions = None
                     
+                    raw_topic = t.get("topic")
+                    topic = raw_topic.strip() if isinstance(raw_topic, str) and raw_topic.strip() else None
+                    difficulty = normalize_difficulty(t.get("bank_difficulty") or t.get("difficulty"))
+
                     tasks_data.append({
                         "id": t.get("id"),
                         "text": t.get("text", ""),
@@ -177,6 +182,8 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
                         "subquestions": public_subquestions(subquestions),
                         "image_filename": t.get("image_filename"),
                         "sort_order": t.get("sort_order", 0),
+                        "topic": topic,
+                        "difficulty": difficulty,
                     })
                 except Exception as e:
                     logger.error(f"Error formatting task: {e}", exc_info=True)

@@ -12,7 +12,7 @@ import MobileNav from "@/components/MobileNav";
 import TaskStatement from "@/components/student/TaskStatement";
 import { ReviewAnswerBlock } from "@/components/trial-test/ReviewAnswerBlock";
 import { getTrialTestDetails, getTrialTestResults } from "@/lib/api";
-import { getReviewStatus, getReviewTasks, type ReviewStatus } from "@/lib/trial-test-review";
+import { getReviewStatus, getReviewTasks, getTrialTaskMeta, type ReviewStatus } from "@/lib/trial-test-review";
 import { TrialTestDetails, TrialTestResult } from "@/types";
 import styles from "../TrialTestWorkspace.module.css";
 import { useI18n } from "@/lib/i18n/provider";
@@ -62,6 +62,7 @@ function AttemptReview({ test, result }: { test: TrialTestDetails; result: Trial
   }
 
   const task = tasks[current];
+  const taskMeta = getTrialTaskMeta(task);
   const status = statuses[current];
   const currentAnswer = result.answers[task.id];
   const scoreBadgeText =
@@ -97,8 +98,28 @@ function AttemptReview({ test, result }: { test: TrialTestDetails; result: Trial
 
       <article key={`${task.id}-${current}`} className={`${styles.taskCard} ${styles.reviewCard}`} aria-label={t("trial.taskN", { n: current + 1 })}>
         <div className={styles.reviewHeader}>
-          <span>{t("trial.task")} <strong>{current + 1} / {tasks.length}</strong></span>
-          <span className={styles.statusPill} data-status={status}>{scoreBadgeText}</span>
+          <div className={styles.reviewHeaderLead}>
+            <span className={styles.questionNumber}>
+              {t("trial.questionNumber", { current: current + 1, total: tasks.length })}
+            </span>
+            <span className={styles.statusPill} data-status={status}>{scoreBadgeText}</span>
+          </div>
+          {(taskMeta.topic || taskMeta.difficulty) && (
+            <div className={styles.taskMetaBadges}>
+              {taskMeta.topic && (
+                <span className={styles.topicPill}>{taskMeta.topic}</span>
+              )}
+              {taskMeta.difficulty && (
+                <span
+                  className={styles.difficultyBadge}
+                  aria-label={t("trial.difficultyAria", { level: taskMeta.difficulty })}
+                  title={t("trial.difficultyAria", { level: taskMeta.difficulty })}
+                >
+                  {taskMeta.difficulty}
+                </span>
+              )}
+            </div>
+          )}
         </div>
         <div className={styles.taskBody}>
           <TaskStatement task={task} />

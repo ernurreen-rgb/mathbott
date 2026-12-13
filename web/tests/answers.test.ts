@@ -9,7 +9,7 @@ import {
   serializeMcqAnswerLabels,
   toggleMcqAnswerLabel,
 } from "@/lib/question-options";
-import { getReviewStatus } from "@/lib/trial-test-review";
+import { getReviewStatus, getReviewTasks, getTrialTaskMeta } from "@/lib/trial-test-review";
 import { isSelectAnswerComplete, isTaskAnswerComplete } from "@/lib/task-answer";
 import {
   collectTrialTestAnswers,
@@ -166,5 +166,37 @@ describe("trial test answers (partial answers count and are submitted)", () => {
     expect(getReviewStatus(task, { answer: "", correct: false, score: 0, max_score: 2 })).toBe("skipped");
     // Legacy saved results have no score/max_score fields.
     expect(getReviewStatus(task, { answer: "E", correct: false })).toBe("wrong");
+  });
+
+  it("extracts normalized topic and difficulty metadata and backfills older review snapshots from live tasks", () => {
+    expect(getTrialTaskMeta(makeTask({ topic: "  Модульді теңсіздіктер  ", difficulty: "C" }))).toEqual({
+      topic: "Модульді теңсіздіктер",
+      difficulty: "C",
+    });
+    expect(getTrialTaskMeta(makeTask({ bank_difficulty: "B", topic: "   " }))).toEqual({
+      topic: null,
+      difficulty: "B",
+    });
+    expect(getTrialTaskMeta(makeTask({ difficulty: "Z" as any }))).toEqual({
+      topic: null,
+      difficulty: null,
+    });
+
+    const liveTasks = [
+      makeTask({ id: 1, sort_order: 0, topic: "Логарифмдік теңдеулер", difficulty: "B" }),
+      makeTask({ id: 2, sort_order: 1, topic: "Үшбұрыштар", difficulty: "C" }),
+    ];
+    const reviewed = getReviewTasks(liveTasks, {
+      1: { answer: "5", correct: true, task: makeTask({ id: 1, sort_order: 0, text: "Old snapshot" }) },
+      2: {
+        answer: "A",
+        correct: false,
+        task: makeTask({ id: 2, sort_order: 1, text: "New snapshot", topic: "Пифагор теоремасы", difficulty: "A" }),
+      },
+    });
+    expect(reviewed[0].topic).toBe("Логарифмдік теңдеулер");
+    expect(reviewed[0].difficulty).toBe("B");
+    expect(reviewed[1].topic).toBe("Пифагор теоремасы");
+    expect(reviewed[1].difficulty).toBe("A");
   });
 });

@@ -9,6 +9,8 @@ from uuid import uuid4
 
 from .base import BaseRepository
 from utils.learning_progress import calculate_next_streak, insert_task_completion
+from utils.trial_test_topic import pick_display_topic
+from .bank.helpers import _is_missing_parent_column_error
 from .bank_task_repository import BankTaskRepository
 from .trial_folder_repository import TrialFolderMixin
 
@@ -425,6 +427,101 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
             )
             return True
 
+    async def _attach_display_topics(self, db: db_driver.Connection, items: List[Dict[str, Any]]) -> None:
+        bank_task_ids = list(
+            dict.fromkeys(
+                int(row["bank_task_id"])
+                for row in items
+                if row.get("bank_task_id") is not None
+            )
+        )
+        if not bank_task_ids:
+            for row in items:
+                row["topic"] = None
+            return
+
+        topics_by_bank_id: Dict[int, List[Dict[str, Any]]] = {}
+        parent_by_id: Dict[int, Optional[int]] = {}
+        has_parent_col = True
+
+        chunk_size = 500
+        for start in range(0, len(bank_task_ids), chunk_size):
+            chunk = bank_task_ids[start : start + chunk_size]
+            placeholders = ",".join(["?"] * len(chunk))
+            topic_rows = []
+            if has_parent_col:
+                try:
+                    async with db.execute(
+                        f"""
+                        SELECT m.bank_task_id, t.id, t.name, t.name_norm, t.parent_id
+                        FROM bank_task_topic_map m
+                        JOIN bank_topics t ON t.id = m.topic_id
+                        WHERE m.bank_task_id IN ({placeholders})
+                        ORDER BY t.id ASC
+                        """,
+                        tuple(chunk),
+                    ) as cursor:
+                        topic_rows = await cursor.fetchall()
+                except Exception as exc:
+                    if not _is_missing_parent_column_error(exc):
+                        raise
+                    rollback = getattr(db, "rollback", None)
+                    if callable(rollback):
+                        await rollback()
+                    has_parent_col = False
+            if not has_parent_col:
+                async with db.execute(
+                    f"""
+                    SELECT m.bank_task_id, t.id, t.name, t.name_norm
+                    FROM bank_task_topic_map m
+                    JOIN bank_topics t ON t.id = m.topic_id
+                    WHERE m.bank_task_id IN ({placeholders})
+                    ORDER BY t.id ASC
+                    """,
+                    tuple(chunk),
+                ) as cursor:
+                    topic_rows = await cursor.fetchall()
+
+            for trow in topic_rows:
+                bt_id = int(trow[0])
+                tid = int(trow[1])
+                tname = str(trow[2] or "").strip()
+                tnorm = str(trow[3] or "").strip().lower() or " ".join(tname.split()).lower()
+                pid = int(trow[4]) if (has_parent_col and trow[4] is not None) else None
+                if not tname:
+                    continue
+                parent_by_id[tid] = pid
+                topics_by_bank_id.setdefault(bt_id, []).append(
+                    {"id": tid, "name": tname, "name_norm": tnorm, "parent_id": pid}
+                )
+
+        if has_parent_col:
+            missing = {pid for pid in parent_by_id.values() if pid is not None and pid not in parent_by_id}
+            hops = 0
+            while missing and hops < 16:
+                hops += 1
+                batch = list(missing)
+                missing = set()
+                placeholders = ",".join(["?"] * len(batch))
+                async with db.execute(
+                    f"SELECT id, parent_id FROM bank_topics WHERE id IN ({placeholders})",
+                    tuple(batch),
+                ) as cursor:
+                    anc_rows = await cursor.fetchall()
+                for arow in anc_rows:
+                    aid = int(arow[0])
+                    apid = int(arow[1]) if arow[1] is not None else None
+                    parent_by_id[aid] = apid
+                    if apid is not None and apid not in parent_by_id:
+                        missing.add(apid)
+
+        for row in items:
+            bt_id = row.get("bank_task_id")
+            if bt_id is None:
+                row["topic"] = None
+                continue
+            row["topic"] = pick_display_topic(topics_by_bank_id.get(int(bt_id), []), parent_by_id)
+
     async def get_trial_test_tasks(self, trial_test_id: int) -> List[Dict[str, Any]]:
         async with self._connection() as db:
             db.row_factory = db_driver.Row
@@ -435,7 +532,9 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
                 (trial_test_id,),
             ) as cursor:
                 rows = await cursor.fetchall()
-                return [dict(row) for row in rows]
+                items = [dict(row) for row in rows]
+            await self._attach_display_topics(db, items)
+            return items
 
     async def upsert_trial_test_slot(
         self,

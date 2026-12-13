@@ -20,6 +20,8 @@ export const trialMessages = {
   "trial.testLoading": ["Тест жүктелуде…", "Тест загружается…"],
   "trial.testLoadFailed": ["Тестті жүктеу мүмкін болмады", "Не удалось загрузить тест"],
   "trial.task": ["Тапсырма", "Задание"],
+  "trial.questionNumber": ["Сұрақ № {current} / {total}", "Вопрос № {current} / {total}"],
+  "trial.difficultyAria": ["Күрделілік деңгейі: {level}", "Уровень сложности: {level}"],
   "trial.questions": ["Сұрақтар", "Вопросы"],
   "trial.taskNumbersAria": ["Тапсырма нөмірлері", "Номера заданий"],
   "trial.tasks": ["Тапсырмалар", "Задания"],

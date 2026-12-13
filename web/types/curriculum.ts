@@ -135,6 +135,8 @@ export interface LessonTask {
   bank_task_id?: number | null;
   bank_difficulty?: BankDifficulty | null;
   bank_topics?: string[];
+  difficulty?: BankDifficulty | null;
+  topic?: string | null;
   sort_order: number;
   status?: "not_started" | "in_progress" | "completed";
 }

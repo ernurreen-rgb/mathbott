@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 import json
 
+from utils.trial_test_topic import normalize_difficulty
 from utils.validation import get_mcq_answer_count, normalize_answer_mode
 
 
@@ -98,6 +99,12 @@ def task_review_snapshot(task: Dict[str, Any]) -> Dict[str, Any]:
     snapshot = {key: task.get(key) for key in (
         "id", "text", "text_scale", "question_type", "sort_order", "image_filename",
     )}
+    difficulty = normalize_difficulty(task.get("bank_difficulty") or task.get("difficulty"))
+    if difficulty:
+        snapshot["difficulty"] = difficulty
+    raw_topic = task.get("topic")
+    if isinstance(raw_topic, str) and raw_topic.strip():
+        snapshot["topic"] = raw_topic.strip()
     snapshot["answer_mode"] = normalize_answer_mode(task.get("answer_mode"), task.get("question_type"))
     snapshot["correct_count"] = get_mcq_answer_count(task.get("answer")) if task.get("question_type") in {"mcq", "mcq6", "context"} else 1
     for key in ("options", "subquestions"):
