@@ -1,6 +1,4 @@
 "use client";
-import Icon from "@/components/ui/Icon";
-
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -21,6 +19,7 @@ import ModuleLessonJourney, {
   sortJourneyLessons,
   sortJourneySections,
 } from "@/components/modules/ModuleLessonJourney";
+import Icon from "@/components/ui/Icon";
 import { getModuleDetails } from "@/lib/api";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import type { ModuleDetails } from "@/types";
@@ -28,65 +27,17 @@ import styles from "./ModuleDetail.module.css";
 import { useI18n } from "@/lib/i18n/provider";
 import { tr } from "@/lib/i18n/translate";
 
-function OrnamentRail({ side }: { side: "left" | "right" }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-24 hidden h-[calc(100%-10rem)] w-16 flex-col items-center justify-around opacity-25 sm:flex lg:w-24 ${
-        side === "left" ? "left-0" : "right-0 scale-x-[-1]"
-      }`}
-    >
-      {[0, 1, 2, 3, 4, 5, 6].map((item) => (
-        <svg
-          key={item}
-          viewBox="0 0 64 92"
-          className="h-24 w-14 text-rose-300 lg:w-16"
-        >
-          <path
-            d="M32 7c-17 0-22 18-11 27 8 7 19 1 14-8-3-5-11-2-9 4M32 7c17 0 22 18 11 27-8 7-19 1-14-8 3-5 11-2 9 4M32 84c-17 0-22-18-11-27 8-7 19-1 14 8-3 5-11 2-9-4M32 84c17 0 22-18 11-27-8-7-19-1-14 8 3 5 11 2 9-4M32 7v77"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      ))}
-    </div>
-  );
-}
-
-function MountainBackdrop() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1200 360"
-      preserveAspectRatio="none"
-      className="pointer-events-none fixed inset-x-0 bottom-0 h-72 w-full text-purple-300/20"
-    >
-      <path
-        d="M0 315 135 195l70 58 125-145 104 126 104-88 89 96 135-186 126 189 76-66 136 136"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-      />
-      <path
-        d="m0 342 174-90 86 42 152-99 102 70 104-39 112 56 155-115 110 104 79-29 126 100"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
-
 function PageLoader({ label }: { label: string }) {
   return (
     <div
       role="status"
       aria-label={label}
-      className="flex min-h-screen items-center justify-center bg-slate-50"
+      className="qmu-page flex min-h-screen items-center justify-center"
     >
-      <div className="h-12 w-12 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
+      <div
+        className="h-12 w-12 animate-spin rounded-full border-4"
+        style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+      />
     </div>
   );
 }
@@ -245,29 +196,33 @@ export default function ModuleDetailPage() {
 
   if (error || !module) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <div className="qmu-page flex min-h-screen items-center justify-center px-4">
         <div
           role="alert"
-          className="w-full max-w-md rounded-3xl border border-red-200 bg-white p-7 text-center shadow-xl"
+          className="qmu-card w-full max-w-md p-7 text-center"
+          style={{ borderColor: "var(--qmu-danger-line)" }}
         >
-          <div className="text-4xl"><Icon name="alert" /></div>
-          <div className="mt-3 font-bold text-red-700">
+          <div className="text-4xl" style={{ color: "var(--qmu-danger)" }}>
+            <Icon name="alert" />
+          </div>
+          <div className="qmu-display mt-3 font-extrabold" style={{ color: "var(--qmu-danger)" }}>
             {error || t("module.notFound")}
           </div>
           {isValidModuleId && sessionEmail && (
             <button
               type="button"
               onClick={() => void fetchModule()}
-              className="mt-5 rounded-xl bg-red-600 px-5 py-2.5 font-bold text-white hover:bg-red-700"
+              className="qmu-btn-primary mt-5 px-5 py-2.5 text-sm"
             >
               {t("profile.reload")}
             </button>
           )}
           <Link
             href="/modules"
-            className="mt-4 block text-sm font-bold text-purple-700 hover:underline"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
+            style={{ color: "var(--qmu-brand-ink)" }}
           >
-            <Icon name="arrowLeft" /> {t("module.backToModules")}
+            <Icon name="arrowLeft" size={16} /> {t("module.backToModules")}
           </Link>
         </div>
       </div>
@@ -275,63 +230,75 @@ export default function ModuleDetailPage() {
   }
 
   return (
-    <div className={`${styles.page} relative min-h-screen overflow-x-clip bg-slate-50 pb-24 md:pb-12`}>
-      <MountainBackdrop />
+    <div className={`${styles.page} qmu-page relative min-h-screen overflow-x-clip pb-28 md:pb-12`}>
       <DesktopNav />
 
-      <header className="sticky top-0 z-40 bg-gradient-to-b from-slate-50 from-70% to-slate-50/0 px-3 pb-4 pt-3 sm:px-6 md:ml-64">
+      {/* Sticky Qarqyn Module Header — keeps progress counter visible on BOTH phones and desktop */}
+      <header
+        className="sticky top-0 z-20 px-3 pb-3 pt-3 sm:px-6 md:ml-64"
+        style={{
+          background: "linear-gradient(to bottom, var(--qmu-page) 78%, transparent)",
+        }}
+      >
         <div
-          className={`${styles.moduleHeader} overflow-hidden rounded-[1.75rem] border border-white/90 bg-white shadow-[0_18px_55px_rgba(88,28,135,0.16)] backdrop-blur-xl transition-[padding] duration-200 ${
-            compactHeader ? "p-2 sm:p-2.5" : "p-4 sm:p-5"
+          className={`${styles.moduleHeader} qmu-card transition-[padding] duration-200 ${
+            compactHeader ? "px-3.5 py-2.5 sm:px-4" : "p-4 sm:p-5"
           }`}
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/modules"
               aria-label={t("module.backToModules")}
-              className={`flex shrink-0 items-center justify-center rounded-2xl bg-purple-50 font-black text-purple-700 transition-all duration-200 hover:bg-purple-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-200 ${
-                compactHeader ? "h-8 w-8 text-base" : "h-11 w-11 text-xl"
+              className={`qmu-tactile flex shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+                compactHeader ? "h-9 w-9" : "h-11 w-11"
               }`}
+              style={{
+                backgroundColor: "var(--qmu-surface-2)",
+                color: "var(--qmu-fg)",
+                border: "2px solid var(--qmu-border)",
+              }}
             >
-              <Icon name="arrowLeft" />
+              <Icon name="arrowLeft" size={compactHeader ? 18 : 20} />
             </Link>
 
-            <h1 className="sr-only">{module.name}</h1>
             <div className="min-w-0 flex-1">
-              <div
-                aria-hidden="true"
-                className={`flex flex-col justify-center transition-all duration-200 ${
-                  compactHeader ? "h-8" : "h-[3.75rem]"
-                }`}
-              >
+              {!compactHeader && (
                 <div
-                  className={`truncate font-black text-slate-900 transition-all duration-200 ${
-                    compactHeader ? "text-base" : "text-xl sm:text-2xl"
-                  }`}
+                  className="text-[11px] font-bold truncate"
+                  style={{ color: "var(--qmu-muted)" }}
                 >
-                  {module.name}
+                  {t("module.backToModules")}
                 </div>
-              </div>
-
+              )}
+              <h1
+                className={`qmu-display truncate font-extrabold transition-all duration-200 ${
+                  compactHeader ? "text-base sm:text-lg" : "text-lg sm:text-2xl"
+                }`}
+                style={{ color: "var(--qmu-fg)" }}
+              >
+                {module.name}
+              </h1>
             </div>
 
-            <div
-              aria-hidden="true"
-              className={`hidden shrink-0 text-right ${
-                compactHeader ? "" : "sm:block"
-              }`}
-            >
+            <div className="shrink-0 text-right">
+              {!compactHeader && (
+                <div
+                  className="qmu-display text-[10px] font-extrabold uppercase tracking-wider"
+                  style={{ color: "var(--qmu-brand-ink)" }}
+                >
+                  {t("module.progress")}
+                </div>
+              )}
               <div
-                className="text-[10px] font-bold uppercase tracking-wide text-purple-500"
+                className={`qmu-mono whitespace-nowrap font-semibold ${
+                  compactHeader ? "text-xs sm:text-sm" : "text-xs sm:text-base"
+                }`}
+                style={{ color: "var(--qmu-fg)" }}
               >
-                {t("module.progress")}
-              </div>
-              <div className="whitespace-nowrap text-sm font-black text-slate-800 sm:text-lg">
                 {moduleSummary.completed}/{moduleSummary.total}
                 &nbsp;{t("module.lessonsUnit", { count: moduleSummary.total })}
               </div>
             </div>
-
           </div>
 
           <div
@@ -340,34 +307,49 @@ export default function ModuleDetailPage() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={moduleSummary.progress}
-            className={`overflow-hidden rounded-full bg-purple-100 transition-all duration-200 ${
-              compactHeader ? "mt-1.5 h-1" : "mt-4 h-2"
+            className={`overflow-hidden rounded-full transition-all duration-200 ${
+              compactHeader ? "mt-2 h-1.5" : "mt-3.5 h-2.5"
             }`}
+            style={{ backgroundColor: "var(--qmu-surface-2)" }}
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-600 to-blue-500 transition-[width] duration-700"
-              style={{ width: `${moduleSummary.progress}%` }}
+              className="h-full rounded-full transition-[width] duration-500"
+              style={{
+                width: `${moduleSummary.progress}%`,
+                backgroundColor:
+                  moduleSummary.progress >= 100
+                    ? "var(--qmu-success-solid)"
+                    : "var(--qmu-brand)",
+              }}
             />
           </div>
         </div>
       </header>
 
-      <main className="relative z-10 px-3 pb-8 pt-5 sm:px-6 md:ml-64 lg:px-10">
-        <OrnamentRail side="left" />
-        <OrnamentRail side="right" />
-        <div className="relative z-10 mx-auto w-full max-w-4xl">
+      <main className="relative z-10 px-3 pb-8 pt-3 sm:px-6 md:ml-64 lg:px-10">
+        <div className="mx-auto w-full max-w-4xl space-y-6">
           {module.description?.trim() && (
-            <div className="mb-5 rounded-2xl border border-white/80 bg-white/65 px-5 py-4 text-sm leading-relaxed text-slate-600 shadow-sm backdrop-blur-sm">
+            <div
+              className="rounded-2xl px-5 py-3.5 text-sm font-semibold leading-relaxed"
+              style={{
+                backgroundColor: "var(--qmu-surface)",
+                border: "2px solid var(--qmu-border)",
+                color: "var(--qmu-fg-2)",
+              }}
+            >
               {module.description}
             </div>
           )}
 
           {sortedSections.length === 0 ? (
-            <div className="rounded-[2rem] border border-white/90 bg-white/80 px-6 py-16 text-center shadow-xl">
-              <div className="text-5xl"><Icon name="box" /></div>
-              <div className="mt-3 font-bold text-slate-600">
-                {t("module.noSections")}
+            <div
+              className="qmu-card px-6 py-16 text-center"
+              style={{ color: "var(--qmu-muted)" }}
+            >
+              <div className="text-5xl">
+                <Icon name="box" />
               </div>
+              <div className="qmu-display mt-3 font-extrabold">{t("module.noSections")}</div>
             </div>
           ) : (
             <ModuleLessonJourney sections={sortedSections} onOpenGuide={openGuide} />
@@ -375,9 +357,10 @@ export default function ModuleDetailPage() {
         </div>
       </main>
 
+      {/* Section Guide Modal ("Анықтамалық") */}
       {guideSection && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0f1420]/70 px-4 backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeGuide();
           }}
@@ -386,17 +369,20 @@ export default function ModuleDetailPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="module-guide-title"
-            className="w-full max-w-2xl overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-2xl"
+            className="qmu-page qmu-card w-full max-w-2xl overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-4 border-b border-purple-100 bg-gradient-to-r from-rose-50 to-violet-50 px-5 py-4">
+            <div
+              className="flex items-center justify-between gap-4 px-5 py-4"
+              style={{
+                backgroundColor: "var(--qmu-brand)",
+                color: "var(--qmu-brand-fg)",
+              }}
+            >
               <div>
-                <div className="text-[10px] font-black uppercase tracking-[0.18em] text-fuchsia-600">
+                <div className="qmu-display text-[11px] font-extrabold uppercase tracking-[0.16em] opacity-85">
                   {t("module.guide")}
                 </div>
-                <h2
-                  id="module-guide-title"
-                  className="mt-1 font-black text-slate-900"
-                >
+                <h2 id="module-guide-title" className="qmu-display mt-0.5 text-lg sm:text-xl font-extrabold">
                   {guideSection.name}
                 </h2>
               </div>
@@ -405,16 +391,22 @@ export default function ModuleDetailPage() {
                 type="button"
                 onClick={closeGuide}
                 aria-label={t("common.close")}
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-2xl text-slate-500 shadow-sm hover:text-slate-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-200"
+                className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-static-white/40"
+                style={{
+                  backgroundColor: "rgba(255, 255, 255, 0.18)",
+                  border: "2px solid rgba(255, 255, 255, 0.28)",
+                  color: "#ffffff",
+                }}
               >
-                <Icon name="close" />
+                <Icon name="close" size={20} />
               </button>
             </div>
-            <div className="max-h-[70vh] overflow-y-auto whitespace-pre-wrap px-5 py-5 text-sm leading-relaxed text-slate-700 sm:px-7">
+            <div
+              className="max-h-[70vh] overflow-y-auto whitespace-pre-wrap px-5 py-5 text-sm sm:text-base font-medium leading-relaxed sm:px-7"
+              style={{ color: "var(--qmu-fg-2)" }}
+            >
               {guideSection.guide?.trim() || (
-                <span className="text-slate-500">
-                  {t("module.noGuide")}
-                </span>
+                <span style={{ color: "var(--qmu-muted)" }}>{t("module.noGuide")}</span>
               )}
             </div>
           </div>

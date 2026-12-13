@@ -1,142 +1,46 @@
 .journey {
-  container: lesson-journey / inline-size;
-  --journey-nav-space: calc(65px + env(safe-area-inset-bottom, 0px));
+  width: 100%;
 }
 
-/* --journey-top-space is set by a page with a sticky header above the journey,
-   so a section scrolled into view lands below that header instead of under it. */
+/* --journey-top-space is set by ModuleDetail so a section scrolled into view
+   lands cleanly below the sticky module header. */
 .section {
-  scroll-margin-top: var(--journey-top-space, 12px);
+  scroll-margin-top: var(--journey-top-space, 96px);
 }
 
-@media (min-width: 768px) {
-  .journey {
-    --journey-nav-space: 0px;
-  }
+.lessonRow {
+  max-width: 28rem;
+  transition: padding 180ms ease;
 }
 
-@container lesson-journey (max-width: 639px) {
-  .journey .activeStart {
-    padding-top: 48px;
+/* Gentle S-curve stagger on phones — leaves generous width for Kazakh lesson titles */
+.lessonRow[data-offset="right"] {
+  padding-left: 14px;
+}
+
+.lessonRow[data-offset="left"] {
+  padding-right: 10px;
+}
+
+/* Wider playful S-curve on tablet & desktop */
+@media (min-width: 640px) {
+  .lessonRow {
+    max-width: 32rem;
   }
 
-  .viewportSection {
-    /* Match MobileNav's 64px content, 1px border and bottom safe area.
-       Node size stays on svh so it does not change when the address bar hides. */
-    --journey-node-size: clamp(64px, 10svh, 88px);
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100svh - var(--journey-top-space, 0px) - var(--journey-nav-space) - 24px);
-    /* svh assumes every browser toolbar is showing, so on a phone whose toolbars
-       have collapsed the section stopped well short of the screen. dvh follows the
-       visible viewport; the svh line above stays as the fallback for old browsers. */
-    min-height: calc(100dvh - var(--journey-top-space, 0px) - var(--journey-nav-space) - 24px);
+  .lessonRow[data-offset="right"] {
+    padding-left: 64px;
+    padding-right: 0;
   }
 
-  .viewportSection > header {
-    flex-shrink: 0;
-  }
-
-  .viewportSection .lessonList {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding-bottom: 16px;
-  }
-
-  .viewportSection .lessonStep {
-    /* Leave room for the node, 8px gap and 6px progress marks.
-       Intrinsic minimum sizes let short screens scroll without clipping. */
-    flex: 1 0 calc(var(--journey-node-size) + 14px);
-    height: auto;
-    min-height: calc(var(--journey-node-size) + 14px);
-  }
-
-  .viewportSection .lessonStep:last-child {
-    flex-grow: 0;
-  }
-
-  .viewportSection .lessonConnector {
-    top: calc(var(--journey-node-size) / 2);
-    height: 100%;
-  }
-
-  .viewportSection .lessonNode {
-    width: var(--journey-node-size);
-    height: var(--journey-node-size);
+  .lessonRow[data-offset="left"] {
+    padding-left: 0;
+    padding-right: 64px;
   }
 }
 
-@container lesson-journey (min-width: 640px) {
-  .journey .guideButton {
-    width: auto;
-    gap: 8px;
-    padding-inline: 14px;
-  }
-
-  .journey .guideLabel {
-    display: inline;
-  }
-
-  .journey .lessonList {
-    display: flex;
-    max-width: none;
-    padding: 24px 28px 20px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-  }
-
-  .journey .activeStart,
-  .journey .activeSection {
-    padding-top: 52px;
-  }
-
-  .journey .shortList {
-    justify-content: center;
-  }
-
-  .journey .lessonStep {
-    flex: 0 0 160px;
-    height: 176px;
-    scroll-snap-align: center;
-  }
-
-  .shortList .lessonStep {
-    /* Five nodes share the actual content width beside the sidebar. */
-    flex: 0 1 160px;
-    min-width: 112px;
-  }
-
-  .journey .lessonConnector {
-    display: none;
-  }
-
-  .journey .horizontalConnector {
-    display: block;
-  }
-
-  .journey .lessonLink {
-    position: static;
-    display: block;
-    width: 100%;
-    transform: none;
-  }
-
-  .journey .lessonNode {
-    width: 96px;
-    height: 96px;
-  }
-
-  .journey .progressWrap {
-    margin-top: 10px;
-  }
-
-  .journey .progressMarks {
-    gap: 6px;
-  }
-
-  .journey .progressMark {
-    width: 20px;
-    height: 8px;
+@media (prefers-reduced-motion: reduce) {
+  .lessonRow {
+    transition: none;
   }
 }

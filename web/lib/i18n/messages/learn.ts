@@ -4,6 +4,10 @@ import type { MessageTable } from "./types";
 export const learnMessages = {
   "modules.loadError": ["Модульдерді жүктеу қатесі", "Ошибка загрузки модулей"],
   "modules.mapTitle": ["Модуль картасы", "Карта модулей"],
+  "modules.currentBadge": ["Қазіргі модуль", "Текущий модуль"],
+  "modules.otherTitle": ["Барлық модульдер", "Все модули"],
+  "modules.modulesCount": ["{count} модуль", "{count} модуль|{count} модуля|{count} модулей"],
+  "modules.lessonsProgress": ["{done} / {count} сабақ", "{done} / {count} урок|{done} / {count} урока|{done} / {count} уроков"],
   "modules.loadingAria": ["Модульдер жүктелуде", "Модули загружаются"],
   "modules.empty": ["Модульдер әлі қосылмаған.", "Модули ещё не добавлены."],
   "modules.sectionsProgress": ["{done} / {count} бөлім", "{done} / {count} раздел|{done} / {count} раздела|{done} / {count} разделов"],

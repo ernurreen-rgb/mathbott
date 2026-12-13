@@ -32,9 +32,10 @@ export default function StudentMathAnswerInput({
       {!value && placeholder && (
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-gray-400 ${
-            compact ? "left-3 text-sm" : "left-5 text-lg"
+          className={`pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 font-medium ${
+            compact ? "left-3 text-sm" : "left-4 text-base"
           }`}
+          style={{ color: "var(--qmu-muted)" }}
         >
           {placeholder}
         </span>

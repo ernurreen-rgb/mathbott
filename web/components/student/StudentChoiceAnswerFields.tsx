@@ -17,11 +17,49 @@ interface StudentChoiceAnswerFieldsProps {
   value?: string;
   onChange: (value: string) => void;
   disabled?: boolean;
-  layout?: "grid" | "stack";
+  layout?: "grid" | "stack" | "auto";
   isAnswered?: boolean;
   isCorrect?: boolean;
   correctAnswer?: string;
   selectedAnswer?: string;
+}
+
+type ChoiceVisualState = "idle" | "selected" | "correct" | "wrong" | "missed-correct" | "muted";
+
+function resolveChoiceState({
+  isAnswered,
+  isSelected,
+  isCorrect,
+  isCorrectOption,
+}: {
+  isAnswered: boolean;
+  isSelected: boolean;
+  isCorrect: boolean;
+  isCorrectOption: boolean;
+}): ChoiceVisualState {
+  if (isAnswered) {
+    if (isSelected && (isCorrect || isCorrectOption)) return "correct";
+    if (isSelected && !isCorrectOption && !isCorrect) return "wrong";
+    if (!isSelected && isCorrectOption) return "missed-correct";
+    return "muted";
+  }
+  return isSelected ? "selected" : "idle";
+}
+
+function keycapStyle(state: ChoiceVisualState): { backgroundColor: string; color: string } {
+  switch (state) {
+    case "selected":
+      return { backgroundColor: "var(--qmu-brand)", color: "var(--qmu-brand-fg)" };
+    case "correct":
+    case "missed-correct":
+      return { backgroundColor: "var(--qmu-success-solid)", color: "#ffffff" };
+    case "wrong":
+      return { backgroundColor: "var(--qmu-danger-solid)", color: "#ffffff" };
+    case "muted":
+      return { backgroundColor: "var(--qmu-surface-3)", color: "var(--qmu-muted)" };
+    default:
+      return { backgroundColor: "var(--qmu-surface-2)", color: "var(--qmu-fg-2)" };
+  }
 }
 
 const parseSelectAnswer = (value?: string): string[] => {
@@ -47,11 +85,16 @@ export default function StudentChoiceAnswerFields({
   const { t } = useI18n();
   const options = task.options || [];
   const labelOnlyOptions = hasEmptyMcqOptionTexts(options);
+  const autoGrid =
+    layout === "auto" &&
+    options.length >= 4 &&
+    options.length <= 6 &&
+    options.every((opt) => (opt.text || "").trim().length <= 42);
   const optionLayoutClass = labelOnlyOptions
-    ? "grid grid-cols-2 gap-2.5 sm:grid-cols-4"
-    : layout === "stack"
-      ? "grid grid-cols-1 gap-2.5"
-      : "grid grid-cols-1 gap-2.5 sm:grid-cols-2";
+    ? "grid grid-cols-2 gap-3 sm:grid-cols-4"
+    : layout === "grid" || autoGrid
+      ? "grid grid-cols-1 gap-3 sm:grid-cols-2"
+      : "grid grid-cols-1 gap-3";
 
   if (task.question_type === "select") {
     const effectiveSelectValue = value || selectedAnswer || "";
@@ -64,8 +107,11 @@ export default function StudentChoiceAnswerFields({
         {[0, 1].map((index) => {
           const subqCorrect = task.subquestions?.[index]?.correct || correctArr[index];
           return (
-            <div key={`${task.id}-select-${index}`} className="space-y-2">
-              <div className="text-base font-semibold text-gray-800">
+            <div key={`${task.id}-select-${index}`} className="space-y-2.5">
+              <div
+                className="qmu-display text-base font-bold"
+                style={{ color: "var(--qmu-fg)" }}
+              >
                 {String.fromCharCode(65 + index)}){" "}
                 <MathRender inline latex={task.subquestions?.[index]?.text || t("answer.subquestionN", { n: index + 1 })} />
               </div>
@@ -73,22 +119,7 @@ export default function StudentChoiceAnswerFields({
                 {options.map((option) => {
                   const isSelected = selected[index].trim().toUpperCase() === option.label.trim().toUpperCase();
                   const isCorrectOption = Boolean(subqCorrect && subqCorrect.toUpperCase() === option.label.toUpperCase());
-
-                  let buttonStyle = "border-gray-200 bg-white text-gray-900 hover:border-purple-300 hover:bg-purple-50";
-
-                  if (isAnswered) {
-                    if (isSelected && (isCorrect || isCorrectOption)) {
-                      buttonStyle = "border-green-600 bg-green-500 text-white font-bold ring-2 ring-green-300 shadow-sm";
-                    } else if (isSelected && !isCorrectOption && !isCorrect) {
-                      buttonStyle = "border-red-600 bg-red-500 text-white font-bold ring-2 ring-red-300 shadow-sm";
-                    } else if (!isSelected && isCorrectOption) {
-                      buttonStyle = "border-green-500 bg-green-50 text-green-800 font-bold border-2 ring-1 ring-green-400";
-                    } else {
-                      buttonStyle = "border-gray-200 bg-gray-50/60 text-gray-400";
-                    }
-                  } else if (isSelected) {
-                    buttonStyle = "border-purple-700 bg-purple-600 text-white";
-                  }
+                  const state = resolveChoiceState({ isAnswered, isSelected, isCorrect, isCorrectOption });
 
                   return (
                     <button
@@ -96,42 +127,41 @@ export default function StudentChoiceAnswerFields({
                       type="button"
                       disabled={disabled || isAnswered}
                       aria-pressed={isSelected}
+                      data-state={state}
                       onClick={() => {
                         if (isAnswered) return;
                         const next = [...selected];
                         next[index] = option.label;
                         onChange(JSON.stringify(next));
                       }}
-                      className={`min-h-[52px] rounded-xl border px-4 py-3 text-base text-left transition-colors flex items-center justify-between ${
-                        disabled || isAnswered ? "cursor-default" : ""
-                      } ${buttonStyle}`}
+                      className={`qmu-choice min-h-[56px] px-4 py-3 text-base text-left flex items-center justify-between gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+                        disabled || isAnswered ? "cursor-default" : "cursor-pointer"
+                      }`}
                     >
-                      <div className="flex items-center">
-                        <span className="mr-2 font-bold">{option.label}</span>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className="qmu-display flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold"
+                          style={keycapStyle(state)}
+                        >
+                          {option.label}
+                        </span>
                         <MathRender
                           inline
                           latex={option.text}
-                          className={
-                            isAnswered
-                              ? isSelected
-                                ? "text-white"
-                                : isCorrectOption
-                                ? "text-green-800"
-                                : "text-gray-400"
-                              : isSelected
-                              ? "text-white"
-                              : "text-gray-700"
-                          }
+                          className="min-w-0 font-semibold"
                         />
                       </div>
-                      {isAnswered && isSelected && (isCorrect || isCorrectOption) && (
-                        <Icon name="check" className="w-4 h-4 text-white shrink-0 ml-2" />
+                      {state === "correct" && (
+                        <Icon name="check" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-success)" }} />
                       )}
-                      {isAnswered && isSelected && !isCorrectOption && !isCorrect && (
-                        <Icon name="close" className="w-4 h-4 text-white shrink-0 ml-2" />
+                      {state === "wrong" && (
+                        <Icon name="close" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-danger)" }} />
                       )}
-                      {isAnswered && !isSelected && isCorrectOption && (
-                        <span className="text-xs text-green-700 font-bold shrink-0 ml-2 flex items-center gap-1">
+                      {state === "missed-correct" && (
+                        <span
+                          className="qmu-display text-xs font-extrabold shrink-0 flex items-center gap-1"
+                          style={{ color: "var(--qmu-success)" }}
+                        >
                           <Icon name="check" className="w-3.5 h-3.5" /> {t("answer.correctBadge")}
                         </span>
                       )}
@@ -160,22 +190,7 @@ export default function StudentChoiceAnswerFields({
           const label = option.label.toUpperCase() as McqOptionLabel;
           const isSelected = selectedLabels.includes(label);
           const isCorrectOption = correctLabels.includes(label);
-
-          let buttonStyle = "border-gray-200 bg-white text-gray-900 hover:border-purple-300 hover:bg-purple-50";
-
-          if (isAnswered) {
-            if (isSelected && (isCorrect || isCorrectOption)) {
-              buttonStyle = "border-green-600 bg-green-500 text-white font-bold ring-2 ring-green-300 shadow-sm";
-            } else if (isSelected && !isCorrectOption && !isCorrect) {
-              buttonStyle = "border-red-600 bg-red-500 text-white font-bold ring-2 ring-red-300 shadow-sm";
-            } else if (!isSelected && isCorrectOption) {
-              buttonStyle = "border-green-500 bg-green-50 text-green-800 font-bold border-2 ring-1 ring-green-400";
-            } else {
-              buttonStyle = "border-gray-200 bg-gray-50/60 text-gray-400";
-            }
-          } else if (isSelected) {
-            buttonStyle = "border-purple-700 bg-purple-600 text-white";
-          }
+          const state = resolveChoiceState({ isAnswered, isSelected, isCorrect, isCorrectOption });
 
           return (
             <button
@@ -183,57 +198,59 @@ export default function StudentChoiceAnswerFields({
               type="button"
               disabled={disabled || isAnswered}
               aria-pressed={isSelected}
+              data-state={state}
               onClick={() => {
                 if (isAnswered) return;
                 onChange(toggleMcqAnswerLabel(value, label, maxSelectableCount));
               }}
-              className={`min-h-[52px] rounded-xl border px-4 py-3 text-base transition-colors flex items-center ${
-                labelOnlyOptions ? "justify-center gap-1.5 text-center" : "justify-between text-left"
-              } ${
-                disabled || isAnswered ? "cursor-default" : ""
-              } ${buttonStyle}`}
+              className={`qmu-choice min-h-[56px] px-4 py-3 text-base flex items-center gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+                labelOnlyOptions ? "justify-center text-center" : "justify-between text-left"
+              } ${disabled || isAnswered ? "cursor-default" : "cursor-pointer"}`}
             >
               {labelOnlyOptions ? (
                 <>
-                  <span className="font-bold text-lg">{option.label}</span>
-                  {isAnswered && isSelected && (isCorrect || isCorrectOption) && (
-                    <Icon name="check" className="w-4 h-4 text-white shrink-0" />
+                  <span
+                    className="qmu-display flex h-9 w-9 items-center justify-center rounded-xl text-base font-extrabold"
+                    style={keycapStyle(state)}
+                  >
+                    {option.label}
+                  </span>
+                  {state === "correct" && (
+                    <Icon name="check" className="w-4 h-4 shrink-0" style={{ color: "var(--qmu-success)" }} />
                   )}
-                  {isAnswered && isSelected && !isCorrectOption && !isCorrect && (
-                    <Icon name="close" className="w-4 h-4 text-white shrink-0" />
+                  {state === "wrong" && (
+                    <Icon name="close" className="w-4 h-4 shrink-0" style={{ color: "var(--qmu-danger)" }} />
                   )}
-                  {isAnswered && !isSelected && isCorrectOption && (
-                    <Icon name="check" className="w-4 h-4 text-green-700 shrink-0" />
+                  {state === "missed-correct" && (
+                    <Icon name="check" className="w-4 h-4 shrink-0" style={{ color: "var(--qmu-success)" }} />
                   )}
                 </>
               ) : (
                 <>
-                  <div className="flex items-center">
-                    <span className="mr-2 font-bold">{option.label}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="qmu-display flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold"
+                      style={keycapStyle(state)}
+                    >
+                      {option.label}
+                    </span>
                     <MathRender
                       inline
                       latex={option.text}
-                      className={
-                        isAnswered
-                          ? isSelected
-                            ? "text-white"
-                            : isCorrectOption
-                            ? "text-green-800"
-                            : "text-gray-400"
-                          : isSelected
-                          ? "text-white"
-                          : "text-gray-700"
-                      }
+                      className="min-w-0 font-semibold"
                     />
                   </div>
-                  {isAnswered && isSelected && (isCorrect || isCorrectOption) && (
-                    <Icon name="check" className="w-4 h-4 text-white shrink-0 ml-2" />
+                  {state === "correct" && (
+                    <Icon name="check" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-success)" }} />
                   )}
-                  {isAnswered && isSelected && !isCorrectOption && !isCorrect && (
-                    <Icon name="close" className="w-4 h-4 text-white shrink-0 ml-2" />
+                  {state === "wrong" && (
+                    <Icon name="close" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-danger)" }} />
                   )}
-                  {isAnswered && !isSelected && isCorrectOption && (
-                    <span className="text-xs text-green-700 font-bold shrink-0 ml-2 flex items-center gap-1">
+                  {state === "missed-correct" && (
+                    <span
+                      className="qmu-display text-xs font-extrabold shrink-0 flex items-center gap-1"
+                      style={{ color: "var(--qmu-success)" }}
+                    >
                       <Icon name="check" className="w-3.5 h-3.5" /> {t("answer.correctBadge")}
                     </span>
                   )}

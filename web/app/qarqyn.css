@@ -1,0 +1,511 @@
+/*
+ * QazMath Student Design System — "Қарқын" (Spatial Play).
+ *
+ * Uses dedicated --qmu-* custom properties so --qm-* tokens used by /admin/**, /task-builder,
+ * theme-modules.css and tests/theme.test.ts remain completely untouched.
+ * All text/background pairs are verified against WCAG 2.1 AA (>= 4.5:1) in both light and dark.
+ */
+
+:root,
+[data-theme="light"] {
+  --qmu-page: #f5f4f0;
+  --qmu-surface: #ffffff;
+  --qmu-surface-2: #eeece6;
+  --qmu-surface-3: #e3e0d7;
+  --qmu-border: #e1ded5;
+  --qmu-border-strong: #c9c4b8;
+  --qmu-card-edge: #dcd8cd;
+
+  --qmu-fg: #141824;
+  --qmu-fg-2: #363e54;
+  --qmu-muted: #525c73;
+
+  --qmu-brand: #2563eb;
+  --qmu-brand-hover: #1d4ed8;
+  --qmu-brand-edge: #1d4ed8;
+  --qmu-brand-ink: #1d4ed8;
+  --qmu-brand-fg: #ffffff;
+  --qmu-brand-soft: #eff6ff;
+  --qmu-brand-line: #bfdbfe;
+
+  --qmu-warm: #c2410c;
+  --qmu-warm-solid: #c2410c;
+  --qmu-warm-hover: #9a3412;
+  --qmu-warm-edge: #7c2d12;
+  --qmu-warm-soft: #fff7ed;
+  --qmu-warm-line: #fed7aa;
+
+  --qmu-gold: #b45309;
+  --qmu-gold-solid: #f59e0b;
+  --qmu-gold-soft: #fffbeb;
+  --qmu-gold-line: #fde68a;
+
+  --qmu-success: #15803d;
+  --qmu-success-solid: #15803d;
+  --qmu-success-hover: #166534;
+  --qmu-success-edge: #14532d;
+  --qmu-success-soft: #f0fdf4;
+  --qmu-success-line: #bbf7d0;
+
+  --qmu-danger: #b91c1c;
+  --qmu-danger-solid: #dc2626;
+  --qmu-danger-hover: #b91c1c;
+  --qmu-danger-edge: #991b1b;
+  --qmu-danger-soft: #fef2f2;
+  --qmu-danger-line: #fecaca;
+
+  --qmu-ring-track: rgba(20, 24, 36, 0.09);
+
+  /* Module color worlds (Light) */
+  --qmu-mod-cobalt-bg: #eff6ff;
+  --qmu-mod-cobalt-accent: #2563eb;
+  --qmu-mod-cobalt-line: #bfdbfe;
+  --qmu-mod-cobalt-edge: #bfdbfe;
+
+  --qmu-mod-violet-bg: #f5f3ff;
+  --qmu-mod-violet-accent: #6d28d9;
+  --qmu-mod-violet-line: #ddd6fe;
+  --qmu-mod-violet-edge: #ddd6fe;
+
+  --qmu-mod-teal-bg: #ecfdf5;
+  --qmu-mod-teal-accent: #0f766e;
+  --qmu-mod-teal-line: #99f6e4;
+  --qmu-mod-teal-edge: #99f6e4;
+
+  --qmu-mod-orange-bg: #fff7ed;
+  --qmu-mod-orange-accent: #c2410c;
+  --qmu-mod-orange-line: #fed7aa;
+  --qmu-mod-orange-edge: #fed7aa;
+
+  --qmu-mod-rose-bg: #fff1f2;
+  --qmu-mod-rose-accent: #be123c;
+  --qmu-mod-rose-line: #fecdd3;
+  --qmu-mod-rose-edge: #fecdd3;
+
+  --qmu-mod-sky-bg: #f0f9ff;
+  --qmu-mod-sky-accent: #0369a1;
+  --qmu-mod-sky-line: #bae6fd;
+  --qmu-mod-sky-edge: #bae6fd;
+}
+
+[data-theme="dark"] {
+  --qmu-page: #0f1420;
+  --qmu-surface: #182032;
+  --qmu-surface-2: #212c44;
+  --qmu-surface-3: #2a3754;
+  --qmu-border: #2a3754;
+  --qmu-border-strong: #3d4f77;
+  --qmu-card-edge: #0a0e18;
+
+  --qmu-fg: #f5f7ff;
+  --qmu-fg-2: #d2dcf2;
+  --qmu-muted: #9fb0d1;
+
+  --qmu-brand: #2563eb;
+  --qmu-brand-hover: #1d4ed8;
+  --qmu-brand-edge: #1e3a8a;
+  --qmu-brand-ink: #60a5fa;
+  --qmu-brand-fg: #ffffff;
+  --qmu-brand-soft: #1a2a4d;
+  --qmu-brand-line: #2d4c8c;
+
+  --qmu-warm: #fb923c;
+  --qmu-warm-solid: #c2410c;
+  --qmu-warm-hover: #9a3412;
+  --qmu-warm-edge: #7c2d12;
+  --qmu-warm-soft: #311f16;
+  --qmu-warm-line: #643922;
+
+  --qmu-gold: #fbbf24;
+  --qmu-gold-solid: #d97706;
+  --qmu-gold-soft: #2e2514;
+  --qmu-gold-line: #614b1d;
+
+  --qmu-success: #4ade80;
+  --qmu-success-solid: #15803d;
+  --qmu-success-hover: #166534;
+  --qmu-success-edge: #14532d;
+  --qmu-success-soft: #142c22;
+  --qmu-success-line: #21573f;
+
+  --qmu-danger: #f87171;
+  --qmu-danger-solid: #dc2626;
+  --qmu-danger-hover: #b91c1c;
+  --qmu-danger-edge: #7f1d1d;
+  --qmu-danger-soft: #31181e;
+  --qmu-danger-line: #662936;
+
+  --qmu-ring-track: rgba(255, 255, 255, 0.14);
+
+  /* Module color worlds (Dark) */
+  --qmu-mod-cobalt-bg: #172542;
+  --qmu-mod-cobalt-accent: #60a5fa;
+  --qmu-mod-cobalt-line: #2d4c8c;
+  --qmu-mod-cobalt-edge: #0a0e18;
+
+  --qmu-mod-violet-bg: #241b40;
+  --qmu-mod-violet-accent: #a78bfa;
+  --qmu-mod-violet-line: #493882;
+  --qmu-mod-violet-edge: #0a0e18;
+
+  --qmu-mod-teal-bg: #122c25;
+  --qmu-mod-teal-accent: #2dd4bf;
+  --qmu-mod-teal-line: #21574a;
+  --qmu-mod-teal-edge: #0a0e18;
+
+  --qmu-mod-orange-bg: #2f1e14;
+  --qmu-mod-orange-accent: #fb923c;
+  --qmu-mod-orange-line: #643922;
+  --qmu-mod-orange-edge: #0a0e18;
+
+  --qmu-mod-rose-bg: #311722;
+  --qmu-mod-rose-accent: #fb7185;
+  --qmu-mod-rose-line: #6b2944;
+  --qmu-mod-rose-edge: #0a0e18;
+
+  --qmu-mod-sky-bg: #11283b;
+  --qmu-mod-sky-accent: #38bdf8;
+  --qmu-mod-sky-line: #205278;
+  --qmu-mod-sky-edge: #0a0e18;
+}
+
+/* Module theme utility classes */
+.qmu-mod-cobalt {
+  --qmu-mod-bg: var(--qmu-mod-cobalt-bg);
+  --qmu-mod-accent: var(--qmu-mod-cobalt-accent);
+  --qmu-mod-line: var(--qmu-mod-cobalt-line);
+  --qmu-mod-edge: var(--qmu-mod-cobalt-edge);
+}
+.qmu-mod-violet {
+  --qmu-mod-bg: var(--qmu-mod-violet-bg);
+  --qmu-mod-accent: var(--qmu-mod-violet-accent);
+  --qmu-mod-line: var(--qmu-mod-violet-line);
+  --qmu-mod-edge: var(--qmu-mod-violet-edge);
+}
+.qmu-mod-teal {
+  --qmu-mod-bg: var(--qmu-mod-teal-bg);
+  --qmu-mod-accent: var(--qmu-mod-teal-accent);
+  --qmu-mod-line: var(--qmu-mod-teal-line);
+  --qmu-mod-edge: var(--qmu-mod-teal-edge);
+}
+.qmu-mod-orange {
+  --qmu-mod-bg: var(--qmu-mod-orange-bg);
+  --qmu-mod-accent: var(--qmu-mod-orange-accent);
+  --qmu-mod-line: var(--qmu-mod-orange-line);
+  --qmu-mod-edge: var(--qmu-mod-orange-edge);
+}
+.qmu-mod-rose {
+  --qmu-mod-bg: var(--qmu-mod-rose-bg);
+  --qmu-mod-accent: var(--qmu-mod-rose-accent);
+  --qmu-mod-line: var(--qmu-mod-rose-line);
+  --qmu-mod-edge: var(--qmu-mod-rose-edge);
+}
+.qmu-mod-sky {
+  --qmu-mod-bg: var(--qmu-mod-sky-bg);
+  --qmu-mod-accent: var(--qmu-mod-sky-accent);
+  --qmu-mod-line: var(--qmu-mod-sky-line);
+  --qmu-mod-edge: var(--qmu-mod-sky-edge);
+}
+
+/* Student page canvas & typography helpers */
+.qmu-page {
+  background-color: var(--qmu-page);
+  color: var(--qmu-fg);
+  font-family: var(--font-qmu-body), "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.qmu-display {
+  font-family: var(--font-qmu-display), "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.qmu-mono {
+  font-family: var(--font-qmu-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile 2.5D cards & buttons */
+.qmu-card {
+  background-color: var(--qmu-surface);
+  border: 2px solid var(--qmu-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 0 var(--qmu-card-edge);
+}
+
+/* Lesson & review workspace sheet: edge-to-edge on phones, elevated 2.5D card on desktop */
+.qmu-lesson-sheet {
+  background-color: var(--qmu-surface);
+  border-top: 2px solid var(--qmu-border);
+}
+
+@media (min-width: 768px) {
+  .qmu-lesson-sheet {
+    border: 2px solid var(--qmu-border);
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 0 var(--qmu-card-edge);
+  }
+}
+
+.qmu-tactile {
+  transition: transform 110ms ease, box-shadow 110ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.qmu-tactile:active {
+  transform: translateY(2px);
+}
+
+.qmu-card-interactive {
+  background-color: var(--qmu-surface);
+  border: 2px solid var(--qmu-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 0 var(--qmu-card-edge);
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 140ms ease;
+}
+
+.qmu-card-interactive:hover {
+  border-color: var(--qmu-border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--qmu-card-edge);
+}
+
+.qmu-card-interactive:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--qmu-card-edge);
+}
+
+.qmu-btn-primary {
+  background-color: var(--qmu-brand);
+  color: var(--qmu-brand-fg);
+  border-radius: 1rem;
+  font-family: var(--font-qmu-display), "Rubik", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--qmu-brand-edge);
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+}
+
+.qmu-btn-primary:hover:not(:disabled) {
+  background-color: var(--qmu-brand-hover);
+}
+
+.qmu-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--qmu-brand-edge);
+}
+
+.qmu-btn-success {
+  background-color: var(--qmu-success-solid);
+  color: #ffffff;
+  border-radius: 1rem;
+  font-family: var(--font-qmu-display), "Rubik", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--qmu-success-edge);
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+}
+
+.qmu-btn-success:hover:not(:disabled) {
+  background-color: var(--qmu-success-hover);
+}
+
+.qmu-btn-success:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--qmu-success-edge);
+}
+
+.qmu-btn-danger {
+  background-color: var(--qmu-danger-solid);
+  color: #ffffff;
+  border-radius: 1rem;
+  font-family: var(--font-qmu-display), "Rubik", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--qmu-danger-edge);
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+}
+
+.qmu-btn-danger:hover:not(:disabled) {
+  background-color: var(--qmu-danger-hover);
+}
+
+.qmu-btn-danger:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--qmu-danger-edge);
+}
+
+.qmu-btn-warm {
+  background-color: var(--qmu-warm-solid);
+  color: #ffffff;
+  border-radius: 1rem;
+  font-family: var(--font-qmu-display), "Rubik", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--qmu-warm-edge);
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+}
+
+.qmu-btn-warm:hover:not(:disabled) {
+  background-color: var(--qmu-warm-hover);
+}
+
+.qmu-btn-warm:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--qmu-warm-edge);
+}
+
+.qmu-btn-primary:disabled,
+.qmu-btn-success:disabled,
+.qmu-btn-danger:disabled,
+.qmu-btn-warm:disabled {
+  background-color: var(--qmu-surface-3);
+  color: var(--qmu-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.qmu-btn-secondary {
+  background-color: var(--qmu-surface);
+  color: var(--qmu-fg);
+  border: 2px solid var(--qmu-border-strong);
+  border-radius: 1rem;
+  font-family: var(--font-qmu-display), "Rubik", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--qmu-card-edge);
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 140ms ease;
+}
+
+.qmu-btn-secondary:hover:not(:disabled) {
+  background-color: var(--qmu-surface-2);
+}
+
+.qmu-btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--qmu-card-edge);
+}
+
+/* Tactile answer option tiles (scoped inside .qmu-page so admin preview stays neutral) */
+.qmu-choice {
+  background-color: var(--qmu-surface);
+  color: var(--qmu-fg);
+  border: 2px solid var(--qmu-border);
+  border-radius: 1.125rem;
+  box-shadow: 0 3px 0 var(--qmu-card-edge);
+  transition: transform 110ms ease, box-shadow 110ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.qmu-choice[data-state="idle"]:hover:not(:disabled) {
+  border-color: var(--qmu-brand-line);
+  background-color: var(--qmu-surface);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--qmu-card-edge);
+}
+
+.qmu-choice:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--qmu-card-edge);
+}
+
+.qmu-choice[data-state="selected"] {
+  background-color: var(--qmu-brand-soft);
+  border-color: var(--qmu-brand);
+  box-shadow: 0 3px 0 var(--qmu-brand-line);
+}
+
+.qmu-choice[data-state="correct"],
+.qmu-choice[data-state="missed-correct"] {
+  background-color: var(--qmu-success-soft);
+  border-color: var(--qmu-success-solid);
+  box-shadow: 0 3px 0 var(--qmu-success-line);
+}
+
+.qmu-choice[data-state="wrong"] {
+  background-color: var(--qmu-danger-soft);
+  border-color: var(--qmu-danger-solid);
+  box-shadow: 0 3px 0 var(--qmu-danger-line);
+}
+
+.qmu-choice[data-state="muted"] {
+  background-color: var(--qmu-surface-2);
+  border-color: var(--qmu-border);
+  color: var(--qmu-muted);
+  box-shadow: none;
+  opacity: 0.68;
+}
+
+/* Scoped MathLive styling for student Qarqyn pages (admin MathLive stays untouched) */
+.qmu-page math-field.student-math-answer-input,
+.qmu-page math-field.student-math-answer-input--compact {
+  border: 2px solid var(--qmu-border-strong);
+  border-radius: 1rem;
+  background-color: var(--qmu-surface);
+  color: var(--qmu-fg);
+  box-shadow: 0 3px 0 var(--qmu-card-edge);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.qmu-page math-field.student-math-answer-input:focus-within,
+.qmu-page math-field.student-math-answer-input--compact:focus-within {
+  border-color: var(--qmu-brand);
+  box-shadow: 0 0 0 3px var(--qmu-brand-line);
+}
+
+.qmu-page math-field.student-math-answer-input[read-only],
+.qmu-page math-field.student-math-answer-input--compact[read-only] {
+  background-color: var(--qmu-surface-2);
+  color: var(--qmu-fg-2);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .qmu-page math-field {
+  color: var(--qmu-fg);
+  --caret-color: #93c5fd;
+  --selection-background-color: rgba(37, 99, 235, 0.42);
+  --selection-color: var(--qmu-fg);
+  --contains-highlight-background-color: rgba(59, 130, 246, 0.22);
+  --placeholder-color: var(--qmu-muted);
+  --smart-fence-color: var(--qmu-muted);
+  --primary-color: #60a5fa;
+}
+
+[data-theme="dark"] .qmu-page math-field::part(virtual-keyboard-toggle),
+[data-theme="dark"] .qmu-page math-field::part(menu-toggle) {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .qmu-page math-field::part(virtual-keyboard-toggle):hover,
+[data-theme="dark"] .qmu-page math-field::part(menu-toggle):hover {
+  color: var(--qmu-fg);
+}
+
+.qmu-page .qmu-task-statement {
+  color: var(--qmu-fg);
+}
+
+/* Scoped Qarqyn styling for ComparisonTableView inside student pages */
+.qmu-page .qmu-comparison-box {
+  border: 2px solid var(--qmu-border);
+  border-radius: 1.125rem;
+  background-color: var(--qmu-surface);
+}
+
+.qmu-page .qmu-comparison-head {
+  background-color: var(--qmu-surface-2);
+  border-bottom: 2px solid var(--qmu-border);
+  color: var(--qmu-fg-2);
+}
+
+.qmu-page .qmu-comparison-divider > * + * {
+  border-left: 2px solid var(--qmu-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qmu-tactile,
+  .qmu-card-interactive,
+  .qmu-btn-primary,
+  .qmu-btn-success,
+  .qmu-btn-danger,
+  .qmu-btn-warm,
+  .qmu-btn-secondary,
+  .qmu-choice {
+    transition: none !important;
+    transform: none !important;
+  }
+}

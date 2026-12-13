@@ -26,8 +26,8 @@ export default function ComparisonTableView({
         </div>
       ) : null}
 
-      <div className="w-full overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <div className="grid grid-cols-2 divide-x divide-gray-200 border-b border-gray-200 bg-gray-50">
+      <div className="qmu-comparison-box w-full overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="qmu-comparison-head qmu-comparison-divider grid grid-cols-2 divide-x divide-gray-200 border-b border-gray-200 bg-gray-50">
           <div
             className={`text-center font-bold tracking-wide text-gray-700 ${
               compact ? "px-2 py-1 text-xs" : "px-3 py-2 text-xs sm:text-sm"
@@ -43,7 +43,7 @@ export default function ComparisonTableView({
             B
           </div>
         </div>
-        <div className="grid grid-cols-2 divide-x divide-gray-200">
+        <div className="qmu-comparison-divider grid grid-cols-2 divide-x divide-gray-200">
           <div
             className={`min-w-0 flex items-center justify-center text-center break-words font-medium text-gray-900 ${
               compact ? "px-2.5 py-2 text-sm" : "px-3 py-3 sm:px-4 sm:py-4"

@@ -79,31 +79,51 @@ export function TaskReportDialog({ open, message, onMessageChange, submitting, o
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget && !submitting) onCancel();
       }}
     >
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4" role="dialog" aria-modal="true" aria-labelledby="task-report-title">
-        <h3 id="task-report-title" className="text-lg font-bold text-gray-900 mb-4">{t("report.title")}</h3>
-        <p className="text-gray-600 mb-4">
+      <div
+        className="qmu-page qmu-card w-full max-w-md p-6"
+        style={{
+          backgroundColor: "var(--qmu-surface)",
+          boxShadow: "0 8px 0 var(--qmu-card-edge), 0 24px 60px rgba(0, 0, 0, 0.28)",
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-report-title"
+      >
+        <h3
+          id="task-report-title"
+          className="qmu-display text-xl font-extrabold mb-2"
+          style={{ color: "var(--qmu-fg)" }}
+        >
+          {t("report.title")}
+        </h3>
+        <p className="text-sm font-semibold mb-4" style={{ color: "var(--qmu-fg-2)" }}>
           {t("report.body")}
         </p>
         <textarea
           value={message}
           onChange={(e) => onMessageChange(e.target.value)}
           placeholder={t("report.placeholder")}
-          className="w-full border border-gray-300 bg-white text-base text-gray-900 placeholder:text-gray-400 caret-purple-600 rounded-lg px-3 py-2 mb-4 min-h-[100px] resize-none focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
+          className="w-full rounded-2xl px-3.5 py-2.5 text-base font-medium min-h-[108px] resize-none mb-2 focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)]"
+          style={{
+            backgroundColor: "var(--qmu-surface-2)",
+            color: "var(--qmu-fg)",
+            border: "2px solid var(--qmu-border-strong)",
+          }}
           maxLength={MAX_TASK_REPORT_LENGTH}
         />
-        <div className="text-sm text-gray-500 mb-4">
+        <div className="qmu-mono text-xs font-semibold mb-5" style={{ color: "var(--qmu-muted)" }}>
           {t("report.counter", { length: message.length, max: MAX_TASK_REPORT_LENGTH, min: MIN_TASK_REPORT_LENGTH })}
         </div>
-        <div className="flex justify-end space-x-2">
+        <div className="flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-gray-600 hover:text-gray-800"
+            className="qmu-btn-secondary px-4 py-2.5 text-sm"
             disabled={submitting}
           >
             {t("common.cancel")}
@@ -112,7 +132,7 @@ export function TaskReportDialog({ open, message, onMessageChange, submitting, o
             type="button"
             onClick={onSubmit}
             disabled={!canSubmit}
-            className="bg-orange-600 hover:bg-orange-700 disabled:bg-gray-300 text-white font-bold py-2 px-4 rounded-lg"
+            className="qmu-btn-warm px-5 py-2.5 text-sm"
           >
             {submitting ? t("report.sending") : t("report.send")}
           </button>

@@ -40,7 +40,7 @@ export default function TaskStatement({ task, imageSrc, viewport }: {
   return (
     <div className="w-full space-y-4 min-w-0">
       <div
-        className={`min-w-0 break-words font-semibold leading-[1.65] text-gray-900 ${viewport ? "" : getTaskTextScaleClass(normalizedScale)}`}
+        className={`qmu-task-statement min-w-0 break-words font-semibold leading-[1.65] text-gray-900 ${viewport ? "" : getTaskTextScaleClass(normalizedScale)}`}
         style={getTaskTextScaleStyle(normalizedScale, viewport)}
       >
         {title && (

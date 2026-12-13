@@ -549,34 +549,65 @@ export default function LessonPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-20 md:pb-8">
         <DesktopNav />
         <MobileNav currentPage="modules" />
-        <div className="container mx-auto px-4 pt-20 md:pt-8 md:ml-64">
-          <div className="max-w-4xl mx-auto">
-            <SkeletonLoader variant="card" className="mb-4" />
-            <SkeletonLoader variant="card" className="mb-4" />
+        <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+          <div className="mx-auto w-full max-w-3xl space-y-5">
+            <div className="flex items-center gap-3">
+              <SkeletonLoader variant="rect" width={40} height={40} className="rounded-2xl shrink-0" />
+              <SkeletonLoader variant="rect" width="100%" height={20} className="rounded-full" />
+              <SkeletonLoader variant="rect" width={40} height={40} className="rounded-2xl shrink-0" />
+            </div>
+            <div className="qmu-card p-6 sm:p-8 space-y-5">
+              <SkeletonLoader variant="rect" width={120} height={24} className="rounded-full" />
+              <SkeletonLoader variant="rect" width="85%" height={32} className="rounded-xl" />
+              <SkeletonLoader variant="rect" width="60%" height={24} className="rounded-xl" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <SkeletonLoader variant="rect" width="100%" height={56} className="rounded-2xl" />
+                <SkeletonLoader variant="rect" width="100%" height={56} className="rounded-2xl" />
+                <SkeletonLoader variant="rect" width="100%" height={56} className="rounded-2xl" />
+                <SkeletonLoader variant="rect" width="100%" height={56} className="rounded-2xl" />
+              </div>
+            </div>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
   if (error || !lesson) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-20 md:pb-0">
         <DesktopNav />
         <main className="md:ml-64 min-h-screen flex items-center justify-center px-4 py-8">
-          <div className="w-full max-w-md glass rounded-3xl shadow-2xl border border-white/30 p-6 text-center space-y-4">
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
+          <div
+            className="qmu-card w-full max-w-md p-6 sm:p-7 text-center space-y-5"
+            style={{ borderColor: "var(--qmu-danger-line)" }}
+          >
+            <div
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+              style={{
+                backgroundColor: "var(--qmu-danger-soft)",
+                color: "var(--qmu-danger)",
+                border: "2px solid var(--qmu-danger-line)",
+              }}
+            >
+              <Icon name="alert" size={28} />
+            </div>
+            <div
+              role="alert"
+              className="qmu-display text-base font-extrabold"
+              style={{ color: "var(--qmu-danger)" }}
+            >
               {error || t("lesson.loadFailed")}
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
               {isValidLessonId && (
                 <button
                   type="button"
                   onClick={() => void fetchLesson()}
-                  className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm transition-colors"
+                  className="qmu-btn-primary px-5 py-2.5 text-sm"
                 >
                   {t("common.retry")}
                 </button>
@@ -584,7 +615,7 @@ export default function LessonPage() {
               <button
                 type="button"
                 onClick={() => router.push("/modules")}
-                className="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition-colors"
+                className="qmu-btn-secondary px-5 py-2.5 text-sm"
               >
                 {t("module.backToModules")}
               </button>
@@ -601,19 +632,28 @@ export default function LessonPage() {
     const lockReviewHref = `/lessons/${lock.lesson_id}/review/${lock.mini_lesson_id}`;
     const previousName = lock.lesson_title?.trim() || t("journey.lessonN", { n: lock.lesson_number ?? lock.lesson_id });
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-        <div className="absolute inset-0 bg-black/5"></div>
+      <div className="qmu-page min-h-screen pb-24 md:pb-12">
         <DesktopNav />
-        <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-          <div className="w-full max-w-xl glass rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/30 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+        <main className="md:ml-64 flex min-h-[80vh] items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
+          <div className="qmu-card w-full max-w-lg p-6 sm:p-8 text-center">
+            <div
+              className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl"
+              style={{
+                backgroundColor: "var(--qmu-warm-soft)",
+                color: "var(--qmu-warm)",
+                border: "2px solid var(--qmu-warm-line)",
+                boxShadow: "0 4px 0 var(--qmu-warm-line)",
+              }}
+            >
               <Icon name="lock" className="h-8 w-8" />
             </div>
-            <h1 className="text-2xl font-extrabold text-gray-900">{t("lesson.lockedTitle")}</h1>
-            <p className="mt-3 text-gray-700">
+            <h1 className="qmu-display text-2xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+              {t("lesson.lockedTitle")}
+            </h1>
+            <p className="mt-3 text-sm sm:text-base font-semibold leading-relaxed" style={{ color: "var(--qmu-fg-2)" }}>
               {t("lesson.lockedBody", { name: previousName, count: lock.pending })}
             </p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
               <button
                 type="button"
                 onClick={() => {
@@ -621,14 +661,14 @@ export default function LessonPage() {
                   markReviewOpenedFromLesson(lockReviewHref);
                   router.push(lockReviewHref);
                 }}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-5 rounded-lg inline-flex items-center justify-center gap-1.5"
+                className="qmu-btn-primary py-3 px-5 text-sm inline-flex items-center justify-center gap-2"
               >
-                {t("lesson.reviewMistakesN", { count: lock.pending })} <Icon name="arrowRight" />
+                {t("lesson.reviewMistakesN", { count: lock.pending })} <Icon name="arrowRight" size={16} />
               </button>
               <button
                 type="button"
                 onClick={() => router.push(sectionHref)}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-5 rounded-lg"
+                className="qmu-btn-secondary py-3 px-5 text-sm"
               >
                 {t("lesson.backToSection")}
               </button>
@@ -642,40 +682,61 @@ export default function LessonPage() {
 
   return (
     // On phones the lesson is exactly one screen tall with no bottom nav: the page itself never scrolls.
-    <div className="flex h-dvh flex-col overflow-hidden bg-gradient-math animate-gradient relative md:block md:h-auto md:min-h-screen md:overflow-visible">
-      <div className="absolute inset-0 bg-black/5"></div>
-
+    <div className="qmu-page flex h-dvh flex-col overflow-hidden relative md:block md:h-auto md:min-h-screen md:overflow-visible">
       {showCongrats && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-          <div className="bg-white rounded-3xl shadow-2xl border border-white/40 w-full max-w-sm p-8 text-center">
-            <div className="text-6xl mb-3 animate-bounce"><Icon name="sparkles" /></div>
-            <div className="text-2xl font-extrabold text-gray-900">{t("lesson.congrats")}</div>
-            <div className="text-sm text-gray-600 mt-1">{t("lesson.finished")}</div>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 backdrop-blur-sm px-4">
+          <div
+            className="qmu-card w-full max-w-sm p-7 text-center"
+            style={{
+              backgroundColor: "var(--qmu-surface)",
+              boxShadow: "0 8px 0 var(--qmu-card-edge), 0 24px 60px rgba(0, 0, 0, 0.28)",
+            }}
+          >
+            <div
+              className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl animate-bounce motion-reduce:animate-none"
+              style={{
+                backgroundColor: "var(--qmu-gold-soft)",
+                color: "var(--qmu-gold)",
+                border: "2px solid var(--qmu-gold-line)",
+                boxShadow: "0 5px 0 var(--qmu-gold-line)",
+              }}
+            >
+              <Icon name="sparkles" className="h-10 w-10" />
+            </div>
+            <div className="qmu-display text-2xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+              {t("lesson.congrats")}
+            </div>
+            <div className="mt-1 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+              {t("lesson.finished")}
+            </div>
             {congratsReviewMiniId ? (
-              <div className="mt-5 space-y-2">
-                <p className="text-sm text-gray-700">
+              <div className="mt-5 space-y-2.5">
+                <p className="text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
                   {t("lesson.reviewHint")}
                   {lesson.next_lesson?.locked && ` ${t("lesson.nextOpensAfterReview")}`}
                 </p>
                 <button
                   type="button"
                   onClick={() => openReview(congratsReviewMiniId)}
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-lg"
+                  className="qmu-btn-primary w-full py-3 px-4 text-sm"
                 >
                   {t("lesson.reviewMistakes")}
                 </button>
                 <button
                   type="button"
                   onClick={() => router.push(sectionHref)}
-                  className="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-4 rounded-lg"
+                  className="qmu-btn-secondary w-full py-3 px-4 text-sm"
                 >
                   {t("lesson.backToSection")}
                 </button>
               </div>
             ) : (
-              <div className="mt-5 flex items-center justify-center gap-2 text-gray-700">
-                <div className="w-4 h-4 border-2 border-gray-300 border-t-gray-900 dark:border-t-fg rounded-full animate-spin" />
-                <span className="text-sm font-semibold">{t("lesson.backToSection")}...</span>
+              <div className="mt-5 flex items-center justify-center gap-2.5" style={{ color: "var(--qmu-fg-2)" }}>
+                <div
+                  className="w-4 h-4 rounded-full border-2 animate-spin"
+                  style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+                />
+                <span className="text-sm font-bold">{t("lesson.backToSection")}...</span>
               </div>
             )}
           </div>
@@ -683,32 +744,30 @@ export default function LessonPage() {
       )}
 
       <DesktopNav />
-      <main className="md:ml-64 flex min-h-0 flex-1 justify-center px-3 sm:px-6 lg:px-8 py-4 md:py-8 relative z-10">
-        <div className="flex h-full min-h-0 w-full max-w-4xl flex-col md:block md:h-auto">
-          <div className="glass rounded-3xl shadow-2xl p-4 md:p-6 border border-white/30 mb-4 md:mb-6 shrink-0">
-            <div className="mb-2 flex items-center justify-between gap-3 md:mb-4">
+      <main className="md:ml-64 flex min-h-0 flex-1 flex-col md:items-center md:px-6 lg:px-8 md:py-7">
+        <div className="flex h-full min-h-0 w-full max-w-3xl flex-col md:h-auto">
+          {/* Top Lesson Header: Back + Interactive 4-Step Progress Bar + Sound Toggle */}
+          <header className="shrink-0 px-3 pt-3 pb-2.5 md:px-0 md:pt-0 md:pb-5">
+            <div className="flex items-center gap-2.5 sm:gap-3.5">
               {/* The parent section, not history: after a mistake review, history-back returned to the review. */}
               <button
-                onClick={() => router.push(sectionHref)}
-                className="text-gray-700 hover:text-gray-900"
-              >
-                <Icon name="arrowLeft" /> {t("common.back")}
-              </button>
-              <button
                 type="button"
-                onClick={toggleSound}
-                aria-pressed={soundOn}
-                aria-label={soundOn ? t("lesson.soundOffAria") : t("lesson.soundOnAria")}
-                title={soundOn ? t("lesson.soundOff") : t("lesson.soundOn")}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-600 hover:bg-white/70 hover:text-gray-900 transition-colors"
+                onClick={() => router.push(sectionHref)}
+                aria-label={t("common.back")}
+                title={t("common.back")}
+                className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                style={{
+                  backgroundColor: "var(--qmu-surface)",
+                  color: "var(--qmu-fg)",
+                  border: "2px solid var(--qmu-border)",
+                  boxShadow: "0 3px 0 var(--qmu-card-edge)",
+                }}
               >
-                <Icon name={soundOn ? "volume" : "volumeOff"} className="h-5 w-5" />
+                <Icon name="arrowLeft" size={18} />
               </button>
-            </div>
 
-            {/* 4-step progress bar */}
-            <div className="mt-2 md:mt-4">
-              <div className="flex items-center justify-between gap-2">
+              {/* Interactive 4-step mini-lesson switcher & progress bar */}
+              <div className="flex flex-1 items-center gap-1.5 sm:gap-2 min-w-0">
                 {lesson.mini_lessons
                   .slice()
                   .sort((a, b) => a.mini_index - b.mini_index)
@@ -716,31 +775,61 @@ export default function LessonPage() {
                     const completed = !!ml.progress?.completed;
                     const active = selectedMiniId === ml.id;
                     const pendingReview = completed ? ml.review?.pending ?? 0 : 0;
+                    const stepBg = completed
+                      ? "var(--qmu-success-solid)"
+                      : active
+                        ? "var(--qmu-brand)"
+                        : "var(--qmu-surface)";
+                    const stepEdge = completed
+                      ? "var(--qmu-success-edge)"
+                      : active
+                        ? "var(--qmu-brand-edge)"
+                        : "var(--qmu-card-edge)";
+                    const stepColor = completed || active ? "#ffffff" : "var(--qmu-fg-2)";
+
                     return (
-                      <div key={ml.id} className="flex-1 flex items-center">
+                      <div key={ml.id} className={`flex items-center ${idx < arr.length - 1 ? "flex-1" : "shrink-0"}`}>
                         <button
+                          type="button"
                           onClick={() => setSelectedMiniId(ml.id)}
-                          aria-label={pendingReview ? t("lesson.miniPendingAria", { n: ml.mini_index, count: pendingReview }) : undefined}
-                          className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold transition-colors ${
-                            completed
-                              ? "bg-green-600 border-green-700 text-white"
-                              : active
-                                ? "bg-purple-600 border-purple-700 text-white"
-                                : "bg-white/70 border-gray-300 text-gray-700 hover:border-purple-400"
-                          }`}
+                          aria-label={
+                            pendingReview ? t("lesson.miniPendingAria", { n: ml.mini_index, count: pendingReview }) : undefined
+                          }
+                          aria-current={active ? "step" : undefined}
+                          className="qmu-display qmu-tactile relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                          style={{
+                            backgroundColor: stepBg,
+                            color: stepColor,
+                            border: completed || active ? "2px solid transparent" : "2px solid var(--qmu-border-strong)",
+                            boxShadow: `0 3px 0 ${stepEdge}`,
+                          }}
                         >
                           {ml.mini_index}
                           {pendingReview > 0 && (
-                            <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-amber-500 text-white text-[11px] leading-5 text-center">
+                            <span
+                              aria-hidden="true"
+                              className="qmu-mono absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1 rounded-full text-[11px] font-bold leading-5 text-center text-static-white"
+                              style={{
+                                backgroundColor: "var(--qmu-warm-solid)",
+                                boxShadow: "0 2px 0 var(--qmu-warm-edge)",
+                              }}
+                            >
                               {pendingReview}
                             </span>
                           )}
                         </button>
                         {idx < arr.length - 1 && (
-                          <div className="flex-1 h-1 mx-2 rounded bg-gray-200">
+                          <div
+                            className="flex-1 h-2.5 mx-1.5 sm:mx-2 rounded-full overflow-hidden"
+                            style={{ backgroundColor: "var(--qmu-surface-3)" }}
+                            aria-hidden="true"
+                          >
                             <div
-                              className={`h-1 rounded ${completed ? "bg-green-500" : "bg-purple-500"}`}
-                              style={{ width: `${clamp01(ml.progress?.progress ?? 0) * 100}%` }}
+                              className="h-full rounded-full transition-[width] duration-300"
+                              style={{
+                                width: `${clamp01(ml.progress?.progress ?? 0) * 100}%`,
+                                backgroundColor: completed ? "var(--qmu-success-solid)" : "var(--qmu-brand)",
+                              }}
                             />
                           </div>
                         )}
@@ -748,35 +837,82 @@ export default function LessonPage() {
                     );
                   })}
               </div>
+
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-pressed={soundOn}
+                aria-label={soundOn ? t("lesson.soundOffAria") : t("lesson.soundOnAria")}
+                title={soundOn ? t("lesson.soundOff") : t("lesson.soundOn")}
+                className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                style={{
+                  backgroundColor: "var(--qmu-surface)",
+                  color: soundOn ? "var(--qmu-brand-ink)" : "var(--qmu-muted)",
+                  border: "2px solid var(--qmu-border)",
+                  boxShadow: "0 3px 0 var(--qmu-card-edge)",
+                }}
+              >
+                <Icon name={soundOn ? "volume" : "volumeOff"} className="h-5 w-5" />
+              </button>
             </div>
-          </div>
+          </header>
 
           {/* Selected mini-lesson: on phones the task scrolls and the answer footer stays at the bottom. */}
           {selectedMini ? (
-            <div className="glass flex min-h-0 flex-1 flex-col rounded-3xl shadow-2xl border border-white/30 md:block md:flex-none">
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:overflow-visible md:p-6">
+            <div className="qmu-lesson-sheet flex min-h-0 flex-1 flex-col md:block md:flex-none md:overflow-hidden">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-6 md:overflow-visible md:p-7">
                 {/* Pending mistakes are offered on the summary screen and the step badge, not above the tasks. */}
-                {activeTask && selectedMini.progress?.completed && (selectedMini.review?.mistakes ?? 0) > 0
-                  && selectedMini.review!.pending === 0 && (
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-700">
-                    <span><Icon name="checkCircle" className="mr-1.5 text-green-600" />{t("lesson.reviewedSummary", { resolved: selectedMini.review!.resolved })}{selectedMini.review!.weak ? t("lesson.reviewedWeak", { weak: selectedMini.review!.weak }) : ""}.</span>
-                    <button type="button" onClick={() => openReview(selectedMini.id)} className="font-semibold text-purple-700 hover:underline">
-                      {t("lesson.viewResult")}
-                    </button>
-                  </div>
-                )}
+                {activeTask &&
+                  selectedMini.progress?.completed &&
+                  (selectedMini.review?.mistakes ?? 0) > 0 &&
+                  selectedMini.review!.pending === 0 && (
+                    <div
+                      className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold"
+                      style={{
+                        backgroundColor: "var(--qmu-success-soft)",
+                        border: "1.5px solid var(--qmu-success-line)",
+                        color: "var(--qmu-fg-2)",
+                      }}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon name="checkCircle" style={{ color: "var(--qmu-success)" }} />
+                        <span>
+                          {t("lesson.reviewedSummary", { resolved: selectedMini.review!.resolved })}
+                          {selectedMini.review!.weak ? t("lesson.reviewedWeak", { weak: selectedMini.review!.weak }) : ""}.
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openReview(selectedMini.id)}
+                        className="qmu-display font-bold hover:underline"
+                        style={{ color: "var(--qmu-brand-ink)" }}
+                      >
+                        {t("lesson.viewResult")}
+                      </button>
+                    </div>
+                  )}
 
                 {orderedMiniTasks.length === 0 ? (
-                  <div className="text-gray-600">{t("lesson.noTasks")}</div>
+                  <div className="py-10 text-center font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                    {t("lesson.noTasks")}
+                  </div>
                 ) : !activeTask ? (
                   <div className="space-y-3">
                     {summaryRefreshError && !selectedMini.progress?.completed && (
-                      <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                      <div
+                        className="rounded-2xl px-4 py-3 text-sm font-semibold flex flex-wrap items-center justify-between gap-2"
+                        style={{
+                          backgroundColor: "var(--qmu-warm-soft)",
+                          border: "2px solid var(--qmu-warm-line)",
+                          color: "var(--qmu-warm)",
+                        }}
+                      >
                         <span>{summaryRefreshError}</span>
                         <button
                           type="button"
                           onClick={() => void fetchLesson({ silent: true })}
-                          className="font-bold text-purple-700 hover:underline"
+                          className="qmu-display font-extrabold underline"
+                          style={{ color: "var(--qmu-brand-ink)" }}
                         >
                           {t("common.retry")}
                         </button>
@@ -794,21 +930,56 @@ export default function LessonPage() {
                     />
                   </div>
                 ) : (
-                  <div className="space-y-2 md:space-y-4">
-                    <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                      <span>{t("lesson.taskOf", { n: currentTaskIndex + 1, total: orderedMiniTasks.length })}</span>
-                      {retryTaskIds.has(activeTask.id) && activeTask.status !== "completed" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
-                          <Icon name="target" /> {t("lesson.fixMistake")}
+                  <div className="space-y-5">
+                    {/* Task counter + lesson context + retry badge */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                          style={{
+                            backgroundColor: "var(--qmu-brand-soft)",
+                            color: "var(--qmu-brand-ink)",
+                            border: "1.5px solid var(--qmu-brand-line)",
+                          }}
+                        >
+                          {t("lesson.taskOf", { n: currentTaskIndex + 1, total: orderedMiniTasks.length })}
+                        </span>
+                        {retryTaskIds.has(activeTask.id) && activeTask.status !== "completed" && (
+                          <span
+                            className="qmu-display inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold"
+                            style={{
+                              backgroundColor: "var(--qmu-warm-soft)",
+                              color: "var(--qmu-warm)",
+                              border: "1.5px solid var(--qmu-warm-line)",
+                            }}
+                          >
+                            <Icon name="target" size={14} /> {t("lesson.fixMistake")}
+                          </span>
+                        )}
+                      </div>
+                      {lesson.title?.trim() && (
+                        <span
+                          className="text-xs font-bold truncate max-w-[220px] sm:max-w-xs"
+                          style={{ color: "var(--qmu-muted)" }}
+                        >
+                          {lesson.title}
                         </span>
                       )}
                     </div>
-                    <div className="bg-white/70 rounded-2xl p-3 md:p-4 border border-white/40">
-                      <div className="mb-3">
-                        <TaskStatement task={activeTask} />
-                      </div>
-                      {renderTaskControls(activeTask)}
+
+                    {/* Problem Statement Card */}
+                    <div
+                      className="rounded-2xl p-4 sm:p-6"
+                      style={{
+                        backgroundColor: "var(--qmu-surface-2)",
+                        border: "2px solid var(--qmu-border)",
+                      }}
+                    >
+                      <TaskStatement task={activeTask} />
                     </div>
+
+                    {/* Tactile Answer Controls */}
+                    <div>{renderTaskControls(activeTask)}</div>
                   </div>
                 )}
               </div>
@@ -834,8 +1005,8 @@ export default function LessonPage() {
               )}
             </div>
           ) : (
-            <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30">
-              <div className="text-gray-600">{t("lesson.pickMini")}</div>
+            <div className="qmu-card p-6 text-center font-semibold" style={{ color: "var(--qmu-muted)" }}>
+              {t("lesson.pickMini")}
             </div>
           )}
         </div>

@@ -147,18 +147,32 @@ export default function MiniLessonReviewPage() {
   const finished = !!review && !review.current && review.summary.mistakes > 0;
   useEffect(() => { if (finished) continueAfterReview(); }, [finished, continueAfterReview]);
   // On phones the review is exactly one screen tall with no bottom nav, like the lesson.
-  const shell = (children: ReactNode) => <div className="flex h-dvh flex-col overflow-hidden bg-gradient-math animate-gradient relative md:block md:h-auto md:min-h-screen md:overflow-visible">
-    <div className="absolute inset-0 bg-black/5" />
-    <DesktopNav />
-    <main className="md:ml-64 flex min-h-0 flex-1 justify-center px-3 sm:px-6 lg:px-8 py-4 md:py-8 relative z-10">
-      <div className="flex h-full min-h-0 w-full max-w-4xl flex-col gap-4 md:block md:h-auto md:space-y-6">{children}</div>
-    </main>
-  </div>;
+  const shell = (children: ReactNode) => (
+    <div className="qmu-page flex h-dvh flex-col overflow-hidden relative md:block md:h-auto md:min-h-screen md:overflow-visible">
+      <DesktopNav />
+      <main className="md:ml-64 flex min-h-0 flex-1 flex-col md:items-center md:px-6 lg:px-8 md:py-7">
+        <div className="flex h-full min-h-0 w-full max-w-3xl flex-col md:h-auto md:space-y-5">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
 
   if (status === "loading" || !session) {
     return <AuthRedirectScreen loading={status === "loading"} />;
   }
-  if ((loading && !review) || finished) return shell(<><SkeletonLoader variant="card" /><SkeletonLoader variant="card" /></>);
+  if ((loading && !review) || finished) {
+    return shell(
+      <div className="px-4 py-4 md:p-0 space-y-5">
+        <SkeletonLoader variant="rect" width="100%" height={72} className="rounded-3xl" />
+        <div className="qmu-card p-6 space-y-4">
+          <SkeletonLoader variant="rect" width={140} height={24} className="rounded-full" />
+          <SkeletonLoader variant="rect" width="80%" height={32} className="rounded-xl" />
+          <SkeletonLoader variant="rect" width="100%" height={56} className="rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
 
   const summary = review?.summary;
   const current = review?.current;
@@ -168,66 +182,207 @@ export default function MiniLessonReviewPage() {
   const after = !result ? null : !result.correct && result.has_next_twin ? "twin" : result.summary.pending > 0 ? "mistake" : "finish";
 
   return shell(<>
-    <section className="glass shrink-0 rounded-3xl shadow-2xl p-4 md:p-6 border border-white/30">
-      <button type="button" onClick={returnToLesson} className="text-gray-700 hover:text-gray-900 inline-flex items-center gap-1.5"><Icon name="arrowLeft" /> {t("mreview.backToLesson")}</button>
-      <h1 className="mt-2 text-xl font-extrabold text-gray-900 md:mt-4 md:text-2xl">{t("lesson.reviewMistakes")}</h1>
-      {summary && summary.mistakes > 0 && (
-        <div className="mt-4 h-2 rounded-full bg-white/60 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={summary.mistakes} aria-valuenow={done} aria-label={t("mreview.progressAria")}>
-          <div className="h-2 rounded-full bg-purple-600 transition-all" style={{ width: `${(done / summary.mistakes) * 100}%` }} />
-        </div>
-      )}
-    </section>
+    <header className="shrink-0 px-3 pt-3 pb-2.5 md:px-0 md:pt-0 md:pb-0">
+      <div className="qmu-card px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={returnToLesson}
+            aria-label={t("mreview.backToLesson")}
+            title={t("mreview.backToLesson")}
+            className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+            style={{
+              backgroundColor: "var(--qmu-surface-2)",
+              color: "var(--qmu-fg)",
+              border: "2px solid var(--qmu-border)",
+            }}
+          >
+            <Icon name="arrowLeft" size={18} />
+          </button>
 
-    {error && <div role="alert" className="shrink-0 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-red-800">
-      {error} <button type="button" onClick={() => void load()} className="ml-2 font-semibold underline">{t("profile.reload")}</button>
-    </div>}
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-bold truncate" style={{ color: "var(--qmu-muted)" }}>
+              {t("mreview.backToLesson")}
+            </div>
+            <h1 className="qmu-display text-lg sm:text-2xl font-extrabold truncate" style={{ color: "var(--qmu-fg)" }}>
+              {t("lesson.reviewMistakes")}
+            </h1>
+          </div>
 
-    {current && task ? <section className="glass flex min-h-0 flex-1 flex-col rounded-3xl shadow-2xl border border-white/30 md:block md:flex-none">
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 md:overflow-visible md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-700">
-          <span>{t("mreview.mistakeOf", { n: current.position, total: summary?.mistakes ?? current.position })}{current.attempt > 1 ? ` · ${t("mreview.attemptN", { n: current.attempt })}` : ""}</span>
-          <span className={`rounded-full px-3 py-1 font-semibold ${current.kind === "twin" ? "bg-purple-100 text-purple-800" : "bg-gray-100 text-gray-700"}`}>
-            {current.kind === "twin" ? t("mreview.twin") : t("mreview.sameTask")}
-          </span>
-        </div>
-        <div className="bg-white/70 rounded-2xl p-4 border border-white/40 space-y-4">
-          <TaskStatement task={task} />
-          <StudentAnswerField key={`${current.task_id}-${task.id}`} task={task} value={answer} onChange={setAnswer}
-            result={result ? { correct: result.correct, correctAnswer: result.correct_answer } : null}
-            checking={checking} onSubmit={(value) => void submit(value)} />
+          {summary && summary.mistakes > 0 && (
+            <span
+              className="qmu-mono shrink-0 rounded-full px-3 py-1 text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--qmu-brand-soft)",
+                color: "var(--qmu-brand-ink)",
+                border: "1.5px solid var(--qmu-brand-line)",
+              }}
+            >
+              {done}/{summary.mistakes}
+            </span>
+          )}
         </div>
 
-        {/* The solution stays with the task, so the footer panel keeps to one compact block on phones. */}
-        {result && !result.correct && (
-          <div className="space-y-3 rounded-2xl border border-red-200 bg-white/80 p-4 text-red-800">
-            {result.solution_filename && <Image src={apiPath(`images/${result.solution_filename}`)} alt={t("mreview.solutionAlt")} width={1280} height={720} unoptimized
-              className="qm-image-backdrop max-h-80 w-auto max-w-full rounded-lg border border-red-200 bg-white object-contain" />}
-            <p className="text-sm">{result.has_next_twin
-              ? t("mreview.seeSolution")
-              : t("mreview.addedToWeak")}</p>
+        {summary && summary.mistakes > 0 && (
+          <div
+            className="mt-3 h-2.5 rounded-full overflow-hidden"
+            style={{ backgroundColor: "var(--qmu-surface-3)" }}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={summary.mistakes}
+            aria-valuenow={done}
+            aria-label={t("mreview.progressAria")}
+          >
+            <div
+              className="h-full rounded-full transition-[width] duration-300"
+              style={{
+                width: `${(done / summary.mistakes) * 100}%`,
+                backgroundColor: "var(--qmu-brand)",
+              }}
+            />
           </div>
         )}
       </div>
+    </header>
 
-      <LessonTaskFooter
-        taskId={task.id}
-        questionType={task.question_type}
-        verdict={result ? (result.correct ? "correct" : "wrong") : null}
-        correctMath={result && !result.correct && result.correct_answer ? correctAnswerParts(task, result.correct_answer, t) : []}
-        detail={result?.correct ? t("mreview.fixed") : undefined}
-        hasPrev={false}
-        canGoNext={!!result}
-        nextLabel={after === "twin" ? t("mreview.anotherTwin") : after === "mistake" ? t("mreview.nextMistake") : t("mreview.continue")}
-        showCheck={task.question_type !== "tf"}
-        checkDisabled={!isTaskAnswerComplete(task, answer)}
-        checking={checking}
-        onCheck={() => void submit(answer)}
-        onNext={() => (after === "finish" ? continueAfterReview() : void load())}
-      />
-    </section>
-    : review && <section className="glass min-h-0 overflow-y-auto rounded-3xl shadow-2xl p-6 border border-white/30 text-center space-y-3 md:overflow-visible">
-      <p className="text-gray-700">{t("mreview.nothing")}</p>
-      <button type="button" onClick={returnToLesson} className="inline-flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-5 rounded-lg">{t("mreview.backToLesson")} <Icon name="arrowRight" /></button>
-    </section>}
+    {error && (
+      <div
+        role="alert"
+        className="mx-3 md:mx-0 shrink-0 rounded-2xl px-4 py-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2"
+        style={{
+          backgroundColor: "var(--qmu-danger-soft)",
+          border: "2px solid var(--qmu-danger-line)",
+          color: "var(--qmu-danger)",
+        }}
+      >
+        <span>{error}</span>
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="qmu-display font-extrabold underline"
+        >
+          {t("profile.reload")}
+        </button>
+      </div>
+    )}
+
+    {current && task ? (
+      <section className="qmu-lesson-sheet flex min-h-0 flex-1 flex-col md:block md:flex-none md:overflow-hidden">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-6 md:overflow-visible md:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--qmu-warm-soft)",
+                color: "var(--qmu-warm)",
+                border: "1.5px solid var(--qmu-warm-line)",
+              }}
+            >
+              {t("mreview.mistakeOf", { n: current.position, total: summary?.mistakes ?? current.position })}
+              {current.attempt > 1 ? ` · ${t("mreview.attemptN", { n: current.attempt })}` : ""}
+            </span>
+
+            <span
+              className="qmu-display rounded-full px-3 py-1 text-xs font-extrabold"
+              style={
+                current.kind === "twin"
+                  ? {
+                      backgroundColor: "var(--qmu-brand-soft)",
+                      color: "var(--qmu-brand-ink)",
+                      border: "1.5px solid var(--qmu-brand-line)",
+                    }
+                  : {
+                      backgroundColor: "var(--qmu-surface-2)",
+                      color: "var(--qmu-fg-2)",
+                      border: "1.5px solid var(--qmu-border)",
+                    }
+              }
+            >
+              {current.kind === "twin" ? t("mreview.twin") : t("mreview.sameTask")}
+            </span>
+          </div>
+
+          <div
+            className="rounded-2xl p-4 sm:p-6"
+            style={{
+              backgroundColor: "var(--qmu-surface-2)",
+              border: "2px solid var(--qmu-border)",
+            }}
+          >
+            <TaskStatement task={task} />
+          </div>
+
+          <div>
+            <StudentAnswerField
+              key={`${current.task_id}-${task.id}`}
+              task={task}
+              value={answer}
+              onChange={setAnswer}
+              result={result ? { correct: result.correct, correctAnswer: result.correct_answer } : null}
+              checking={checking}
+              onSubmit={(value) => void submit(value)}
+            />
+          </div>
+
+          {/* The solution stays with the task, so the footer panel keeps to one compact block on phones. */}
+          {result && !result.correct && (
+            <div
+              className="space-y-3 rounded-2xl p-4"
+              style={{
+                backgroundColor: "var(--qmu-danger-soft)",
+                border: "2px solid var(--qmu-danger-line)",
+                color: "var(--qmu-fg)",
+              }}
+            >
+              {result.solution_filename && (
+                <Image
+                  src={apiPath(`images/${result.solution_filename}`)}
+                  alt={t("mreview.solutionAlt")}
+                  width={1280}
+                  height={720}
+                  unoptimized
+                  className="qm-image-backdrop max-h-80 w-auto max-w-full rounded-xl border object-contain"
+                  style={{ borderColor: "var(--qmu-danger-line)" }}
+                />
+              )}
+              <p className="text-sm font-semibold" style={{ color: "var(--qmu-danger)" }}>
+                {result.has_next_twin ? t("mreview.seeSolution") : t("mreview.addedToWeak")}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <LessonTaskFooter
+          taskId={task.id}
+          questionType={task.question_type}
+          verdict={result ? (result.correct ? "correct" : "wrong") : null}
+          correctMath={result && !result.correct && result.correct_answer ? correctAnswerParts(task, result.correct_answer, t) : []}
+          detail={result?.correct ? t("mreview.fixed") : undefined}
+          hasPrev={false}
+          canGoNext={!!result}
+          nextLabel={after === "twin" ? t("mreview.anotherTwin") : after === "mistake" ? t("mreview.nextMistake") : t("mreview.continue")}
+          showCheck={task.question_type !== "tf"}
+          checkDisabled={!isTaskAnswerComplete(task, answer)}
+          checking={checking}
+          onCheck={() => void submit(answer)}
+          onNext={() => (after === "finish" ? continueAfterReview() : void load())}
+        />
+      </section>
+    ) : (
+      review && (
+        <section className="qmu-card mx-3 md:mx-0 min-h-0 overflow-y-auto p-6 sm:p-8 text-center space-y-4 md:overflow-visible">
+          <p className="text-base font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+            {t("mreview.nothing")}
+          </p>
+          <button
+            type="button"
+            onClick={returnToLesson}
+            className="qmu-btn-primary inline-flex items-center gap-2 py-3 px-5 text-sm"
+          >
+            {t("mreview.backToLesson")} <Icon name="arrowRight" size={16} />
+          </button>
+        </section>
+      )
+    )}
   </>);
 }

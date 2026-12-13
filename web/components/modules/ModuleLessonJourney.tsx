@@ -1,9 +1,8 @@
 "use client";
-import Icon from "@/components/ui/Icon";
-
 
 import Link from "next/link";
 
+import Icon from "@/components/ui/Icon";
 import type { LessonSummary, Section } from "@/types";
 import styles from "./ModuleLessonJourney.module.css";
 import { useI18n } from "@/lib/i18n/provider";
@@ -83,97 +82,63 @@ const statusAriaLabel: Record<LessonJourneyStatus, MessageKey> = {
   locked: "journey.status.locked",
 };
 
-const nodeClasses: Record<LessonJourneyStatus, string> = {
-  completed:
-    "bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-[0_14px_35px_rgba(16,185,129,0.3)]",
-  active:
-    "bg-gradient-to-br from-fuchsia-600 via-purple-600 to-indigo-600 text-white shadow-[0_18px_42px_rgba(147,51,234,0.38)]",
-  upcoming:
-    "bg-gradient-to-br from-white to-violet-50 text-violet-500 shadow-[0_12px_30px_rgba(91,33,182,0.14)]",
-  locked:
-    "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 shadow-[0_10px_24px_rgba(51,65,85,0.12)]",
-};
-
-const connectorClasses: Record<LessonJourneyStatus, string> = {
-  completed: "stroke-emerald-300",
-  active: "stroke-fuchsia-300",
-  upcoming: "stroke-violet-200",
-  locked: "stroke-slate-200",
-};
-
-const connectorTrackClasses: Record<LessonJourneyStatus, string> = {
-  completed: "bg-emerald-300",
-  active: "bg-fuchsia-300",
-  upcoming: "bg-violet-200",
-  locked: "bg-slate-200",
-};
-
-function PlayIcon() {
-  return (
-    <Icon name="play" className="h-8 w-8  sm:h-9 sm:w-9" />
-  );
-}
-
-function CheckIcon() {
-  return (
-    <Icon name="check" className="h-9 w-9   sm:h-10 sm:w-10" />
-  );
-}
+const STEP_OFFSETS = ["center", "right", "left", "right", "center"] as const;
 
 function LessonNodeIcon({ lesson, status }: { lesson: LessonSummary; status: LessonJourneyStatus }) {
-  if (status === "completed") return <CheckIcon />;
-  if (status === "active") return <PlayIcon />;
-  if (status === "locked") return <Icon name="lock" className="h-8 w-8 sm:h-9 sm:w-9" />;
-  return <span className="text-2xl font-black sm:text-3xl">{lesson.lesson_number ?? lesson.id}</span>;
-}
-
-function ProgressMarks({ lesson }: { lesson: LessonSummary }) {
-  const { t } = useI18n();
-  const progress = getLessonDisplayProgress(lesson);
-  const filled = progress > 0 ? Math.ceil(progress * 4) : 0;
-
+  if (status === "completed") return <Icon name="check" className="h-7 w-7 sm:h-8 sm:w-8" />;
+  if (status === "active") return <Icon name="play" className="h-6 w-6 sm:h-7 sm:w-7" />;
+  if (status === "locked") return <Icon name="lock" className="h-6 w-6 sm:h-7 sm:w-7" />;
   return (
-    <span
-      role="img"
-      aria-label={t("journey.lessonProgressAria", { percent: Math.round(progress * 100) })}
-      className={`${styles.progressMarks} flex justify-center gap-1`}
-    >
-      {[0, 1, 2, 3].map((mark) => (
-        <span
-          key={mark}
-          aria-hidden="true"
-          className={`${styles.progressMark} h-1.5 w-4 rounded-full ${mark < filled ? "bg-amber-400" : "bg-violet-100"}`}
-        />
-      ))}
+    <span className="qmu-display text-xl sm:text-2xl font-extrabold">
+      {lesson.lesson_number ?? lesson.id}
     </span>
   );
 }
 
-function SectionProgress({ lessons }: { lessons: LessonSummary[] }) {
+function MiniProgressMarks({ lesson, status }: { lesson: LessonSummary; status: LessonJourneyStatus }) {
   const { t } = useI18n();
-  const completed = lessons.filter(isLessonJourneyCompleted).length;
-  const percent = lessons.length > 0 ? Math.round((completed / lessons.length) * 100) : 0;
+  const progress = getLessonDisplayProgress(lesson);
+  const totalMini = Math.max(0, lesson.progress?.total_mini_lessons || lesson.mini_lessons?.length || 0);
+  const doneMini = Math.max(0, Math.min(totalMini || 4, lesson.progress?.completed_mini_lessons || 0));
+  const markCount = totalMini > 0 && totalMini <= 6 ? totalMini : 4;
+  const filled = totalMini > 0 && totalMini <= 6 ? doneMini : progress > 0 ? Math.ceil(progress * 4) : 0;
 
   return (
-    <div className="min-w-[88px] text-right sm:min-w-[104px]">
-      <div className="text-[10px] font-bold uppercase tracking-wide text-purple-500 sm:text-xs">{t("journey.lessons")}</div>
-      <div className="mt-0.5 text-lg font-black text-slate-800 sm:mt-1 sm:text-xl">
-        {completed}/{lessons.length}
-      </div>
-      <div
-        role="progressbar"
-        aria-label={t("journey.sectionProgressAria")}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-purple-100 sm:mt-2"
+    <span className="mt-1.5 flex flex-wrap items-center gap-2">
+      <span
+        role="img"
+        aria-label={t("journey.lessonProgressAria", { percent: Math.round(progress * 100) })}
+        className="flex items-center gap-1"
       >
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 to-indigo-500"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-    </div>
+        {Array.from({ length: markCount }).map((_, idx) => (
+          <span
+            key={idx}
+            aria-hidden="true"
+            className="h-1.5 w-4 rounded-full"
+            style={{
+              backgroundColor:
+                idx < filled
+                  ? status === "completed"
+                    ? "var(--qmu-success-solid)"
+                    : "var(--qmu-gold-solid)"
+                  : "var(--qmu-surface-3)",
+            }}
+          />
+        ))}
+      </span>
+      <span
+        className="qmu-mono text-[11px] font-semibold"
+        style={{
+          color: status === "locked" ? "var(--qmu-warm)" : "var(--qmu-muted)",
+        }}
+      >
+        {status === "locked"
+          ? t("journey.mistakesFirst")
+          : totalMini > 0
+          ? `${doneMini}/${totalMini}`
+          : `${Math.round(progress * 100)}%`}
+      </span>
+    </span>
   );
 }
 
@@ -186,138 +151,158 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
   const { t } = useI18n();
   const sortedSections = sortJourneySections(sections);
   const activeLessonId = getNextJourneyLessonId(sortedSections);
-  let globalLessonIndex = 0;
 
   return (
-    <div className={`${styles.journey} space-y-5 sm:space-y-6`}>
+    <div className={`${styles.journey} space-y-8 sm:space-y-10`}>
       {sortedSections.map((section, sectionIndex) => {
         const lessons = sortJourneyLessons(section.lessons);
-        const sectionStartIndex = globalLessonIndex;
-        globalLessonIndex += lessons.length;
+        const completedCount = lessons.filter(isLessonJourneyCompleted).length;
 
         return (
           <section
             key={section.id}
             id={`section-${section.id}`}
-            className={`${styles.section} overflow-hidden rounded-[1.5rem] border border-white/90 bg-white/70 shadow-[0_20px_60px_rgba(88,28,135,0.1)] backdrop-blur-sm sm:rounded-[2rem] ${lessons.length > 0 ? styles.viewportSection : ""}`}
+            className={`${styles.section} space-y-5`}
           >
-            <header className="flex items-start justify-between gap-3 border-b border-purple-100/80 bg-gradient-to-r from-rose-50/90 via-white/80 to-violet-50/90 px-4 py-3.5 sm:gap-4 sm:px-7 sm:py-[18px]">
+            {/* Tactile Cobalt Section Banner */}
+            <header
+              className="flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              style={{
+                backgroundColor: "var(--qmu-brand)",
+                color: "var(--qmu-brand-fg)",
+                boxShadow: "0 5px 0 var(--qmu-brand-edge)",
+              }}
+            >
               <div className="min-w-0">
-                <div className="text-xs font-black uppercase tracking-[0.18em] text-fuchsia-600">
-                  {t("journey.sectionN", { n: sectionIndex + 1 })}
+                <div className="qmu-display text-[11px] font-extrabold uppercase tracking-wider opacity-85">
+                  {t("journey.sectionN", { n: sectionIndex + 1 })} · {completedCount}/{lessons.length}{" "}
+                  {t("module.lessonsUnit", { count: lessons.length })}
                 </div>
-                <h2 className="mt-0.5 text-lg font-black text-slate-900 sm:text-2xl">{section.name}</h2>
+                <h2 className="qmu-display mt-0.5 text-xl sm:text-2xl font-extrabold leading-tight">
+                  {section.name}
+                </h2>
                 {section.description?.trim() && (
-                  <p className="mt-0.5 line-clamp-2 max-w-xl text-xs leading-relaxed text-slate-500 sm:mt-1 sm:text-sm">
+                  <p className="mt-1 line-clamp-2 max-w-xl text-xs sm:text-sm font-semibold opacity-90">
                     {section.description}
                   </p>
                 )}
               </div>
-              <div className="flex shrink-0 items-center gap-3">
-                <SectionProgress lessons={lessons} />
-                {onOpenGuide && (
-                  <button
-                    type="button"
-                    onClick={(event) => onOpenGuide(section.id, event.currentTarget)}
-                    aria-label={t("journey.guideFor", { name: section.name })}
-                    title={t("journey.guideFor", { name: section.name })}
-                    className={`${styles.guideButton} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-700 text-xs font-black text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-200 motion-reduce:transition-none`}
-                  >
-                    <Icon name="file" className="h-5 w-5" />
-                    <span className={`${styles.guideLabel} hidden whitespace-nowrap`}>{t("module.guide")}</span>
-                  </button>
-                )}
-              </div>
+
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  onClick={(event) => onOpenGuide(section.id, event.currentTarget)}
+                  aria-label={t("journey.guideFor", { name: section.name })}
+                  title={t("journey.guideFor", { name: section.name })}
+                  className="qmu-tactile inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-2xl px-3.5 py-2.5 text-xs font-extrabold sm:self-center focus:outline-none focus-visible:ring-4 focus-visible:ring-static-white/40"
+                  style={{
+                    backgroundColor: "rgba(255, 255, 255, 0.18)",
+                    border: "2px solid rgba(255, 255, 255, 0.3)",
+                    color: "#ffffff",
+                  }}
+                >
+                  <Icon name="file" size={16} />
+                  <span className="qmu-display whitespace-nowrap">{t("module.guide")}</span>
+                </button>
+              )}
             </header>
 
             {lessons.length === 0 ? (
-              <div className="px-6 py-10 text-center text-sm font-semibold text-slate-500">
+              <div
+                className="qmu-card px-6 py-10 text-center text-sm font-bold"
+                style={{ color: "var(--qmu-muted)" }}
+              >
                 {t("journey.noLessons")}
               </div>
             ) : (
-              <ol
-                className={`${styles.lessonList} relative mx-auto w-full max-w-2xl list-none px-2 pb-2 ${
-                  lessons.length <= 5 ? styles.shortList : ""
-                } ${
-                  lessons[0]?.id === activeLessonId || lessons[0]?.lock ? `${styles.activeStart} pt-12` : "pt-5"
-                } ${
-                  lessons.some((lesson) => lesson.id === activeLessonId || lesson.lock) ? styles.activeSection : ""
-                }`}
-              >
+              <ol className={`${styles.lessonTrail} mx-auto flex w-full max-w-xl list-none flex-col items-center gap-5 py-2`}>
                 {lessons.map((lesson, lessonIndex) => {
-                  const index = sectionStartIndex + lessonIndex;
-                  const isLeft = index % 2 === 0;
                   const status = getLessonJourneyStatus(lesson, activeLessonId);
                   const progress = getLessonDisplayProgress(lesson);
                   const title = getLessonDisplayName(lesson, t);
+                  const offset = STEP_OFFSETS[lessonIndex % STEP_OFFSETS.length];
+
+                  const nodeBg =
+                    status === "completed"
+                      ? "var(--qmu-success-solid)"
+                      : status === "active"
+                      ? "var(--qmu-brand)"
+                      : "var(--qmu-surface)";
+                  const nodeEdge =
+                    status === "completed"
+                      ? "var(--qmu-success-edge)"
+                      : status === "active"
+                      ? "var(--qmu-brand-edge)"
+                      : "var(--qmu-border-strong)";
+                  const nodeFg =
+                    status === "completed" || status === "active" ? "#ffffff" : "var(--qmu-muted)";
 
                   return (
                     <li
                       key={lesson.id}
-                      data-side={isLeft ? "left" : "right"}
-                      className={`${styles.lessonStep} relative h-[130px]`}
+                      data-offset={offset}
+                      className={`${styles.lessonRow} w-full ${status === "active" ? "mt-5" : ""}`}
                     >
-                      {lessonIndex < lessons.length - 1 && (
-                        <>
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 100 100"
-                            preserveAspectRatio="none"
-                            className={`${styles.lessonConnector} pointer-events-none absolute left-0 top-[44px] z-0 h-[130px] w-full overflow-visible`}
-                          >
-                            <path
-                              d={isLeft ? "M 25 0 C 25 38, 75 62, 75 100" : "M 75 0 C 75 38, 25 62, 25 100"}
-                              className={`${connectorClasses[status]} fill-none`}
-                              strokeWidth="5"
-                              strokeLinecap="round"
-                              vectorEffect="non-scaling-stroke"
-                            />
-                            <path
-                              d={isLeft ? "M 25 0 C 25 38, 75 62, 75 100" : "M 75 0 C 75 38, 25 62, 25 100"}
-                              className="fill-none stroke-white/70"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeDasharray="1 9"
-                              vectorEffect="non-scaling-stroke"
-                            />
-                          </svg>
-                          <span
-                            aria-hidden="true"
-                            className={`${styles.horizontalConnector} pointer-events-none absolute left-1/2 top-[46px] z-0 hidden h-[5px] w-full rounded-full ${connectorTrackClasses[status]}`}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className={`${styles.horizontalConnector} pointer-events-none absolute left-1/2 top-[48px] z-0 hidden h-px w-full border-t border-dashed border-white/80`}
-                          />
-                        </>
-                      )}
-
                       <Link
                         href={`/lessons/${lesson.id}`}
                         aria-current={status === "active" ? "step" : undefined}
                         aria-label={`${title}. ${t(statusAriaLabel[status])}. ${Math.round(progress * 100)}%`}
-                        className={`${styles.lessonLink} group absolute top-0 z-10 w-[132px] -translate-x-1/2 text-center focus:outline-none ${
-                          isLeft ? "left-1/4" : "left-3/4"
-                        }`}
+                        className="group flex w-full items-center gap-3.5 sm:gap-4 rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
                       >
+                        {/* 3D Stepping-Stone Node */}
                         <span
-                          className={`${styles.lessonNode} relative mx-auto flex h-[88px] w-[88px] items-center justify-center rounded-full border-[6px] border-white transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105 group-focus-visible:ring-4 group-focus-visible:ring-purple-300 ${nodeClasses[status]}`}
+                          className="qmu-tactile relative flex h-14 w-14 sm:h-[68px] sm:w-[68px] shrink-0 items-center justify-center rounded-full group-hover:-translate-y-0.5"
+                          style={{
+                            backgroundColor: nodeBg,
+                            color: nodeFg,
+                            border:
+                              status === "completed" || status === "active"
+                                ? "3px solid rgba(255, 255, 255, 0.28)"
+                                : "2px solid var(--qmu-border-strong)",
+                            boxShadow: `0 6px 0 ${nodeEdge}`,
+                          }}
                         >
-                          <LessonNodeIcon lesson={lesson} status={status} />
                           {status === "active" && (
-                            <span className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-violet-100 bg-white px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-purple-700 shadow-md after:absolute after:-bottom-2 after:left-1/2 after:h-3 after:w-3 after:-translate-x-1/2 after:rotate-45 after:border-b-2 after:border-r-2 after:border-violet-100 after:bg-white sm:-top-11 sm:px-3 sm:text-[10px]">
+                            <span
+                              aria-hidden="true"
+                              className="qmu-display absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider"
+                              style={{
+                                backgroundColor: "var(--qmu-surface)",
+                                color: "var(--qmu-brand-ink)",
+                                border: "2px solid var(--qmu-brand-line)",
+                                boxShadow: "0 3px 0 var(--qmu-card-edge)",
+                              }}
+                            >
                               {t("journey.start")}
                             </span>
                           )}
-                          {status === "locked" && (
-                            <span className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-amber-200 bg-amber-50 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-amber-700 shadow-md after:absolute after:-bottom-2 after:left-1/2 after:h-3 after:w-3 after:-translate-x-1/2 after:rotate-45 after:border-b-2 after:border-r-2 after:border-amber-200 after:bg-amber-50 sm:-top-11 sm:px-3 sm:text-[10px]">
-                              {t("journey.mistakesFirst")}
-                            </span>
-                          )}
+                          <LessonNodeIcon lesson={lesson} status={status} />
                         </span>
 
-                        <span className={`${styles.progressWrap} mt-2 block`}>
-                          <ProgressMarks lesson={lesson} />
+                        {/* Visible Lesson Title Card right beside the stepping stone */}
+                        <span
+                          className="qmu-tactile flex-1 min-w-0 rounded-2xl px-4 py-3 text-left transition-colors group-hover:border-[var(--qmu-brand)]"
+                          style={{
+                            backgroundColor:
+                              status === "active" ? "var(--qmu-brand-soft)" : "var(--qmu-surface)",
+                            border: `2px solid ${
+                              status === "active" ? "var(--qmu-brand-line)" : "var(--qmu-border)"
+                            }`,
+                            boxShadow:
+                              status === "active"
+                                ? "0 3px 0 var(--qmu-brand-line)"
+                                : "0 3px 0 var(--qmu-card-edge)",
+                          }}
+                        >
+                          <span
+                            className="qmu-display block text-sm sm:text-base font-extrabold leading-snug"
+                            style={{
+                              color: status === "locked" ? "var(--qmu-muted)" : "var(--qmu-fg)",
+                            }}
+                          >
+                            {title}
+                          </span>
+                          <MiniProgressMarks lesson={lesson} status={status} />
                         </span>
                       </Link>
                     </li>

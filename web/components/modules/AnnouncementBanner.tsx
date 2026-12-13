@@ -27,23 +27,49 @@ export default function AnnouncementBanner({
     <section
       aria-labelledby={titleId}
       data-announcement-id={announcement.id}
-      className="mb-6 flex items-start gap-3 rounded-2xl border border-purple-200 bg-purple-50 p-4 shadow-sm sm:gap-4 sm:p-5"
+      className="mb-6 flex items-start gap-3.5 rounded-3xl p-4 sm:gap-4 sm:p-5"
+      style={{
+        backgroundColor: "var(--qmu-brand-soft)",
+        border: "2px solid var(--qmu-brand-line)",
+        boxShadow: "0 4px 0 var(--qmu-brand-line)",
+      }}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white">
+      <div
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+        style={{
+          backgroundColor: "var(--qmu-brand)",
+          color: "var(--qmu-brand-fg)",
+          boxShadow: "0 3px 0 var(--qmu-brand-edge)",
+        }}
+      >
         <Icon name="bell" size={22} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold uppercase tracking-wide text-purple-700">{t("modules.announcement.label")}</p>
-        <h2 id={titleId} className="mt-0.5 break-words text-lg font-bold text-gray-900">
+        <p
+          className="qmu-display text-[11px] font-extrabold uppercase tracking-wider"
+          style={{ color: "var(--qmu-brand-ink)" }}
+        >
+          {t("modules.announcement.label")}
+        </p>
+        <h2
+          id={titleId}
+          className="qmu-display mt-0.5 break-words text-lg font-extrabold"
+          style={{ color: "var(--qmu-fg)" }}
+        >
           {announcement.title}
         </h2>
-        <p className="mt-1 whitespace-pre-line break-words text-sm text-gray-700">{announcement.body}</p>
+        <p
+          className="mt-1 whitespace-pre-line break-words text-sm font-semibold"
+          style={{ color: "var(--qmu-fg-2)" }}
+        >
+          {announcement.body}
+        </p>
         {link ? (
           <Link
             href={link}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-purple-700"
+            className="qmu-btn-primary mt-3 inline-flex items-center gap-1.5 px-4 py-2 text-sm"
           >
-            {t("modules.announcement.open")} <Icon name="arrowRight" />
+            {t("modules.announcement.open")} <Icon name="arrowRight" size={16} />
           </Link>
         ) : null}
       </div>
@@ -53,7 +79,8 @@ export default function AnnouncementBanner({
           onClick={onClose}
           aria-label={t("modules.announcement.close")}
           title={t("modules.announcement.close")}
-          className="-mr-1 -mt-1 shrink-0 rounded-lg p-2 text-gray-500 transition-colors hover:bg-white/70 hover:text-gray-800"
+          className="-mr-1 -mt-1 shrink-0 rounded-xl p-2 transition-colors hover:bg-[var(--qmu-surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qmu-brand)]"
+          style={{ color: "var(--qmu-muted)" }}
         >
           <Icon name="close" size={20} />
         </button>

@@ -56,8 +56,16 @@ export default function StreakReminderPrompt({ email }: { email: string }) {
 
   if (enabled) {
     return (
-      <p role="status" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-green-700">
-        <Icon name="checkCircle" /> {t("prompt.enabled")}
+      <p
+        role="status"
+        className="mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold"
+        style={{
+          backgroundColor: "var(--qmu-success-soft)",
+          color: "var(--qmu-success)",
+          border: "1.5px solid var(--qmu-success-line)",
+        }}
+      >
+        <Icon name="checkCircle" size={16} /> {t("prompt.enabled")}
       </p>
     );
   }
@@ -78,27 +86,48 @@ export default function StreakReminderPrompt({ email }: { email: string }) {
   return (
     <section
       aria-labelledby="streak-reminder-offer-title"
-      className="mt-5 w-full max-w-sm rounded-2xl border border-orange-200 bg-white/85 p-4 text-left"
+      className="mt-5 w-full max-w-sm rounded-2xl p-4 text-left"
+      style={{
+        backgroundColor: "var(--qmu-warm-soft)",
+        border: "2px solid var(--qmu-warm-line)",
+        boxShadow: "0 4px 0 var(--qmu-warm-line)",
+      }}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-static-white"
+          style={{
+            backgroundColor: "var(--qmu-warm-solid)",
+            boxShadow: "0 3px 0 var(--qmu-warm-edge)",
+          }}
+        >
           <Icon name="bell" className="h-5 w-5" />
         </span>
-        <p className="text-sm text-gray-800">
-          <span id="streak-reminder-offer-title" className="block font-bold text-gray-900">{t("prompt.title")}</span>
+        <p className="text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+          <span
+            id="streak-reminder-offer-title"
+            className="qmu-display block text-base font-extrabold"
+            style={{ color: "var(--qmu-fg)" }}
+          >
+            {t("prompt.title")}
+          </span>
           {offer === "enable"
             ? t("prompt.askEnable")
             : t("prompt.iosInstall")}
         </p>
       </div>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
-      <div className="mt-3 flex gap-2">
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-bold" style={{ color: "var(--qmu-danger)" }}>
+          {error}
+        </p>
+      )}
+      <div className="mt-3.5 flex gap-2.5">
         {offer === "enable" && (
           <button
             type="button"
             disabled={busy}
             onClick={() => void turnOn()}
-            className="h-10 flex-1 rounded-xl bg-orange-500 font-bold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
+            className="qmu-btn-warm h-10 flex-1 px-3 text-sm"
           >
             {t("prompt.enable")}
           </button>
@@ -106,7 +135,7 @@ export default function StreakReminderPrompt({ email }: { email: string }) {
         <button
           type="button"
           onClick={snooze}
-          className="h-10 flex-1 rounded-xl bg-gray-100 font-semibold text-gray-700 transition-colors hover:bg-gray-200"
+          className="qmu-btn-secondary h-10 flex-1 px-3 text-sm"
         >
           {offer === "enable" ? t("prompt.later") : t("prompt.gotIt")}
         </button>

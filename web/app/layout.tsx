@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, Nunito, Rubik } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
 import "./theme-modules.css";
+import "./qarqyn.css";
 import "mathlive/static.css";
 import { Providers } from "./providers";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -9,6 +11,27 @@ import { getServerT } from "@/lib/i18n/server";
 import { apiPath } from "@/lib/api/api-path";
 import { warmUpScript } from "@/lib/warm-up";
 import { THEME_COLOR, hasSessionCookie, themeInitScript } from "@/lib/theme/preference";
+
+const qmuDisplayFont = Rubik({
+  subsets: ["cyrillic", "cyrillic-ext", "latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-qmu-display",
+  display: "swap",
+});
+
+const qmuBodyFont = Nunito({
+  subsets: ["cyrillic", "cyrillic-ext", "latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-qmu-body",
+  display: "swap",
+});
+
+const qmuMonoFont = IBM_Plex_Mono({
+  subsets: ["cyrillic", "cyrillic-ext", "latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-qmu-mono",
+  display: "swap",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerT();
@@ -49,9 +72,10 @@ export default async function RootLayout({
   const inlineScript = (html: string) => (
     <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
   );
+  const fontClasses = `${qmuDisplayFont.variable} ${qmuBodyFont.variable} ${qmuMonoFont.variable}`;
   return (
     // The theme script sets data-theme on <html> before React hydrates it.
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={fontClasses} suppressHydrationWarning>
       <body suppressHydrationWarning>
         {inlineScript(themeInitScript(signedIn))}
         {inlineScript(

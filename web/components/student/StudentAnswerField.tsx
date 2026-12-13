@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import StudentChoiceAnswerFields from "./StudentChoiceAnswerFields";
 import StudentMathAnswerInput from "./StudentMathAnswerInput";
 import StudentWrittenAnswerFields, { type WrittenAnswerLabel } from "./StudentWrittenAnswerFields";
@@ -26,11 +27,13 @@ interface StudentAnswerFieldProps {
   onSubmit?: (value: string) => void;
   /** A check is running: the true/false buttons wait for it. */
   checking?: boolean;
+  /** Option layout for choice tasks ("auto" uses 2x2 grid for short math options on desktop). */
+  choiceLayout?: "grid" | "stack" | "auto";
 }
 
 const TF_CHOICES = [
-  { value: "true", label: "footer.tfTrue", idle: "bg-green-600 hover:bg-green-700 text-white", focus: "focus:ring-green-500" },
-  { value: "false", label: "footer.tfFalse", idle: "bg-red-600 hover:bg-red-700 text-white", focus: "focus:ring-red-500" },
+  { value: "true", label: "footer.tfTrue", icon: "check" as const },
+  { value: "false", label: "footer.tfFalse", icon: "close" as const },
 ] as const;
 
 const normalizeTf = (value?: string | null) => {
@@ -51,7 +54,15 @@ const selectLabels = (task: LessonTask, t: Translate): WrittenAnswerLabel[] =>
  * review, the trial test and the admin preview all use it, so a student sees the same field
  * everywhere and the admin preview shows exactly that.
  */
-export default function StudentAnswerField({ task, value, onChange, result, onSubmit, checking = false }: StudentAnswerFieldProps) {
+export default function StudentAnswerField({
+  task,
+  value,
+  onChange,
+  result,
+  onSubmit,
+  checking = false,
+  choiceLayout = "auto",
+}: StudentAnswerFieldProps) {
   const { t } = useI18n();
   const answered = !!result;
   const correct = !!result?.correct;
@@ -64,17 +75,35 @@ export default function StudentAnswerField({ task, value, onChange, result, onSu
     // A tap that checks straight away shows no separate "selected" state before the result.
     const showSelection = !onSubmit;
     return (
-      <div className="flex gap-2" role="group" aria-label={t("answer.chooseGroupAria")}>
+      <div className="grid grid-cols-2 gap-3" role="group" aria-label={t("answer.chooseGroupAria")}>
         {TF_CHOICES.map((choice) => {
           const isSelected = selected === choice.value;
           const isKey = keyTf === choice.value;
-          const style = answered
+          const state = answered
             ? isSelected
-              ? isKey ? "bg-green-600 text-white ring-2 ring-green-300 shadow-sm" : "bg-red-600 text-white ring-2 ring-red-300 shadow-sm"
-              : isKey ? "bg-green-100 border-2 border-green-500 text-green-800" : "bg-gray-100 text-gray-400"
+              ? isKey
+                ? "correct"
+                : "wrong"
+              : isKey
+                ? "missed-correct"
+                : "muted"
             : isSelected && showSelection
-              ? "bg-purple-600 text-white ring-2 ring-purple-300"
-              : choice.idle;
+              ? "selected"
+              : "idle";
+
+          const badgeStyle =
+            state === "correct" || state === "missed-correct"
+              ? { backgroundColor: "var(--qmu-success-solid)", color: "#ffffff" }
+              : state === "wrong"
+                ? { backgroundColor: "var(--qmu-danger-solid)", color: "#ffffff" }
+                : state === "selected"
+                  ? { backgroundColor: "var(--qmu-brand)", color: "var(--qmu-brand-fg)" }
+                  : state === "muted"
+                    ? { backgroundColor: "var(--qmu-surface-3)", color: "var(--qmu-muted)" }
+                    : choice.value === "true"
+                      ? { backgroundColor: "var(--qmu-success-soft)", color: "var(--qmu-success)" }
+                      : { backgroundColor: "var(--qmu-danger-soft)", color: "var(--qmu-danger)" };
+
           return (
             <button
               key={choice.value}
@@ -82,13 +111,23 @@ export default function StudentAnswerField({ task, value, onChange, result, onSu
               disabled={checking || answered}
               aria-label={t("answer.chooseAria", { label: t(choice.label) })}
               aria-pressed={isSelected && (answered || showSelection)}
+              data-state={state}
               onClick={() => {
                 onChange(choice.value);
                 onSubmit?.(choice.value);
               }}
-              className={`flex-1 rounded-lg px-3 py-2 font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-default ${choice.focus} ${style}`}
+              className={`qmu-choice min-h-[58px] px-4 py-3.5 font-extrabold text-base flex items-center justify-center gap-2.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+                checking || answered ? "cursor-default" : "cursor-pointer"
+              }`}
             >
-              {t(choice.label)}
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                style={badgeStyle}
+              >
+                <Icon name={choice.icon} variant="outline" className="h-4 w-4" />
+              </span>
+              <span className="qmu-display">{t(choice.label)}</span>
             </button>
           );
         })}
@@ -106,6 +145,7 @@ export default function StudentAnswerField({ task, value, onChange, result, onSu
           task={task}
           value={value}
           onChange={onChange}
+          layout={choiceLayout}
           disabled={answered || checking}
           isAnswered={answered}
           isCorrect={correct}
@@ -117,8 +157,22 @@ export default function StudentAnswerField({ task, value, onChange, result, onSu
 
     return (
       <div className="space-y-3">
-        {!isSelect && count > 1 && <p className="text-sm text-gray-600">{t("answer.writeN", { count })}</p>}
-        <div className={answered ? `rounded-xl border p-1 ${correct ? "border-green-300 bg-green-50" : "border-red-300 bg-red-50"}` : ""}>
+        {!isSelect && count > 1 && (
+          <p className="text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+            {t("answer.writeN", { count })}
+          </p>
+        )}
+        <div
+          className={answered ? "rounded-2xl p-1.5" : ""}
+          style={
+            answered
+              ? {
+                  backgroundColor: correct ? "var(--qmu-success-soft)" : "var(--qmu-danger-soft)",
+                  border: `2px solid ${correct ? "var(--qmu-success-solid)" : "var(--qmu-danger-solid)"}`,
+                }
+              : undefined
+          }
+        >
           <StudentWrittenAnswerFields
             value={value}
             onChange={onChange}
@@ -132,8 +186,23 @@ export default function StudentAnswerField({ task, value, onChange, result, onSu
   }
 
   return (
-    <div className={answered ? `rounded-xl p-0.5 ring-2 ${correct ? "bg-green-50 ring-green-500" : "bg-red-50 ring-red-500"}` : ""}>
-      <StudentMathAnswerInput value={value} onChange={onChange} disabled={answered || checking} placeholder={t("answer.placeholder")} />
+    <div
+      className={answered ? "rounded-2xl p-1.5" : ""}
+      style={
+        answered
+          ? {
+              backgroundColor: correct ? "var(--qmu-success-soft)" : "var(--qmu-danger-soft)",
+              border: `2px solid ${correct ? "var(--qmu-success-solid)" : "var(--qmu-danger-solid)"}`,
+            }
+          : undefined
+      }
+    >
+      <StudentMathAnswerInput
+        value={value}
+        onChange={onChange}
+        disabled={answered || checking}
+        placeholder={t("answer.placeholder")}
+      />
     </div>
   );
 }
