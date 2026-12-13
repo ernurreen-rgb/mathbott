@@ -10,6 +10,7 @@ from slowapi import Limiter
 from database import Database
 from dependencies import get_db, require_internal_identity
 from repositories.module_review_repository import ModuleReviewError
+from utils.cache import cache
 
 logger = logging.getLogger(__name__)
 
@@ -44,8 +45,12 @@ def setup_module_review_routes(app: FastAPI, db: Database, limiter: Limiter):
         db: Database = Depends(get_db),
     ):
         try:
-            return await db.module_review.submit_answer(
+            result = await db.module_review.submit_answer(
                 current_user["id"], mini_lesson_id, payload.task_id, payload.bank_task_id, payload.answer,
             )
+            user_email = current_user.get("email")
+            if user_email:
+                cache.invalidate_pattern(f"modules:map:{user_email}")
+            return result
         except ModuleReviewError as exc:
             raise HTTPException(status_code=_ERROR_STATUS.get(exc.kind, 400), detail=str(exc))

@@ -163,3 +163,40 @@ class ModulePageTests(PostgresTestCase):
         self.assertEqual(response.status_code, 200)
         # module, user, lesson gate, outline (3), progress (1), the legacy section (2): it does not grow with lessons.
         self.assertLessEqual(len(calls), 15, calls)
+
+    async def test_modules_map_reports_last_activity_per_module(self):
+        from utils.cache import cache
+
+        async with self.seed() as c:
+            await c.execute("INSERT INTO modules (id, name, sort_order) VALUES (2, 'Тригонометрия', 2)")
+            await c.execute("INSERT INTO sections (id, module_id, name, sort_order) VALUES (40, 2, 'Синус', 0)")
+            await c.execute("INSERT INTO lessons (id, section_id, title, lesson_number, sort_order) VALUES (401, 40, 'Сабақ 1', 1, 0)")
+            await c.execute("INSERT INTO mini_lessons (id, lesson_id, mini_index, title, sort_order) VALUES (4011, 401, 1, 'Мини 1', 0)")
+            await c.execute("INSERT INTO tasks (id, mini_lesson_id) VALUES (2001, 4011)")
+            # Student solved module 1 earlier, then attempted module 2 more recently (even wrong attempt counts).
+            await c.execute(
+                "INSERT INTO solutions (user_id, task_id, answer, is_correct, created_at) VALUES (?, 1001, '1', 1, '2026-12-12 10:00:00')",
+                (self.student["id"],),
+            )
+            await c.execute(
+                "INSERT INTO solutions (user_id, task_id, answer, is_correct, created_at) VALUES (?, 2001, 'wrong', 0, '2026-12-13 18:00:00')",
+                (self.student["id"],),
+            )
+            # Other user's newer solve in module 1 must not affect self.student's timestamps.
+            await c.execute(
+                "INSERT INTO solutions (user_id, task_id, answer, is_correct, created_at) VALUES (?, 1001, '1', 1, '2026-12-13 23:00:00')",
+                (self.other["id"],),
+            )
+            await c.execute(
+                "UPDATE user_progress SET updated_at = '2026-12-12 10:00:00', completed_at = '2026-12-12 10:00:00' WHERE user_id = ?",
+                (self.student["id"],),
+            )
+
+        cache.clear()
+        async with self._client() as client:
+            resp = await client.get("/api/modules/map", params={"email": STUDENT})
+        self.assertEqual(resp.status_code, 200, resp.text)
+        by_id = {m["id"]: m["progress"] for m in resp.json()}
+        self.assertEqual(by_id[1]["last_activity_at"], "2026-12-12 10:00:00")
+        self.assertEqual(by_id[2]["last_activity_at"], "2026-12-13 18:00:00")
+        self.assertGreater(by_id[2]["last_solution_id"], by_id[1]["last_solution_id"])

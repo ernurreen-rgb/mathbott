@@ -135,6 +135,36 @@ class H28ModulesMapBatchingTests(unittest.TestCase):
         self.assertEqual(sec_map[20]["completed_count"], 2)
         self.assertEqual(sec_map[20]["total"], 4)
 
+    def test_calculate_modules_map_progress_aggregates_last_activity_and_solution_id(self):
+        class FakeConn:
+            def execute(self, sql, params=()):
+                s = " ".join(sql.split())
+                if "FROM sections s" in s:
+                    return _FakeCursor([
+                        (10, 101, 1001, 2, 1, "2026-12-12 09:00:00", "2026-12-12 09:00:00", 15),
+                        (20, 201, 2001, 2, 0, None, "2026-12-13 18:00:00", 42),
+                    ])
+                return _FakeCursor([])
+
+        class DummyProgressRepo(ProgressRepository):
+            def __init__(self):
+                pass
+
+            @asynccontextmanager
+            async def _connection(self):
+                yield FakeConn()
+
+        mod_map, _ = asyncio.run(
+            DummyProgressRepo().calculate_modules_map_progress(
+                user_id=7,
+                sections_by_module={1: [{"id": 10}], 2: [{"id": 20}]},
+            )
+        )
+        self.assertEqual(mod_map[1]["last_activity_at"], "2026-12-12 09:00:00")
+        self.assertEqual(mod_map[1]["last_solution_id"], 15)
+        self.assertEqual(mod_map[2]["last_activity_at"], "2026-12-13 18:00:00")
+        self.assertEqual(mod_map[2]["last_solution_id"], 42)
+
 
 class H29AsyncImageDeletionTests(unittest.TestCase):
     def test_h29_delete_image_file_async_uses_to_thread(self):

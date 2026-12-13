@@ -83,6 +83,8 @@ export interface ModuleProgress {
   total_lessons?: number;
   completed_lessons?: number;
   progress: number;
+  last_activity_at?: string | null;
+  last_solution_id?: number | null;
 }
 
 

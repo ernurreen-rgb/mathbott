@@ -14,6 +14,7 @@ import MathText from "@/components/ui/MathText";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { dismissAnnouncement, getModulesMap } from "@/lib/api";
 import { readClosedAnnouncements, rememberClosedAnnouncement } from "@/lib/announcements";
+import { clampModulePercent, selectHeroModuleId } from "@/lib/modules-hero";
 import { resolveModuleVisual } from "@/lib/theme/qarqyn";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import type { Module } from "@/types";
@@ -22,11 +23,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import { tr } from "@/lib/i18n/translate";
 
 const DEBUG_UI = process.env.NEXT_PUBLIC_DEBUG_UI === "true";
-
-function clampPercent(progress?: number): number {
-  const n = Number.isFinite(progress) ? Number(progress) : 0;
-  return Math.max(0, Math.min(100, Math.round(n * 100)));
-}
 
 function ModuleCardSkeleton() {
   return (
@@ -91,24 +87,19 @@ export default function ModulesPage() {
     void fetchModules(email);
   }, [fetchModules, session?.user?.email, status]);
 
-  // Promote the current active module (first started & incomplete, or first incomplete if none started)
+  // Promote the most recently practiced incomplete module (or first incomplete for new learners)
   // to the hero card. It renders ONCE there so each module link is unique on the page.
   const { heroEntry, gridEntries } = useMemo(() => {
     const indexed = modules.map((mod, idx) => ({
       mod,
       idx,
       visual: resolveModuleVisual(mod.name, idx),
-      pct: clampPercent(mod.progress?.progress),
+      pct: clampModulePercent(mod.progress?.progress),
       done: Boolean(mod.progress?.completed),
     }));
 
-    if (indexed.length <= 1) {
-      return { heroEntry: null, gridEntries: indexed };
-    }
-
-    const activeInProgress = indexed.find((entry) => !entry.done && entry.pct > 0);
-    const firstIncomplete = indexed.find((entry) => !entry.done);
-    const hero = activeInProgress ?? firstIncomplete ?? null;
+    const heroId = selectHeroModuleId(modules);
+    const hero = heroId === null ? null : (indexed.find((entry) => entry.mod.id === heroId) ?? null);
 
     if (!hero) {
       return { heroEntry: null, gridEntries: indexed };
@@ -309,7 +300,7 @@ export default function ModulesPage() {
                     </div>
 
                     <span className="qmu-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 text-sm shrink-0 w-full sm:w-auto">
-                      {heroEntry.pct > 0 ? t("mreview.continue") : t("journey.start")}
+                      {heroEntry.pct > 0 || Boolean(heroEntry.mod.progress?.last_activity_at) ? t("mreview.continue") : t("journey.start")}
                       <Icon name="arrowRight" size={16} />
                     </span>
                   </div>

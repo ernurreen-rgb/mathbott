@@ -4,10 +4,28 @@ Progress repository for user progress tracking
 import storage as db_driver
 import json
 import logging
-from typing import Dict, Any, List
+from datetime import datetime
+from typing import Dict, Any, List, Optional
 from .base import BaseRepository
 
 logger = logging.getLogger(__name__)
+
+
+def _normalize_activity_ts(value: Any) -> Optional[str]:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
+    cleaned = str(value).strip()
+    return cleaned or None
+
+
+def _max_activity_ts(left: Optional[str], right: Optional[str]) -> Optional[str]:
+    if not left:
+        return right
+    if not right:
+        return left
+    return left if left >= right else right
 
 
 class ProgressRepository(BaseRepository):
@@ -362,34 +380,75 @@ class ProgressRepository(BaseRepository):
         ]
         if not all_section_ids:
             module_map = {
-                int(mid): {"completed": False, "total_sections": 0, "completed_sections": 0, "progress": 0.0}
+                int(mid): {
+                    "completed": False,
+                    "total_sections": 0,
+                    "completed_sections": 0,
+                    "progress": 0.0,
+                    "last_activity_at": None,
+                    "last_solution_id": None,
+                }
                 for mid in sections_by_module
             }
             return module_map, {}
 
         placeholders = ",".join("?" * len(all_section_ids))
+        activity_subquery = """
+            SELECT task_id,
+                   MAX(created_at) AS last_at,
+                   MAX(sol_id) AS last_id
+            FROM (
+                SELECT task_id, created_at, id AS sol_id
+                FROM solutions
+                WHERE user_id = ?
+                UNION ALL
+                SELECT task_id, created_at, CAST(NULL AS BIGINT) AS sol_id
+                FROM module_review_attempts
+                WHERE user_id = ?
+            ) act
+            GROUP BY task_id
+        """
+        section_last_activity: Dict[int, Optional[str]] = {}
+        section_last_solution_id: Dict[int, int] = {}
         async with self._connection() as db:
             async with db.execute(
                 f"""
                 SELECT s.id, l.id, ml.id,
                        COUNT(t.id),
-                       COUNT(t.id) FILTER (WHERE up.status = 'completed')
+                       COUNT(t.id) FILTER (WHERE up.status = 'completed'),
+                       MAX(COALESCE(up.updated_at, up.completed_at)),
+                       MAX(act.last_at),
+                       MAX(act.last_id)
                 FROM sections s
                 LEFT JOIN lessons l ON l.section_id = s.id
                 LEFT JOIN mini_lessons ml ON ml.lesson_id = l.id
                 LEFT JOIN tasks t ON t.mini_lesson_id = ml.id AND t.deleted_at IS NULL
                 LEFT JOIN user_progress up ON up.task_id = t.id AND up.user_id = ?
+                LEFT JOIN ({activity_subquery}) act ON act.task_id = t.id
                 WHERE s.id IN ({placeholders})
                 GROUP BY s.id, l.id, ml.id
                 """,
-                (user_id, *all_section_ids),
+                (user_id, user_id, user_id, *all_section_ids),
             ) as cursor:
                 rows = await cursor.fetchall()
 
         section_lessons: Dict[int, set[int]] = {sid: set() for sid in all_section_ids}
         lesson_minis: Dict[int, List[bool]] = {}
-        for section_id, lesson_id, mini_id, total, completed_count in rows:
+        for row in rows:
+            section_id, lesson_id, mini_id, total, completed_count = row[:5]
+            up_last_at = row[5] if len(row) > 5 else None
+            sol_last_at = row[6] if len(row) > 6 else None
+            sol_last_id = row[7] if len(row) > 7 else None
             sid = int(section_id)
+            for ts_raw in (up_last_at, sol_last_at):
+                ts_val = _normalize_activity_ts(ts_raw)
+                if ts_val:
+                    section_last_activity[sid] = _max_activity_ts(section_last_activity.get(sid), ts_val)
+            if sol_last_id is not None:
+                sol_id = int(sol_last_id)
+                prev_sol = section_last_solution_id.get(sid)
+                if prev_sol is None or sol_id > prev_sol:
+                    section_last_solution_id[sid] = sol_id
             if lesson_id is None:
                 continue
             lid = int(lesson_id)
@@ -415,16 +474,33 @@ class ProgressRepository(BaseRepository):
                     f"""
                     SELECT t.section_id,
                            COUNT(t.id) AS total,
-                           COUNT(t.id) FILTER (WHERE up.status = 'completed') AS completed_count
+                           COUNT(t.id) FILTER (WHERE up.status = 'completed') AS completed_count,
+                           MAX(COALESCE(up.updated_at, up.completed_at)) AS up_last_at,
+                           MAX(act.last_at) AS sol_last_at,
+                           MAX(act.last_id) AS sol_last_id
                     FROM tasks t
                     LEFT JOIN user_progress up ON up.task_id = t.id AND up.user_id = ?
+                    LEFT JOIN ({activity_subquery}) act ON act.task_id = t.id
                     WHERE t.section_id IN ({leg_placeholders}) AND t.deleted_at IS NULL
                     GROUP BY t.section_id
                     """,
-                    (user_id, *legacy_section_ids),
+                    (user_id, user_id, user_id, *legacy_section_ids),
                 ) as cursor:
                     for r in await cursor.fetchall():
-                        legacy_counts[int(r[0])] = (int(r[1] or 0), int(r[2] or 0))
+                        leg_sid = int(r[0])
+                        legacy_counts[leg_sid] = (int(r[1] or 0), int(r[2] or 0))
+                        for idx_ts in (3, 4):
+                            if len(r) > idx_ts:
+                                leg_ts = _normalize_activity_ts(r[idx_ts])
+                                if leg_ts:
+                                    section_last_activity[leg_sid] = _max_activity_ts(
+                                        section_last_activity.get(leg_sid), leg_ts
+                                    )
+                        if len(r) > 5 and r[5] is not None:
+                            sol_id = int(r[5])
+                            prev_sol = section_last_solution_id.get(leg_sid)
+                            if prev_sol is None or sol_id > prev_sol:
+                                section_last_solution_id[leg_sid] = sol_id
 
         section_progress_map: Dict[int, Dict[str, Any]] = {}
         for sid in all_section_ids:
@@ -468,13 +544,22 @@ class ProgressRepository(BaseRepository):
                     "total_sections": 0,
                     "completed_sections": 0,
                     "progress": 0.0,
+                    "last_activity_at": None,
+                    "last_solution_id": None,
                 }
                 continue
             total_lessons = 0
             completed_lessons = 0
             completed_sections = 0
+            module_last_activity: Optional[str] = None
+            module_last_solution_id: Optional[int] = None
             for section in sections:
-                lids = section_lessons.get(int(section["id"]), set())
+                sec_id = int(section["id"])
+                module_last_activity = _max_activity_ts(module_last_activity, section_last_activity.get(sec_id))
+                sec_sol_id = section_last_solution_id.get(sec_id)
+                if sec_sol_id is not None and (module_last_solution_id is None or sec_sol_id > module_last_solution_id):
+                    module_last_solution_id = sec_sol_id
+                lids = section_lessons.get(sec_id, set())
                 if not lids:
                     continue
                 sec_total = len(lids)
@@ -490,6 +575,8 @@ class ProgressRepository(BaseRepository):
                 "total_lessons": total_lessons,
                 "completed_lessons": completed_lessons,
                 "progress": completed_lessons / total_lessons if total_lessons > 0 else 0.0,
+                "last_activity_at": module_last_activity,
+                "last_solution_id": module_last_solution_id,
             }
         return module_progress_map, section_progress_map
 
