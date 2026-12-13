@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
+import QuizNavFrame from "@/components/quiz/QuizNavFrame";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { getQuizProgress, getUserQuizHistory } from "@/lib/api/quizzes";
 import { listQuizPlayers, listSessionGuestQuizPlayers, saveQuizPlayer } from "@/lib/quiz-player-storage";
@@ -27,7 +28,7 @@ type HistoryItem = {
   quizId?: number;
 };
 
-export default function QuizHistoryPage() {
+function QuizHistory() {
   const { data: session, status } = useSession();
   const { t } = useI18n();
   const email = session?.user?.email?.toLowerCase();
@@ -261,5 +262,13 @@ export default function QuizHistoryPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function QuizHistoryPage() {
+  return (
+    <QuizNavFrame>
+      <QuizHistory />
+    </QuizNavFrame>
   );
 }

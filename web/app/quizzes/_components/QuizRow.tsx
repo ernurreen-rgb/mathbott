@@ -163,7 +163,7 @@ export default function QuizRow({
                 type="button"
                 onClick={() => onPickTopic(quiz.topic!)}
                 title={t("catalog.topicQuizzes")}
-                className="relative z-10 max-w-full truncate font-bold hover:underline text-qmu-brand-ink"
+                className="relative z-10 -my-1 max-w-full truncate py-1 font-bold hover:underline text-qmu-brand-ink"
               >
                 {quiz.topic}
               </button>

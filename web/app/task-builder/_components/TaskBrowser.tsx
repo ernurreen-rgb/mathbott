@@ -495,7 +495,7 @@ export default function TaskBrowser({
                       }}
                       aria-pressed={active}
                       aria-label={t("constructor.filterBySourceAria", { source: name })}
-                      className={`rounded-lg border px-2 py-0.5 font-bold transition-colors ${
+                      className={`rounded-lg border px-2.5 py-1 font-bold transition-colors ${
                         active
                           ? "border-qmu-warm-solid bg-qmu-warm-solid text-white"
                           : "border-qmu-warm-line bg-qmu-warm-soft text-qmu-warm hover:border-qmu-warm-solid"
@@ -521,7 +521,7 @@ export default function TaskBrowser({
                         setExcludedTopics(next.excluded);
                       }}
                       aria-pressed={active}
-                      className={`rounded-lg border px-2 py-0.5 font-bold transition-colors ${
+                      className={`rounded-lg border px-2.5 py-1 font-bold transition-colors ${
                         active
                           ? "border-qmu-brand bg-qmu-brand text-white"
                           : "border-qmu-brand-line bg-qmu-brand-soft text-qmu-brand-ink hover:border-qmu-brand"

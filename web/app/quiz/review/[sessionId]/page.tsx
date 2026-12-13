@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import QuizResultReview from "@/components/quiz/QuizResultReview";
+import QuizNavFrame from "@/components/quiz/QuizNavFrame";
 import Icon from "@/components/ui/Icon";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -34,21 +35,23 @@ function Review() {
 export default function ReviewPage() {
   const { t } = useI18n();
   return (
-    <Suspense
-      fallback={
-        <div className="qmu-page flex min-h-screen items-center justify-center p-4">
-          <div role="status" aria-label={t("common.loading")} className="flex flex-col items-center gap-3">
-            <div
-              className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
-            />
-            <span className="text-sm font-bold text-qmu-muted">
-              {t("common.loading")}
-            </span>
+    <QuizNavFrame>
+      <Suspense
+        fallback={
+          <div className="qmu-page flex min-h-screen items-center justify-center p-4">
+            <div role="status" aria-label={t("common.loading")} className="flex flex-col items-center gap-3">
+              <div
+                className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
+              />
+              <span className="text-sm font-bold text-qmu-muted">
+                {t("common.loading")}
+              </span>
+            </div>
           </div>
-        </div>
-      }
-    >
-      <Review />
-    </Suspense>
+        }
+      >
+        <Review />
+      </Suspense>
+    </QuizNavFrame>
   );
 }

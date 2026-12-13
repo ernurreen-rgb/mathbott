@@ -290,7 +290,7 @@ function JoinForm() {
             <div className="mt-4 text-center">
               <Link
                 href="/quizzes"
-                className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline text-qmu-muted"
+                className="inline-flex items-center gap-1.5 py-1.5 text-xs font-bold hover:underline text-qmu-muted"
               >
                 <Icon name="arrowLeft" size={14} />
                 <span>{t("join.backToCatalog")}</span>

@@ -651,7 +651,7 @@ function QuizzesCatalog() {
                     setOpenMenuId(null);
                     setSelected(new Set());
                   }}
-                  className="inline-flex items-center gap-1 font-bold hover:underline text-qmu-brand-ink"
+                  className="-my-1 inline-flex items-center gap-1 py-1 font-bold hover:underline text-qmu-brand-ink"
                 >
                   <Icon name="checkCircle" className="h-3.5 w-3.5" />
                   {t("catalog.selectSeveral")}

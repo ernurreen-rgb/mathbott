@@ -460,9 +460,10 @@ export default function QuizEditor({
             <Icon name="arrowLeft" className="w-5 h-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="qmu-display text-sm sm:text-lg font-extrabold text-qmu-fg flex items-center gap-2 truncate">
+            {/* On a phone the title wraps to a second line next to the long save button instead of losing letters. */}
+            <h1 className="qmu-display text-sm leading-tight sm:text-lg font-extrabold text-qmu-fg flex items-center gap-2 sm:truncate">
               <span className="hidden sm:inline-block w-2.5 h-2.5 rounded-full bg-qmu-brand shrink-0" />
-              <span className="truncate">{isEditMode ? t("editor.titleEdit") : t("editor.titleNew")}</span>
+              <span className="sm:truncate">{isEditMode ? t("editor.titleEdit") : t("editor.titleNew")}</span>
             </h1>
           </div>
         </div>
@@ -558,25 +559,24 @@ export default function QuizEditor({
                 </datalist>
               </div>
             </div>
-            <p className="mt-1.5 text-[10px] leading-tight font-semibold text-qmu-muted">
+            <p className="mt-1.5 text-xs leading-snug font-semibold text-qmu-muted">
               {t("editor.catalogHint")}
             </p>
 
-            <div className="mt-4 pt-3 border-t border-qmu-border">
-              <label className="text-xs font-bold text-qmu-fg-2 block mb-2">
+            {/* Native radios inside labels: one control per option, arrow keys move between them. */}
+            <fieldset className="mt-4 pt-3 border-t border-qmu-border">
+              <legend className="float-left w-full text-xs font-bold text-qmu-fg-2 mb-2">
                 {t("editor.privacy")}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPublic(false)}
-                  className={`p-2.5 rounded-xl border-2 text-left transition-colors flex flex-col gap-1 ${
+              </legend>
+              <div className="clear-left grid grid-cols-2 gap-2">
+                <label
+                  className={`cursor-pointer p-2.5 rounded-xl border-2 text-left transition-colors flex flex-col gap-1 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-qmu-brand-line ${
                     !isPublic
                       ? "bg-qmu-warm-soft border-qmu-warm-solid text-qmu-warm"
                       : "bg-qmu-surface border-qmu-border hover:border-qmu-border-strong text-qmu-fg-2"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
+                  <span className="flex items-center justify-between gap-1">
                     <span className="qmu-display text-xs font-bold flex items-center gap-1.5">
                       <Icon name="lock" className="w-3.5 h-3.5" />
                       <span>{t("catalog.private")}</span>
@@ -584,26 +584,25 @@ export default function QuizEditor({
                     <input
                       type="radio"
                       name="quiz_privacy"
+                      value="private"
                       checked={!isPublic}
                       onChange={() => setIsPublic(false)}
-                      className="w-3.5 h-3.5 accent-qmu-warm-solid"
+                      className="h-4 w-4 shrink-0 accent-qmu-warm-solid focus-visible:outline-none"
                     />
-                  </div>
-                  <span className="text-[10px] leading-tight text-qmu-muted">
+                  </span>
+                  <span className="text-xs leading-snug text-qmu-muted">
                     {t("editor.privateHint")}
                   </span>
-                </button>
+                </label>
 
-                <button
-                  type="button"
-                  onClick={() => setIsPublic(true)}
-                  className={`p-2.5 rounded-xl border-2 text-left transition-colors flex flex-col gap-1 ${
+                <label
+                  className={`cursor-pointer p-2.5 rounded-xl border-2 text-left transition-colors flex flex-col gap-1 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-qmu-brand-line ${
                     isPublic
                       ? "bg-qmu-brand-soft border-qmu-brand text-qmu-brand-ink"
                       : "bg-qmu-surface border-qmu-border hover:border-qmu-border-strong text-qmu-fg-2"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
+                  <span className="flex items-center justify-between gap-1">
                     <span className="qmu-display text-xs font-bold flex items-center gap-1.5">
                       <Icon name="globe" className="w-3.5 h-3.5" />
                       <span>{t("catalog.public")}</span>
@@ -611,17 +610,18 @@ export default function QuizEditor({
                     <input
                       type="radio"
                       name="quiz_privacy"
+                      value="public"
                       checked={isPublic}
                       onChange={() => setIsPublic(true)}
-                      className="w-3.5 h-3.5 accent-qmu-brand"
+                      className="h-4 w-4 shrink-0 accent-qmu-brand focus-visible:outline-none"
                     />
-                  </div>
-                  <span className="text-[10px] leading-tight text-qmu-muted">
+                  </span>
+                  <span className="text-xs leading-snug text-qmu-muted">
                     {t("editor.publicHint")}
                   </span>
-                </button>
+                </label>
               </div>
-            </div>
+            </fieldset>
           </div>
 
           {/* Question cards list */}
@@ -708,9 +708,9 @@ export default function QuizEditor({
                               moveQuestion(idx, idx - 1);
                             }}
                             title={t("editor.moveUp")}
-                            className="p-1 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft disabled:opacity-25 rounded-lg transition-colors"
+                            className="p-2 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft disabled:opacity-25 rounded-lg transition-colors"
                           >
-                            <Icon name="chevronUp" className="w-3.5 h-3.5" />
+                            <Icon name="chevronUp" className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
@@ -720,9 +720,9 @@ export default function QuizEditor({
                               moveQuestion(idx, idx + 1);
                             }}
                             title={t("editor.moveDown")}
-                            className="p-1 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft disabled:opacity-25 rounded-lg transition-colors"
+                            className="p-2 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft disabled:opacity-25 rounded-lg transition-colors"
                           >
-                            <Icon name="chevronDown" className="w-3.5 h-3.5" />
+                            <Icon name="chevronDown" className="w-4 h-4" />
                           </button>
                         </>
                       )}
@@ -733,9 +733,9 @@ export default function QuizEditor({
                           duplicateQuestion(idx);
                         }}
                         title={t("editor.duplicate")}
-                        className="p-1 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft rounded-lg transition-colors"
+                        className="p-2 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft rounded-lg transition-colors"
                       >
-                        <Icon name="copy" className="w-3.5 h-3.5" />
+                        <Icon name="copy" className="w-4 h-4" />
                       </button>
                       {questions.length > 1 && (
                         <button
@@ -745,9 +745,9 @@ export default function QuizEditor({
                             removeQuestion(idx);
                           }}
                           title={t("catalog.delete")}
-                          className="p-1 text-qmu-muted hover:text-qmu-danger hover:bg-qmu-danger-soft rounded-lg transition-colors"
+                          className="p-2 text-qmu-muted hover:text-qmu-danger hover:bg-qmu-danger-soft rounded-lg transition-colors"
                         >
-                          <Icon name="trash" className="w-3.5 h-3.5" />
+                          <Icon name="trash" className="w-4 h-4" />
                         </button>
                       )}
                     </div>

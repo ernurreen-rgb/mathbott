@@ -37,6 +37,10 @@ function hasCustomAuthHeaders(headers?: HeadersInit): boolean {
 
 export { apiPath } from "./api-path";
 
+// Admin requests keep the server's own wording; students get a plain message to retry, since
+// server failures ("An internal server error occurred") and dev hints (port 8000) mean nothing to them.
+const isAdminRequest = (url: string): boolean => /\/admin(\/|\?|$)/.test(url);
+
 export async function fetchWithErrorHandling<T>(
   url: string,
   requestOptions?: RequestInit & { timeoutMs?: number; preserveGetCache?: boolean }
@@ -107,6 +111,11 @@ export async function fetchWithErrorHandling<T>(
       }
 
       if (!response.ok) {
+        if (response.status >= 500 && !isAdminRequest(url)) {
+          debugLog("Server error:", response.status, responseText.substring(0, 200));
+          return { data: null, error: tr("api.serverBusy", { status: response.status }), status: response.status };
+        }
+
         let errorData: any = null;
         try {
           if (isJson && responseText.trim()) {
@@ -218,7 +227,7 @@ export async function fetchWithErrorHandling<T>(
       ) {
         return {
           data: null,
-          error: tr("api.unreachable", { url: API_URL }),
+          error: isAdminRequest(url) ? tr("api.unreachable", { url: API_URL }) : tr("api.offline"),
         };
       }
       return { data: null, error: errorMessage };

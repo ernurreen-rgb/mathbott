@@ -336,7 +336,7 @@ export default function QuizDetailPage({ params }: PageProps) {
         <div className="mb-5 flex items-center gap-2 text-xs sm:text-sm font-bold text-qmu-muted">
           <Link
             href="/quizzes"
-            className="inline-flex items-center gap-1 hover:underline text-qmu-brand-ink"
+            className="-my-1 inline-flex items-center gap-1 py-1 hover:underline text-qmu-brand-ink"
           >
             <Icon name="arrowLeft" size={14} />
             {t("nav.quizzes")}
@@ -377,7 +377,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                 {quiz.grade && (
                   <Link
                     href={`/quizzes?grade=${quiz.grade}`}
-                    className="qmu-display rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-opacity hover:opacity-85 bg-qmu-brand-soft text-qmu-brand-ink border-[1.5px] border-qmu-brand-line"
+                    className="qmu-display rounded-full px-2.5 py-1 text-xs font-extrabold transition-opacity hover:opacity-85 bg-qmu-brand-soft text-qmu-brand-ink border-[1.5px] border-qmu-brand-line"
                   >
                     {t("catalog.gradeN", { n: quiz.grade })}
                   </Link>
@@ -385,7 +385,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                 {quiz.topic && (
                   <Link
                     href={`/quizzes?topic=${encodeURIComponent(quiz.topic)}`}
-                    className="qmu-display rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-opacity hover:opacity-85 bg-qmu-surface-2 text-qmu-fg-2 border-[1.5px] border-qmu-border"
+                    className="qmu-display rounded-full px-2.5 py-1 text-xs font-extrabold transition-opacity hover:opacity-85 bg-qmu-surface-2 text-qmu-fg-2 border-[1.5px] border-qmu-border"
                     title={t("catalog.topicQuizzes")}
                   >
                     {quiz.topic}

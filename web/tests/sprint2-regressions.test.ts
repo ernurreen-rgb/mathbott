@@ -101,3 +101,49 @@ describe("Sprint 2 frontend regressions", () => {
     expect(formatCsvCell("Normal text")).toBe("Normal text");
   });
 });
+
+describe("Plain error messages for students", () => {
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    clearApiGetCache();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    clearApiGetCache();
+    vi.restoreAllMocks();
+  });
+
+  const serverError = () =>
+    vi.fn(async () =>
+      new Response(JSON.stringify({ detail: "An internal server error occurred" }), {
+        status: 500,
+        headers: { "content-type": "application/json" },
+      })
+    ) as unknown as typeof fetch;
+
+  it("hides the server's English detail on a 5xx for student requests", async () => {
+    globalThis.fetch = serverError();
+    const result = await fetchWithErrorHandling("/api/backend/lessons/39");
+    expect(result.status).toBe(500);
+    expect(result.error).not.toContain("internal server error");
+    expect(result.error).toContain("500");
+  });
+
+  it("keeps the server's detail for admin requests", async () => {
+    globalThis.fetch = serverError();
+    const result = await fetchWithErrorHandling("/api/backend/admin/reports");
+    expect(result.error).toBe("An internal server error occurred");
+  });
+
+  it("does not show the developer port hint when the network is down", async () => {
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    }) as unknown as typeof fetch;
+    const result = await fetchWithErrorHandling("/api/backend/modules/map");
+    expect(result.error).not.toContain("8000");
+    const admin = await fetchWithErrorHandling("/api/backend/admin/ops");
+    expect(admin.error).toContain("8000");
+  });
+});
