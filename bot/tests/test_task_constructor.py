@@ -237,6 +237,12 @@ class TaskConstructorTests(PostgresTestCase):
             other = await client.post("/api/constructor/collections", params={"email": "student@example.test"},
                                       json={"title": "Менің жинағым"})
             self.assertEqual(other.status_code, 200)
+            # A deleted collection frees its place.
+            first = (await self.db.task_collections.list_for_user(self.owner["id"]))[-1]
+            await self.db.task_collections.delete(first["id"], self.owner["id"])
+            again = await client.post("/api/constructor/collections", params={"email": "teacher@example.test"},
+                                      json={"title": "Тағы біреу"})
+            self.assertEqual(again.status_code, 200)
 
     async def test_background_images_replace_and_clean_up_their_files(self):
         teacher, student = {"email": "teacher@example.test"}, {"email": "student@example.test"}

@@ -5,8 +5,8 @@ import type { StatisticsConstructor } from "@/types";
 import styles from "../Statistics.module.css";
 import { BucketChart, type ChartRow } from "./charts";
 import {
-  BUCKET_NAMES, bucketLabel, bucketTitle, describeDelta, DIFFICULTY_LABELS, formatAgo, formatDateTime, formatNumber, formatPercent,
-  previousPeriodLabel,
+  BUCKET_NAMES, bucketLabel, bucketTitle, describeDelta, DIFFICULTY_LABELS, formatAgo, formatDate, formatDateTime, formatNumber,
+  formatPercent, previousPeriodLabel,
 } from "./format";
 import { VIZ } from "./palette";
 import { Card, Empty, Meter, ShareBar, StatTile } from "./primitives";
@@ -28,13 +28,18 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
   const coverage = summary.bank_tasks_total ? summary.unique_bank_tasks / summary.bank_tasks_total : null;
   const fontMax = Math.max(1, ...data.by_font.map((row) => row.collections));
   const topicMax = Math.max(1, ...data.by_topic.map((row) => row.collections));
+  // Admins mostly try the constructor out; say so when their clicks outweigh everyone else's.
+  const adminHeavy = summary.admin_downloads * 2 > summary.downloads.value
+    || summary.admin_collections_created * 2 > summary.collections_created.value;
+  const showLaunch = !data.comparable && period.previous_start !== null && data.launched_on !== null;
 
   return <>
     <div className={styles.tiles}>
       <StatTile label="Жаңа жинақтар" value={formatNumber(summary.collections_created.value)}
         hint="Осы кезеңде құрастырғышта жасалған жинақтар."
         delta={describeDelta(summary.collections_created, "count")} comparedWith={comparedWith}
-        note={<span>Барлығы сақталған: {formatNumber(summary.collections_total)}</span>} />
+        note={<span>Сақталған: {formatNumber(summary.collections_total)}
+          {summary.collections_deleted ? ` · жойылған: ${formatNumber(summary.collections_deleted)}` : ""}</span>} />
       <StatTile label="Белсенді авторлар" value={formatNumber(summary.active_authors.value)}
         hint="Осы кезеңде жинақ жасаған, өзгерткен немесе жүктеп алған пайдаланушылар."
         delta={describeDelta(summary.active_authors, "count")} comparedWith={comparedWith}
@@ -48,9 +53,10 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
         meter={summary.with_answers_share}
         note={<span>{formatNumber(summary.downloads_with_answers)} / {formatNumber(summary.downloads.value)} жүктеу</span>} />
       <StatTile label="Жинақтағы есептер" value={formatNumber(summary.tasks_in_collections)}
-        hint="Сақталған жинақтардағы барлық есеп (өшірілген есептер есептелмейді)."
-        note={<span>Орташа: {summary.avg_tasks_per_collection === null ? "—" : String(summary.avg_tasks_per_collection).replace(".", ",")} есеп
-          · бос жинақ: {formatNumber(summary.empty_collections)}</span>} />
+        hint="Сақталған жинақтардағы барлық есеп (өшірілген есептер есептелмейді). Медиана — әдеттегі жинақтың көлемі: бір үлкен жинақ оны бұрмаламайды."
+        note={<span>Медиана: {formatNumber(summary.median_tasks_per_collection)} есеп
+          · ең үлкені: {formatNumber(summary.max_tasks_per_collection)}
+          {summary.empty_collections ? ` · бос: ${formatNumber(summary.empty_collections)}` : ""}</span>} />
       <StatTile label="Банктің қамтылуы" value={formatPercent(coverage, 1)}
         hint="Кемінде бір жинаққа алынған банк есептерінің үлесі."
         meter={coverage}
@@ -59,6 +65,18 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
 
     {!data.download_tracking_enabled && (
       <p className={styles.note}>Жүктеулер әлі есепке алынбайды: дерекқорға 0024 миграциясы қолданылмаған.</p>
+    )}
+    {adminHeavy && (
+      <p className={styles.note}>
+        Бұл кезеңде жүктеулердің {formatNumber(summary.admin_downloads)}/{formatNumber(summary.downloads.value)} және
+        жаңа жинақтардың {formatNumber(summary.admin_collections_created)}/{formatNumber(summary.collections_created.value)} әкімшілерге тиесілі.
+        Мұғалімдер мен оқушылардың өз белсенділігін көру үшін «Әкімшілерсіз» белгісін қойыңыз.
+      </p>
+    )}
+    {showLaunch && (
+      <p className={styles.note}>
+        Құрастырғышты алғаш {formatDate(`${data.launched_on}T00:00:00`)} пайдаланған: алдыңғы кезеңде ол әлі болмаған, сондықтан өсу көрсетілмейді.
+      </p>
     )}
 
     <div className={`${styles.row} ${styles.rowWide}`}>
@@ -105,7 +123,7 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
                   <tr key={author.user_id}>
                     <td>
                       <div className={styles.cellMain}>
-                        {author.nickname || `#${author.user_id}`}
+                        {author.nickname || <span className={styles.muted}>Никнеймі жоқ · #{author.user_id}</span>}
                         {author.is_admin && <span className={styles.badge} style={{ marginLeft: 6 }}>Әкімші</span>}
                       </div>
                       {data.emails_visible && author.email && <div className={styles.cellSub}>{author.email}</div>}
@@ -125,22 +143,32 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
           </div>
         )}
       </Card>
-      <Card title="Тақырыптар" hint="Қай тақырыптың есептері жинақтарға жиі алынады: тақырыбы бар есеп кездесетін жинақтар саны.">
+      <Card title="Тақырыптар"
+        hint="Қай бөлімнің есептері жинақтарға жиі алынады. Әр есеп өз бөлімінде бір рет саналады (Алгебра › Логарифм › …), астында — сол бөлімнің жиі алынатын тармақтары.">
         {!data.by_topic.length ? <Empty>Жинақтарда әзірге есеп жоқ.</Empty> : (
           <div className={styles.list}>
             {data.by_topic.map((row) => (
-              <Meter key={row.topic || "none"} name={row.topic || "Тақырыпсыз"} share={row.collections / topicMax}
-                figure={`${formatNumber(row.collections)} жинақ`} note={`${formatNumber(row.tasks)} есеп · ${formatPercent(row.share)}`} />
+              <div key={row.topic || "none"}>
+                <Meter name={row.topic ? (row.parent ? `${row.parent} › ${row.topic}` : row.topic) : "Тақырыпсыз"}
+                  share={row.collections / topicMax} figure={`${formatNumber(row.collections)} жинақ`}
+                  note={`${formatNumber(row.tasks)} есеп · ${formatPercent(row.share)}`} />
+                {row.subtopics.length > 0 && (
+                  <div className={styles.cellSub} style={{ marginTop: 2 }}>
+                    {row.subtopics.map((sub) => `${sub.topic} ${formatNumber(sub.tasks)}`).join(" · ")}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         )}
       </Card>
     </div>
 
-    <Card title="Жиі алынатын есептер" hint="Ең көп жинаққа алынған банк есептері (алғашқы 100).">
-      {!data.popular_tasks.length ? <Empty>Жинақтарда әзірге есеп жоқ.</Empty> : (
+    <Card title="Жиі алынатын есептер"
+      hint="Кемінде екі жинаққа алынған банк есептері: алдымен әртүрлі авторлар таңдағандары.">
+      {!data.popular_tasks.length ? <Empty>Әзірге бірде-бір есеп екі жинаққа алынбаған.</Empty> : (
         <div className={styles.tableWrap}>
-          <table className={styles.table} style={{ minWidth: 720 }}>
+          <table className={styles.table} style={{ minWidth: 560 }}>
             <thead><tr>
               <th>Есеп</th><th>Деңгей</th><th className={styles.num}>Жинақ</th><th className={styles.num}>Автор</th>
             </tr></thead>
@@ -170,7 +198,7 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
       )}
     </Card>
 
-    <Card title="Соңғы жинақтар" hint="Осы кезеңде жасалған, өзгерген немесе жүктелген жинақтар.">
+    <Card title="Соңғы жинақтар" hint="Осы кезеңде жасалған, өзгерген, жойылған немесе жүктелген жинақтар.">
       {!data.recent_collections.length ? <Empty>Бұл кезеңде жинақпен ешкім жұмыс істемеген.</Empty> : (
         <div className={styles.tableWrap}>
           <table className={styles.table} style={{ minWidth: 820 }}>
@@ -188,11 +216,16 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
                 return (
                   <tr key={collection.collection_id}>
                     <td>
-                      <div className={styles.cellMain}>{collection.title}</div>
+                      <div className={styles.cellMain}>
+                        {collection.title}
+                        {collection.deleted_at && (
+                          <span className={styles.badge} style={{ marginLeft: 6 }} title={formatDateTime(collection.deleted_at)}>жойылған</span>
+                        )}
+                      </div>
                       {collection.header_text && <div className={styles.cellSub}>{collection.header_text}</div>}
                     </td>
                     <td>
-                      {collection.nickname || `#${collection.user_id}`}
+                      {collection.nickname || <span className={styles.muted}>Никнеймі жоқ · #{collection.user_id}</span>}
                       {data.emails_visible && collection.email && <div className={styles.cellSub}>{collection.email}</div>}
                     </td>
                     <td className={styles.num}>{formatNumber(collection.task_count)}</td>
@@ -210,6 +243,12 @@ export default function TaskBuilderTab({ data }: { data: StatisticsConstructor }
             </tbody>
           </table>
         </div>
+      )}
+      {summary.orphan_downloads > 0 && (
+        <p className={styles.cellSub} style={{ marginTop: 8 }}>
+          Тағы {formatNumber(summary.orphan_downloads)} жүктеу бұрын біржола жойылған жинақтардан: олар жоғарғы «Жүктеулер»
+          санына кіреді, бірақ кестеде жоқ.
+        </p>
       )}
     </Card>
   </>;

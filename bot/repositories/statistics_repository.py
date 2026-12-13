@@ -153,7 +153,7 @@ def _ratio(part: float, whole: float) -> Optional[float]:
 
 
 def _preview(value: Optional[str], limit: int = 160) -> str:
-    text = " ".join((value or "").split())
+    text = " ".join((value or "").replace("**", "").split())
     return text if len(text) <= limit else f"{text[:limit]}..."
 
 
@@ -521,7 +521,7 @@ class StatisticsRepository(BaseRepository):
                     (SELECT COUNT(*) FROM reports WHERE status = 'pending'),
                     (SELECT COUNT(*) FROM trial_test_reports WHERE status = 'pending'),
                     (SELECT COUNT(*) FROM users WHERE last_active >= ?{users_admins}),
-                    (SELECT COUNT(*) FROM task_collections WHERE TRUE{answers_admins})
+                    (SELECT COUNT(*) FROM task_collections WHERE deleted_at IS NULL{answers_admins})
             """, (online_since,)))[0]
 
         current = activity.totals(window.start, window.today)
@@ -664,7 +664,7 @@ class StatisticsRepository(BaseRepository):
             collection_rows = await self._rows(db, f"""
                 SELECT user_id, COUNT(*), COALESCE(SUM(jsonb_array_length(task_ids)), 0)
                 FROM task_collections
-                WHERE TRUE{_without_admins("user_id", exclude_admins)}
+                WHERE deleted_at IS NULL{_without_admins("user_id", exclude_admins)}
                 GROUP BY user_id
             """)
             download_rows = await self._rows(db, f"""
@@ -872,7 +872,7 @@ class StatisticsRepository(BaseRepository):
                 db,
                 """SELECT id, title, jsonb_array_length(task_ids), pptx_font, updated_at
                    FROM task_collections
-                   WHERE user_id = ?
+                   WHERE user_id = ? AND deleted_at IS NULL
                    ORDER BY updated_at DESC, id DESC
                    LIMIT 10""",
                 (user_id,),
@@ -1545,7 +1545,8 @@ class StatisticsRepository(BaseRepository):
                        tc.title_image, tc.background_image,
                        tc.created_at, tc.updated_at,
                        {window.local_day("tc.created_at")},
-                       {window.local_day("tc.updated_at")}
+                       {window.local_day("tc.updated_at")},
+                       tc.deleted_at, {window.local_day("tc.deleted_at")}
                 FROM task_collections tc
                 LEFT JOIN users u ON u.id = tc.user_id
                 WHERE TRUE{tc_admins}
@@ -1556,6 +1557,20 @@ class StatisticsRepository(BaseRepository):
                 FROM bank_tasks bt
                 WHERE bt.deleted_at IS NULL AND {NOT_DRAFT_TWIN_SQL}
             """))[0][0])
+            topic_tree = {
+                str(row[1]): (int(row[0]), int(row[2]) if row[2] is not None else None)
+                for row in await self._rows(db, "SELECT id, name, parent_id FROM bank_topics")
+            }
+            # The first day anyone used the constructor, admins included: before it there is nothing to
+            # compare with, so a previous period that starts earlier gets no growth arrows.
+            first_days = [
+                row[0] for row in await self._rows(db, f"""
+                    SELECT MIN({window.local_day("created_at")}) FROM task_collections
+                    {"UNION ALL SELECT MIN(" + window.local_day("created_at") + ") FROM task_collection_downloads"
+                     if track_downloads else ""}
+                """) if row[0] is not None
+            ]
+            launched_on: Optional[date] = min(first_days) if first_days else None
 
             download_rows = await self._rows(db, f"""
                 SELECT d.id, d.collection_id, d.collection_title, d.user_id,
@@ -1674,7 +1689,12 @@ class StatisticsRepository(BaseRepository):
                 "updated_at": _iso(row[12]),
                 "created_day": row[13],
                 "updated_day": row[14],
+                "deleted_at": _iso(row[15]) if row[15] else None,
+                "deleted_day": row[16],
             })
+        # Deleted collections still count as made (and their authors as active); everything about
+        # what collections hold — tasks, topics, design — counts only the ones still saved.
+        saved = [item for item in collections if not item["deleted_at"]]
 
         downloads = [
             {
@@ -1698,13 +1718,21 @@ class StatisticsRepository(BaseRepository):
 
         created_current = sum(1 for item in collections if _in_current(item["created_day"]))
         created_previous = sum(1 for item in collections if _in_previous(item["created_day"]))
+        deleted_current = sum(1 for item in collections if _in_current(item["deleted_day"]))
+        comparable = bool(
+            window.days and window.previous_start is not None and launched_on is not None
+            and launched_on <= window.previous_start
+        )
+
+        def _compared(value: Any, previous: Any) -> Dict[str, Any]:
+            return {"value": value, "previous": previous if comparable else None}
 
         current_authors: Set[int] = set()
         previous_authors: Set[int] = set()
         authors_by_day: Dict[date, Set[int]] = {}
         for item in collections:
             uid = item["user_id"]
-            for day in (item["created_day"], item["updated_day"]):
+            for day in (item["created_day"], item["updated_day"], item["deleted_day"]):
                 if day is None:
                     continue
                 if _in_current(day):
@@ -1726,21 +1754,27 @@ class StatisticsRepository(BaseRepository):
         pptx_current = sum(1 for item in current_downloads if item["format"] == "pptx")
         with_answers_current = sum(1 for item in current_downloads if item["include_answers"])
 
-        collections_total = len(collections)
-        non_empty = [item for item in collections if item["task_count"] > 0]
-        tasks_in_collections = sum(item["task_count"] for item in collections)
-        unique_used_ids = {tid for item in collections for tid in item["active_ids"]}
+        collections_total = len(saved)
+        non_empty = [item for item in saved if item["task_count"] > 0]
+        tasks_in_collections = sum(item["task_count"] for item in saved)
+        task_counts = sorted(item["task_count"] for item in non_empty)
+        unique_used_ids = {tid for item in saved for tid in item["active_ids"]}
         authors_total = len({item["user_id"] for item in collections} | ever_download_users)
+        orphan_downloads = sum(1 for item in current_downloads if item["collection_id"] is None)
+        admin_collections_created = sum(
+            1 for item in collections if item["is_admin"] and _in_current(item["created_day"])
+        )
+        admin_downloads = sum(1 for item in current_downloads if item["is_admin"])
 
-        custom_header_count = sum(1 for item in collections if item["header_text"])
-        custom_title_image_count = sum(1 for item in collections if item["has_title_image"])
-        custom_background_image_count = sum(1 for item in collections if item["has_background_image"])
+        custom_header_count = sum(1 for item in saved if item["header_text"])
+        custom_title_image_count = sum(1 for item in saved if item["has_title_image"])
+        custom_background_image_count = sum(1 for item in saved if item["has_background_image"])
         custom_images_count = sum(
-            1 for item in collections if item["has_title_image"] or item["has_background_image"]
+            1 for item in saved if item["has_title_image"] or item["has_background_image"]
         )
         branded_count = sum(
             1
-            for item in collections
+            for item in saved
             if item["header_text"]
             or item["has_title_image"]
             or item["has_background_image"]
@@ -1749,7 +1783,7 @@ class StatisticsRepository(BaseRepository):
 
         # Font distribution across saved collections.
         font_counts: Dict[str, int] = {}
-        for item in collections:
+        for item in saved:
             font_counts[item["pptx_font"]] = font_counts.get(item["pptx_font"], 0) + 1
         by_font = [
             {"font": font, "collections": count, "share": _ratio(count, collections_total)}
@@ -1757,10 +1791,39 @@ class StatisticsRepository(BaseRepository):
         ]
 
         # Popular bank tasks & topics across saved collections.
+        names_by_id = {topic_id: name for name, (topic_id, _parent) in topic_tree.items()}
+
+        def _lineage(topic: str) -> List[str]:
+            """The topic and its parents up to the root of the bank's topic tree."""
+            path = [topic]
+            parent = topic_tree.get(topic, (0, None))[1]
+            while parent is not None and len(path) < 10:
+                name = names_by_id.get(parent)
+                if name is None or name in path:
+                    break
+                path.append(name)
+                parent = topic_tree.get(name, (0, None))[1]
+            return path
+
+        def _sections(topics: List[str]) -> List[Tuple[str, Optional[str], str]]:
+            """(section, its root, most specific topic) for each topic of a task that no other topic of it narrows."""
+            lineages = {topic: _lineage(topic) for topic in topics}
+            narrower = {ancestor for path in lineages.values() for ancestor in path[1:]}
+            placed = []
+            for topic, path in lineages.items():
+                if topic in narrower:
+                    continue
+                section = path[-2] if len(path) >= 2 else path[-1]
+                root = path[-1] if len(path) >= 2 else None
+                placed.append((section, root, topic))
+            return placed
+
         task_usage: Dict[int, Dict[str, Set[int]]] = {}
         topic_collections: Dict[str, Set[int]] = {}
         topic_tasks: Dict[str, Set[int]] = {}
-        for item in collections:
+        topic_roots: Dict[str, Optional[str]] = {}
+        subtopic_tasks: Dict[str, Dict[str, Set[int]]] = {}
+        for item in saved:
             cid = item["collection_id"]
             uid = item["user_id"]
             for tid in item["active_ids"]:
@@ -1768,10 +1831,14 @@ class StatisticsRepository(BaseRepository):
                 usage["collections"].add(cid)
                 usage["authors"].add(uid)
                 meta = active_tasks_by_id[tid]
-                for topic in (meta["topics"] or [""]):
-                    topic_collections.setdefault(topic, set()).add(cid)
-                    topic_tasks.setdefault(topic, set()).add(tid)
+                for section, root, topic in (_sections(meta["topics"]) or [("", None, "")]):
+                    topic_collections.setdefault(section, set()).add(cid)
+                    topic_tasks.setdefault(section, set()).add(tid)
+                    topic_roots.setdefault(section, root)
+                    if topic != section:
+                        subtopic_tasks.setdefault(section, {}).setdefault(topic, set()).add(tid)
 
+        # Only tasks taken more than once say something; those chosen by different authors first.
         popular_tasks = [
             {
                 **active_tasks_by_id[tid],
@@ -1780,15 +1847,23 @@ class StatisticsRepository(BaseRepository):
             }
             for tid, usage in sorted(
                 task_usage.items(),
-                key=lambda pair: (-len(pair[1]["collections"]), -len(pair[1]["authors"]), pair[0]),
-            )[:100]
-        ]
+                key=lambda pair: (-len(pair[1]["authors"]), -len(pair[1]["collections"]), pair[0]),
+            )
+            if len(usage["collections"]) >= 2
+        ][:100]
         by_topic = [
             {
                 "topic": topic,
+                "parent": topic_roots.get(topic),
                 "collections": len(cids),
                 "tasks": len(topic_tasks.get(topic, set())),
                 "share": _ratio(len(cids), len(non_empty)),
+                "subtopics": [
+                    {"topic": name, "tasks": len(tids)}
+                    for name, tids in sorted(
+                        subtopic_tasks.get(topic, {}).items(), key=lambda pair: (-len(pair[1]), pair[0])
+                    )[:4]
+                ],
             }
             for topic, cids in sorted(
                 topic_collections.items(),
@@ -1800,6 +1875,7 @@ class StatisticsRepository(BaseRepository):
         author_map: Dict[int, Dict[str, Any]] = {}
         for item in collections:
             uid = item["user_id"]
+            touched = item["deleted_at"] or item["updated_at"]
             entry = author_map.setdefault(uid, {
                 "user_id": uid,
                 "nickname": item["nickname"],
@@ -1813,12 +1889,13 @@ class StatisticsRepository(BaseRepository):
                 "pptx_downloads": 0,
                 "last_activity_at": None,
             })
-            entry["collections"] += 1
-            entry["total_tasks"] += item["task_count"]
-            if _in_current(item["created_day"]) or _in_current(item["updated_day"]):
+            if not item["deleted_at"]:
+                entry["collections"] += 1
+                entry["total_tasks"] += item["task_count"]
+            if _in_current(item["created_day"]) or _in_current(item["updated_day"]) or _in_current(item["deleted_day"]):
                 entry["collections_in_period"] += 1
-            if item["updated_at"] and (not entry["last_activity_at"] or item["updated_at"] > entry["last_activity_at"]):
-                entry["last_activity_at"] = item["updated_at"]
+            if touched and (not entry["last_activity_at"] or touched > entry["last_activity_at"]):
+                entry["last_activity_at"] = touched
 
         period_downloads_by_collection: Dict[int, int] = {}
         for dl in current_downloads:
@@ -1870,6 +1947,7 @@ class StatisticsRepository(BaseRepository):
             for item in collections
             if _in_current(item["created_day"])
             or _in_current(item["updated_day"])
+            or _in_current(item["deleted_day"])
             or period_downloads_by_collection.get(item["collection_id"], 0) > 0
         ]
         recent_collections = []
@@ -1890,6 +1968,7 @@ class StatisticsRepository(BaseRepository):
                 "total_downloads": total_downloads_by_collection.get(cid, 0),
                 "created_at": item["created_at"],
                 "updated_at": item["updated_at"],
+                "deleted_at": item["deleted_at"],
             }
             if include_email:
                 coll_out["email"] = item["email"]
@@ -1936,9 +2015,13 @@ class StatisticsRepository(BaseRepository):
         return {
             "period": window.describe(),
             "summary": {
-                "collections_created": self._kpi(window, created_current, created_previous),
-                "active_authors": self._kpi(window, len(current_authors), len(previous_authors)),
-                "downloads": self._kpi(window, len(current_downloads), len(previous_downloads)),
+                "collections_created": _compared(created_current, created_previous),
+                "collections_deleted": deleted_current,
+                "active_authors": _compared(len(current_authors), len(previous_authors)),
+                "downloads": _compared(len(current_downloads), len(previous_downloads)),
+                "orphan_downloads": orphan_downloads,
+                "admin_collections_created": admin_collections_created,
+                "admin_downloads": admin_downloads,
                 "pdf_downloads": pdf_current,
                 "pptx_downloads": pptx_current,
                 "downloads_with_answers": with_answers_current,
@@ -1951,6 +2034,9 @@ class StatisticsRepository(BaseRepository):
                 "unique_bank_tasks": len(unique_used_ids),
                 "bank_tasks_total": bank_tasks_total,
                 "avg_tasks_per_collection": round(tasks_in_collections / len(non_empty), 1) if non_empty else None,
+                # One admin export of 700 tasks makes the average meaningless; the median is what a collection looks like.
+                "median_tasks_per_collection": median(task_counts) if task_counts else None,
+                "max_tasks_per_collection": task_counts[-1] if task_counts else None,
                 "custom_header_count": custom_header_count,
                 "custom_title_image_count": custom_title_image_count,
                 "custom_background_image_count": custom_background_image_count,
@@ -1966,4 +2052,6 @@ class StatisticsRepository(BaseRepository):
             "recent_collections": recent_collections,
             "download_tracking_enabled": track_downloads,
             "emails_visible": include_email,
+            "launched_on": launched_on.isoformat() if launched_on else None,
+            "comparable": comparable,
         }

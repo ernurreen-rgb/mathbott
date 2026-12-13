@@ -3,6 +3,9 @@ Task collections of the task constructor (migration 0020_task_collections).
 
 A collection belongs to one user: every read and write here is scoped by user_id, so one user can
 never see or change another user's collection, even by guessing its id.
+
+Deleting marks the row deleted (migration 0032) instead of removing it, so the admin statistics keep
+counting it; every query here leaves deleted collections out.
 """
 import json
 from typing import Any, Dict, List, Optional, Tuple
@@ -39,6 +42,7 @@ def _task_ids(value: Any) -> List[int]:
 
 def _serialize(row: Any) -> Dict[str, Any]:
     item = dict(row)
+    item.pop("deleted_at", None)
     item["task_ids"] = _task_ids(item.get("task_ids"))
     return item
 
@@ -49,7 +53,7 @@ class TaskCollectionRepository(BaseRepository):
             db.row_factory = db_driver.Row
             async with db.execute(
                 """SELECT id, title, header_text, task_ids, title_image, background_image, created_at, updated_at
-                   FROM task_collections WHERE user_id = ?
+                   FROM task_collections WHERE user_id = ? AND deleted_at IS NULL
                    ORDER BY updated_at DESC, id DESC""",
                 (user_id,),
             ) as cursor:
@@ -66,7 +70,7 @@ class TaskCollectionRepository(BaseRepository):
         async with self._connection() as db:
             db.row_factory = db_driver.Row
             async with db.execute(
-                "SELECT * FROM task_collections WHERE id = ? AND user_id = ?", (collection_id, user_id)
+                "SELECT * FROM task_collections WHERE id = ? AND user_id = ? AND deleted_at IS NULL", (collection_id, user_id)
             ) as cursor:
                 row = await cursor.fetchone()
         return _serialize(row) if row else None
@@ -74,7 +78,7 @@ class TaskCollectionRepository(BaseRepository):
     async def create(self, user_id: int, title: str) -> Dict[str, Any]:
         async with self._write_transaction(lock_key=_lock_key(user_id)) as db:
             db.row_factory = db_driver.Row
-            async with db.execute("SELECT COUNT(*) FROM task_collections WHERE user_id = ?", (user_id,)) as cursor:
+            async with db.execute("SELECT COUNT(*) FROM task_collections WHERE user_id = ? AND deleted_at IS NULL", (user_id,)) as cursor:
                 row = await cursor.fetchone()
             if int(row[0]) >= MAX_COLLECTIONS_PER_USER:
                 raise TaskCollectionLimitError()
@@ -82,7 +86,7 @@ class TaskCollectionRepository(BaseRepository):
             async with db.execute(
                 """SELECT header_text, pptx_font, title_image, background_image
                    FROM task_collections
-                   WHERE user_id = ?
+                   WHERE user_id = ? AND deleted_at IS NULL
                    ORDER BY updated_at DESC, id DESC
                    LIMIT 1""",
                 (user_id,),
@@ -142,7 +146,7 @@ class TaskCollectionRepository(BaseRepository):
                 params.append(json.dumps(kept))
             assignments.append(f"updated_at = {_NOW}")
             async with db.execute(
-                f"UPDATE task_collections SET {', '.join(assignments)} WHERE id = ? AND user_id = ? RETURNING *",
+                f"UPDATE task_collections SET {', '.join(assignments)} WHERE id = ? AND user_id = ? AND deleted_at IS NULL RETURNING *",
                 (*params, collection_id, user_id),
             ) as cursor:
                 row = await cursor.fetchone()
@@ -157,7 +161,8 @@ class TaskCollectionRepository(BaseRepository):
         column = IMAGE_COLUMNS[kind]
         async with self._write_transaction(lock_key=_lock_key(user_id)) as db:
             async with db.execute(
-                f"SELECT {column} FROM task_collections WHERE id = ? AND user_id = ?", (collection_id, user_id)
+                f"SELECT {column} FROM task_collections WHERE id = ? AND user_id = ? AND deleted_at IS NULL",
+                (collection_id, user_id),
             ) as cursor:
                 row = await cursor.fetchone()
             if not row:
@@ -175,15 +180,26 @@ class TaskCollectionRepository(BaseRepository):
         return True, deletable
 
     async def delete(self, collection_id: int, user_id: int) -> Tuple[bool, List[str]]:
-        """Delete the collection. Returns (found, unreferenced image filenames) so the caller removes only unused files."""
+        """Delete the collection. Returns (found, unreferenced image filenames) so the caller removes only unused files.
+
+        The row stays, marked deleted, for the statistics: when it was made, by whom, which tasks it held. Its
+        header text and images are cleared, since the owner asked for it to be gone."""
         async with self._write_transaction(lock_key=_lock_key(user_id)) as db:
             async with db.execute(
-                "DELETE FROM task_collections WHERE id = ? AND user_id = ? RETURNING title_image, background_image",
+                """SELECT title_image, background_image FROM task_collections
+                   WHERE id = ? AND user_id = ? AND deleted_at IS NULL
+                   FOR UPDATE""",
                 (collection_id, user_id),
             ) as cursor:
                 row = await cursor.fetchone()
             if not row:
                 return False, []
+            await db.execute(
+                f"""UPDATE task_collections
+                    SET deleted_at = {_NOW}, header_text = '', title_image = NULL, background_image = NULL
+                    WHERE id = ? AND user_id = ?""",
+                (collection_id, user_id),
+            )
             candidates = list(dict.fromkeys(name for name in row if name))
             deletable = [name for name in candidates if not await self._is_image_referenced(db, name)]
         return True, deletable

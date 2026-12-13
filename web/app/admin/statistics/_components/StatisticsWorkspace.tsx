@@ -78,6 +78,19 @@ export default function StatisticsWorkspace() {
   const [excludeAdmins, setExcludeAdmins] = useState(false);
   const [ready, setReady] = useState(false);
   const [intent, setIntent] = useState<{ value: StatisticsIntent; token: number } | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  // On a narrow screen the tab row scrolls sideways with its scrollbar hidden: keep the open tab in view,
+  // so «Құрастырғыш» opened from a link is not off to the right with no sign it is selected.
+  useEffect(() => {
+    const list = tabsRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!list || !active) return;
+    const listBox = list.getBoundingClientRect();
+    const box = active.getBoundingClientRect();
+    if (box.left < listBox.left) list.scrollLeft -= listBox.left - box.left + 16;
+    else if (box.right > listBox.right) list.scrollLeft += box.right - listBox.right + 16;
+  }, [tab, authorized]);
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const requests = useRef<Record<string, number>>({});
   // The last data shown per tab stays on screen, dimmed, while another period loads.
@@ -197,7 +210,7 @@ export default function StatisticsWorkspace() {
             </div>
           </header>
 
-          <div className={styles.tabs} role="tablist" aria-label="Статистика бөлімдері">
+          <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Статистика бөлімдері">
             {TABS.map((item) => (
               <button key={item.key} type="button" role="tab" id={`statistics-tab-${item.key}`} className={styles.tab}
                 aria-selected={tab === item.key} aria-controls="statistics-panel" onClick={() => { setIntent(null); setTab(item.key); }}>

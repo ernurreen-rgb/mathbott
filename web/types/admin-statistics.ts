@@ -392,9 +392,17 @@ export interface StatisticsQuizzes {
 export interface StatisticsConstructor {
   period: StatisticsPeriod;
   summary: {
+    /** Made in the period, deleted ones included. `previous` is null before the constructor existed. */
     collections_created: StatisticsKpi;
+    /** Deleted in the period (kept as rows since migration 0032). */
+    collections_deleted: number;
     active_authors: StatisticsKpi;
     downloads: StatisticsKpi;
+    /** Downloads of collections deleted before migration 0032: no collection to show them under. */
+    orphan_downloads: number;
+    /** Admins' part of the period's new collections and downloads; 0 when admins are left out. */
+    admin_collections_created: number;
+    admin_downloads: number;
     pdf_downloads: number;
     pptx_downloads: number;
     downloads_with_answers: number;
@@ -407,6 +415,8 @@ export interface StatisticsConstructor {
     unique_bank_tasks: number;
     bank_tasks_total: number;
     avg_tasks_per_collection: number | null;
+    median_tasks_per_collection: number | null;
+    max_tasks_per_collection: number | null;
     custom_header_count: number;
     custom_title_image_count: number;
     custom_background_image_count: number;
@@ -422,7 +432,16 @@ export interface StatisticsConstructor {
     active_authors: number;
   }>;
   by_font: Array<{ font: string; collections: number; share: number | null }>;
-  by_topic: Array<{ topic: string; collections: number; tasks: number; share: number | null }>;
+  /** Sections of the bank's topic tree (Логарифм, Стереометрия…), each with its root and busiest subtopics. */
+  by_topic: Array<{
+    topic: string;
+    parent: string | null;
+    collections: number;
+    tasks: number;
+    share: number | null;
+    subtopics: Array<{ topic: string; tasks: number }>;
+  }>;
+  /** Tasks taken into two collections or more, those chosen by more authors first. */
   popular_tasks: Array<{
     bank_task_id: number;
     text_preview: string;
@@ -462,9 +481,15 @@ export interface StatisticsConstructor {
     total_downloads: number;
     created_at: string | null;
     updated_at: string | null;
+    /** Set when its author deleted it. */
+    deleted_at: string | null;
   }>;
   /** False until migration 0024 is applied: downloads read as zero then. */
   download_tracking_enabled: boolean;
+  /** First day anyone used the constructor (local date). */
+  launched_on: string | null;
+  /** False when the previous period starts before `launched_on`: no growth arrows then. */
+  comparable: boolean;
   emails_visible: boolean;
 }
 
