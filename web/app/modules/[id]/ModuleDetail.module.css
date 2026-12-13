@@ -1,18 +1,13 @@
 .page {
-  /* Sticky module header height + mobile bottom nav reserve so each section
-     fills the visible viewport cleanly and the next section starts off-screen. */
-  --journey-top-space: 82px;
+  /* Top padding + mobile bottom nav reserve so each section fills the visible
+     viewport cleanly and the next section starts off-screen. */
+  --journey-top-space: 16px;
   --journey-bottom-space: 86px;
 }
 
 @media (min-width: 768px) {
   .page {
-    --journey-top-space: 90px;
+    --journey-top-space: 20px;
     --journey-bottom-space: 0px;
   }
-}
-
-.moduleHeader {
-  margin-inline: auto;
-  max-width: 56rem;
 }

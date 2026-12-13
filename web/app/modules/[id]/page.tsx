@@ -14,9 +14,6 @@ import AuthRedirectScreen from "@/components/AuthRedirectScreen";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import ModuleLessonJourney, {
-  getLessonDisplayProgress,
-  isLessonJourneyCompleted,
-  sortJourneyLessons,
   sortJourneySections,
 } from "@/components/modules/ModuleLessonJourney";
 import Icon from "@/components/ui/Icon";
@@ -155,37 +152,6 @@ export default function ModuleDetailPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [closeGuide, guideSection]);
 
-  const [compactHeader, setCompactHeader] = useState(false);
-  useEffect(() => {
-    const onScroll = () => {
-      // Hysteresis keeps the header from flickering around the threshold.
-      setCompactHeader((current) =>
-        current ? window.scrollY > 8 : window.scrollY > 48,
-      );
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const moduleSummary = useMemo(() => {
-    const lessons = sortedSections.flatMap((section) =>
-      sortJourneyLessons(section.lessons),
-    );
-    const completed = lessons.filter(isLessonJourneyCompleted).length;
-    const progress = lessons.length
-      ? Math.round(
-          (lessons.reduce(
-            (total, lesson) => total + getLessonDisplayProgress(lesson),
-            0,
-          ) /
-            lessons.length) *
-            100,
-        )
-      : 0;
-    return { completed, progress, total: lessons.length };
-  }, [sortedSections]);
-
   if (sessionStatus === "loading")
     return <PageLoader label={t("module.sessionLoading")} />;
 
@@ -234,77 +200,8 @@ export default function ModuleDetailPage() {
     <div className={`${styles.page} qmu-page relative min-h-screen overflow-x-clip pb-28 md:pb-12`}>
       <DesktopNav />
 
-      {/* Sticky Qarqyn Module Header — stays sleek from scrollY = 0 so a full 5-lesson unit fits on one screen */}
-      <header
-        className="sticky top-0 z-20 px-3 pb-1.5 pt-2 sm:px-6 md:ml-64"
-        style={{
-          background: "linear-gradient(to bottom, var(--qmu-page) 80%, transparent)",
-        }}
-      >
-        <div
-          className={`${styles.moduleHeader} qmu-card px-3.5 py-2 sm:px-4 sm:py-2.5 transition-[padding] duration-200 ${
-            compactHeader ? "py-1.5 sm:py-2" : ""
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <Link
-              href="/modules"
-              aria-label={t("module.backToModules")}
-              title={t("module.backToModules")}
-              className="qmu-tactile flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-              style={{
-                backgroundColor: "var(--qmu-surface-2)",
-                color: "var(--qmu-fg)",
-                border: "2px solid var(--qmu-border)",
-              }}
-            >
-              <Icon name="arrowLeft" size={18} />
-            </Link>
-
-            <div className="min-w-0 flex-1">
-              <h1
-                className="qmu-display truncate text-base sm:text-lg font-extrabold"
-                style={{ color: "var(--qmu-fg)" }}
-              >
-                {module.name}
-              </h1>
-            </div>
-
-            <div className="shrink-0 text-right">
-              <div
-                className="qmu-mono whitespace-nowrap text-xs sm:text-sm font-semibold"
-                style={{ color: "var(--qmu-fg)" }}
-              >
-                {moduleSummary.completed}/{moduleSummary.total}
-                &nbsp;{t("module.lessonsUnit", { count: moduleSummary.total })}
-              </div>
-            </div>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label={t("module.progressAria")}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={moduleSummary.progress}
-            className="mt-1.5 h-1.5 overflow-hidden rounded-full"
-            style={{ backgroundColor: "var(--qmu-surface-2)" }}
-          >
-            <div
-              className="h-full rounded-full transition-[width] duration-500"
-              style={{
-                width: `${moduleSummary.progress}%`,
-                backgroundColor:
-                  moduleSummary.progress >= 100
-                    ? "var(--qmu-success-solid)"
-                    : "var(--qmu-brand)",
-              }}
-            />
-          </div>
-        </div>
-      </header>
-
-      <main className="relative z-10 px-3 pb-8 pt-1 sm:px-6 md:ml-64 lg:px-10">
+      <main className="relative z-10 px-3 pb-8 pt-4 sm:px-6 sm:pt-5 md:ml-64 lg:px-10">
+        <h1 className="sr-only">{module.name}</h1>
         <div className="mx-auto w-full max-w-4xl space-y-4">
           {module.description?.trim() && (
             <div
