@@ -86,10 +86,10 @@ const statusAriaLabel: Record<LessonJourneyStatus, MessageKey> = {
 };
 
 function LessonNodeIcon({ lesson, status }: { lesson: LessonSummary; status: LessonJourneyStatus }) {
-  if (status === "active") return <Icon name="play" className="h-6 w-6 sm:h-7 sm:w-7" />;
-  if (status === "locked") return <Icon name="lock" className="h-6 w-6 sm:h-7 sm:w-7" />;
+  if (status === "active") return <Icon name="play" className="h-5 w-5 sm:h-6 sm:w-6" />;
+  if (status === "locked") return <Icon name="lock" className="h-5 w-5 sm:h-6 sm:w-6" />;
   return (
-    <span className="qmu-display text-xl sm:text-2xl font-extrabold">
+    <span className="qmu-display text-lg sm:text-xl font-extrabold">
       {lesson.lesson_number ?? lesson.id}
     </span>
   );
@@ -104,7 +104,7 @@ function MiniProgressMarks({ lesson, status }: { lesson: LessonSummary; status: 
   const filled = totalMini > 0 && totalMini <= 6 ? doneMini : progress > 0 ? Math.ceil(progress * 4) : 0;
 
   return (
-    <span className="mt-1.5 flex flex-wrap items-center gap-2">
+    <span className="mt-1 flex flex-wrap items-center gap-1.5">
       <span
         role="img"
         aria-label={t("journey.lessonProgressAria", { percent: Math.round(progress * 100) })}
@@ -192,7 +192,7 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
                       backgroundColor: nodeBg,
                       color: nodeFg,
                       border: status === "active" ? "3px solid rgba(255, 255, 255, 0.28)" : "2px solid var(--qmu-border-strong)",
-                      boxShadow: `0 6px 0 ${nodeEdge}`,
+                      boxShadow: `0 4px 0 ${nodeEdge}`,
                     }}
                   >
                     <LessonNodeIcon lesson={lesson} status={status} />
@@ -201,7 +201,7 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
               </span>
 
               <span
-                className={`${styles.card} qmu-tactile flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors group-hover:border-[var(--qmu-brand)]`}
+                className={`${styles.card} qmu-tactile flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left transition-colors group-hover:border-[var(--qmu-brand)]`}
                 style={{
                   backgroundColor: status === "active" ? "var(--qmu-brand-soft)" : "var(--qmu-surface)",
                   border: `2px solid ${status === "active" ? "var(--qmu-brand-line)" : "var(--qmu-border)"}`,
@@ -211,7 +211,7 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
               >
                 <span className="min-w-0 flex-1">
                   <span
-                    className="block text-[15px] sm:text-base font-bold leading-snug"
+                    className="block text-[13.5px] sm:text-[14.5px] font-bold leading-snug"
                     style={{ color: status === "locked" ? "var(--qmu-muted)" : "var(--qmu-fg)" }}
                   >
                     <MathText text={title} />
@@ -220,7 +220,7 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
                 </span>
                 {status === "active" ? (
                   <span
-                    className="qmu-display shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold"
+                    className="qmu-display shrink-0 rounded-xl px-2.5 py-1 text-xs font-extrabold"
                     style={{
                       backgroundColor: "var(--qmu-brand)",
                       color: "var(--qmu-brand-fg)",
@@ -231,19 +231,19 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
                   </span>
                 ) : status === "completed" ? (
                   <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                     style={{
                       backgroundColor: "var(--qmu-success-soft)",
                       border: "2px solid var(--qmu-success-line)",
                       color: "var(--qmu-success)",
                     }}
                   >
-                    <Icon name="check" size={18} />
+                    <Icon name="check" size={16} />
                   </span>
                 ) : (
                   <Icon
                     name="chevronRight"
-                    size={20}
+                    size={18}
                     className="shrink-0 transition-transform group-hover:translate-x-0.5"
                     style={{ color: "var(--qmu-muted)" }}
                   />
@@ -268,7 +268,7 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
   const activeLessonId = getNextJourneyLessonId(sortedSections);
 
   return (
-    <div className={`${styles.journey} space-y-8 sm:space-y-10`}>
+    <div className={`${styles.journey} space-y-6 sm:space-y-8`}>
       {sortedSections.map((section, sectionIndex) => {
         const lessons = sortJourneyLessons(section.lessons);
         const completedCount = lessons.filter(isLessonJourneyCompleted).length;
@@ -277,30 +277,20 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
           <section
             key={section.id}
             id={`section-${section.id}`}
-            className={`${styles.section} space-y-5`}
+            className={styles.section}
           >
             {/* Tactile Cobalt Section Banner */}
             <header
-              className="relative z-[2] flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              className="relative z-[2] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-2xl px-4 py-2.5 sm:gap-y-0.5 sm:px-5 sm:py-3"
               style={{
                 backgroundColor: "var(--qmu-brand)",
                 color: "var(--qmu-brand-fg)",
-                boxShadow: "0 5px 0 var(--qmu-brand-edge)",
+                boxShadow: "0 4px 0 var(--qmu-brand-edge)",
               }}
             >
-              <div className="min-w-0">
-                <div className="qmu-display text-[11px] font-extrabold uppercase tracking-wider opacity-85">
-                  {t("journey.sectionN", { n: sectionIndex + 1 })} · {completedCount}/{lessons.length}{" "}
-                  {t("module.lessonsUnit", { count: lessons.length })}
-                </div>
-                <h2 className="qmu-display mt-0.5 text-xl sm:text-2xl font-extrabold leading-tight">
-                  <MathText text={section.name} />
-                </h2>
-                {section.description?.trim() && (
-                  <p className="mt-1 line-clamp-2 max-w-xl text-xs sm:text-sm font-semibold opacity-90">
-                    <MathText text={section.description} />
-                  </p>
-                )}
+              <div className="qmu-display min-w-0 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider opacity-85">
+                {t("journey.sectionN", { n: sectionIndex + 1 })} · {completedCount}/{lessons.length}{" "}
+                {t("module.lessonsUnit", { count: lessons.length })}
               </div>
 
               {onOpenGuide && (
@@ -309,17 +299,28 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
                   onClick={(event) => onOpenGuide(section.id, event.currentTarget)}
                   aria-label={t("journey.guideFor", { name: section.name })}
                   title={t("journey.guideFor", { name: section.name })}
-                  className="qmu-tactile inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-2xl px-3.5 py-2.5 text-xs font-extrabold sm:self-center focus:outline-none focus-visible:ring-4 focus-visible:ring-static-white/40"
+                  className="qmu-tactile col-start-2 row-start-1 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1 sm:row-span-2 sm:self-center sm:px-3 sm:py-2 text-xs font-extrabold focus:outline-none focus-visible:ring-4 focus-visible:ring-static-white/40"
                   style={{
                     backgroundColor: "rgba(255, 255, 255, 0.18)",
                     border: "2px solid rgba(255, 255, 255, 0.3)",
                     color: "#ffffff",
                   }}
                 >
-                  <Icon name="file" size={16} />
+                  <Icon name="file" size={14} />
                   <span className="qmu-display whitespace-nowrap">{t("module.guide")}</span>
                 </button>
               )}
+
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <h2 className="qmu-display text-base sm:text-lg font-extrabold leading-snug">
+                  <MathText text={section.name} />
+                </h2>
+                {section.description?.trim() && (
+                  <p className="mt-0.5 line-clamp-1 max-w-xl text-xs font-semibold opacity-90">
+                    <MathText text={section.description} />
+                  </p>
+                )}
+              </div>
             </header>
 
             {lessons.length === 0 ? (

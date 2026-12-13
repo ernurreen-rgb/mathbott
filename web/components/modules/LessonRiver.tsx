@@ -25,30 +25,40 @@ type Layout = {
 
 // The list is at least this wide when cards sit on both sides of the river.
 const WIDE_TRAIL = 640;
-const TOP_OVERLAP = 24;
-const BOTTOM_TAIL = 48;
+const TOP_OVERLAP = 20;
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 function measure(trail: HTMLElement, seed: number, activeIndex: number): Layout | null {
   const box = trail.getBoundingClientRect();
   if (box.width === 0 || box.height === 0) return null;
-  const nodes = Array.from(trail.querySelectorAll<HTMLElement>("[data-river-node]")).map((node) => {
+  const nodeEls = Array.from(trail.querySelectorAll<HTMLElement>("[data-river-node]"));
+  const nodes = nodeEls.map((node) => {
     const rect = node.getBoundingClientRect();
     return { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top + rect.height / 2 };
   });
   const wide = box.width >= WIDE_TRAIL;
-  const water = wide ? 60 : 36;
+  const nodeSize = nodeEls[0]?.getBoundingClientRect().height || (wide ? 52 : 46);
+  const avgStep =
+    nodes.length > 1 ? (nodes[nodes.length - 1].y - nodes[0].y) / (nodes.length - 1) : 104;
+  const water = wide ? Math.round(clamp(avgStep * 0.56, 44, 58)) : 32;
+  const amplitude = wide ? Math.round(clamp(avgStep * 0.34, 20, 36)) : 8;
+  const bottomTail = Math.round(clamp(avgStep * 0.32, 22, 42));
   const top = -TOP_OVERLAP;
-  const bottom = box.height + BOTTOM_TAIL;
+  const bottom = box.height + bottomTail;
   const river = buildRiver(nodes, {
     top,
     bottom,
-    amplitude: wide ? 38 : 9,
+    amplitude,
     width: water,
     seed,
     clearBefore: activeIndex,
   });
   if (!river) return null;
-  return { river, width: box.width, height: box.height, top, bottom, water, boatGap: wide ? 76 : 58 };
+  const boatGap = wide
+    ? Math.round(clamp(nodeSize * 0.5 + 22, 44, 66))
+    : Math.round(clamp(nodeSize * 0.5 + 18, 38, 52));
+  return { river, width: box.width, height: box.height, top, bottom, water, boatGap };
 }
 
 function Decoration({ item }: { item: RiverDecoration }) {
@@ -120,6 +130,7 @@ export default function LessonRiver({ trailRef, activeIndex, seed }: LessonRiver
     update();
     const resize = new ResizeObserver(update);
     resize.observe(trail);
+    window.addEventListener("resize", update);
     // Animations pause while the section is off screen.
     const visibility = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
       rootMargin: "160px 0px",
@@ -128,6 +139,7 @@ export default function LessonRiver({ trailRef, activeIndex, seed }: LessonRiver
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
+      window.removeEventListener("resize", update);
       visibility.disconnect();
     };
   }, [trailRef, seed, activeIndex]);

@@ -234,47 +234,36 @@ export default function ModuleDetailPage() {
     <div className={`${styles.page} qmu-page relative min-h-screen overflow-x-clip pb-28 md:pb-12`}>
       <DesktopNav />
 
-      {/* Sticky Qarqyn Module Header — keeps progress counter visible on BOTH phones and desktop */}
+      {/* Sticky Qarqyn Module Header — stays sleek from scrollY = 0 so a full 5-lesson unit fits on one screen */}
       <header
-        className="sticky top-0 z-20 px-3 pb-3 pt-3 sm:px-6 md:ml-64"
+        className="sticky top-0 z-20 px-3 pb-1.5 pt-2 sm:px-6 md:ml-64"
         style={{
-          background: "linear-gradient(to bottom, var(--qmu-page) 78%, transparent)",
+          background: "linear-gradient(to bottom, var(--qmu-page) 80%, transparent)",
         }}
       >
         <div
-          className={`${styles.moduleHeader} qmu-card transition-[padding] duration-200 ${
-            compactHeader ? "px-3.5 py-2.5 sm:px-4" : "p-4 sm:p-5"
+          className={`${styles.moduleHeader} qmu-card px-3.5 py-2 sm:px-4 sm:py-2.5 transition-[padding] duration-200 ${
+            compactHeader ? "py-1.5 sm:py-2" : ""
           }`}
         >
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-3">
             <Link
               href="/modules"
               aria-label={t("module.backToModules")}
-              className={`qmu-tactile flex shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
-                compactHeader ? "h-9 w-9" : "h-11 w-11"
-              }`}
+              title={t("module.backToModules")}
+              className="qmu-tactile flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
               style={{
                 backgroundColor: "var(--qmu-surface-2)",
                 color: "var(--qmu-fg)",
                 border: "2px solid var(--qmu-border)",
               }}
             >
-              <Icon name="arrowLeft" size={compactHeader ? 18 : 20} />
+              <Icon name="arrowLeft" size={18} />
             </Link>
 
             <div className="min-w-0 flex-1">
-              {!compactHeader && (
-                <div
-                  className="text-[11px] font-bold truncate"
-                  style={{ color: "var(--qmu-muted)" }}
-                >
-                  {t("module.backToModules")}
-                </div>
-              )}
               <h1
-                className={`qmu-display truncate font-extrabold transition-all duration-200 ${
-                  compactHeader ? "text-base sm:text-lg" : "text-lg sm:text-2xl"
-                }`}
+                className="qmu-display truncate text-base sm:text-lg font-extrabold"
                 style={{ color: "var(--qmu-fg)" }}
               >
                 {module.name}
@@ -282,18 +271,8 @@ export default function ModuleDetailPage() {
             </div>
 
             <div className="shrink-0 text-right">
-              {!compactHeader && (
-                <div
-                  className="qmu-display text-[10px] font-extrabold uppercase tracking-wider"
-                  style={{ color: "var(--qmu-brand-ink)" }}
-                >
-                  {t("module.progress")}
-                </div>
-              )}
               <div
-                className={`qmu-mono whitespace-nowrap font-semibold ${
-                  compactHeader ? "text-xs sm:text-sm" : "text-xs sm:text-base"
-                }`}
+                className="qmu-mono whitespace-nowrap text-xs sm:text-sm font-semibold"
                 style={{ color: "var(--qmu-fg)" }}
               >
                 {moduleSummary.completed}/{moduleSummary.total}
@@ -308,9 +287,7 @@ export default function ModuleDetailPage() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={moduleSummary.progress}
-            className={`overflow-hidden rounded-full transition-all duration-200 ${
-              compactHeader ? "mt-2 h-1.5" : "mt-3.5 h-2.5"
-            }`}
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full"
             style={{ backgroundColor: "var(--qmu-surface-2)" }}
           >
             <div
@@ -327,11 +304,11 @@ export default function ModuleDetailPage() {
         </div>
       </header>
 
-      <main className="relative z-10 px-3 pb-8 pt-3 sm:px-6 md:ml-64 lg:px-10">
-        <div className="mx-auto w-full max-w-4xl space-y-6">
+      <main className="relative z-10 px-3 pb-8 pt-1 sm:px-6 md:ml-64 lg:px-10">
+        <div className="mx-auto w-full max-w-4xl space-y-4">
           {module.description?.trim() && (
             <div
-              className="rounded-2xl px-5 py-3.5 text-sm font-semibold leading-relaxed"
+              className="rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold leading-snug"
               style={{
                 backgroundColor: "var(--qmu-surface)",
                 border: "2px solid var(--qmu-border)",

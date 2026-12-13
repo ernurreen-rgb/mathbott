@@ -15,21 +15,21 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.5rem;
   margin: 0;
-  padding: 1.5rem 0 2.5rem;
+  padding: clamp(0.875rem, 2.2vh, 1.5rem) 0 clamp(1.125rem, 2.6vh, 2rem);
 }
 
 /* The boat waits above the first lesson when that lesson is the current one; without this
    room it would hide under the section banner. */
 .trail[data-boat-head] {
-  padding-top: 5.5rem;
+  padding-top: clamp(2.5rem, 6vh, 4.5rem);
 }
 
 /* Phones and narrow columns: the river runs down the left, cards on its right. */
 .row {
-  --river-col: 76px;
-  --node-size: 56px;
+  --river-col: 64px;
+  --node-size: 46px;
   position: relative;
   z-index: 1;
   width: 100%;
@@ -75,22 +75,22 @@
   position: relative;
 }
 
-/* Room in the water between two nodes for the boat. */
 .row + .row {
-  margin-top: 0.5rem;
+  margin-top: 0;
 }
 
-/* Wide columns: cards alternate on both sides of a centred river. */
+/* Wide columns: cards alternate on both sides of a centred river and scale vertical spacing
+   with viewport height so a full 5-lesson unit fits on laptop screens without scrolling. */
 @container trail (min-width: 640px) {
   .row {
-    --river-col: 128px;
-    --node-size: 68px;
+    --river-col: 112px;
+    --node-size: clamp(46px, 6.4vh, 58px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--river-col) minmax(0, 1fr);
   }
 
   .row + .row {
-    margin-top: 1.75rem;
+    margin-top: clamp(-10px, calc(5.5vh - 38px), 20px);
   }
 
   .row[data-side="left"] .rowLink {
@@ -178,7 +178,7 @@
 }
 
 .river[data-wide] .riverGlyph {
-  font-size: 22px;
+  font-size: clamp(16px, 2.2vh, 21px);
 }
 
 .riverStone {
@@ -206,8 +206,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 46px;
-  height: 35px;
+  width: 40px;
+  height: 30px;
   offset-rotate: 0deg;
   offset-anchor: 50% 78%;
   offset-distance: var(--boat-park);
@@ -217,8 +217,8 @@
 }
 
 .river[data-wide] .boat {
-  width: 68px;
-  height: 51px;
+  width: clamp(46px, 6.2vh, 62px);
+  height: clamp(34.5px, 4.65vh, 46.5px);
 }
 
 .boatBob {

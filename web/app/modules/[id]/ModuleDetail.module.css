@@ -1,12 +1,12 @@
 .page {
-  /* Sticky module header height once compacted on scroll so sections scrolled
-     into view (#section-N) land cleanly below the header. */
-  --journey-top-space: 96px;
+  /* Sticky module header height so sections scrolled into view (#section-N)
+     land cleanly below the header. */
+  --journey-top-space: 76px;
 }
 
 @media (min-width: 640px) {
   .page {
-    --journey-top-space: 104px;
+    --journey-top-space: 82px;
   }
 }
 
