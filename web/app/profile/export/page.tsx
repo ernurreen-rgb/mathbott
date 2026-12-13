@@ -56,43 +56,55 @@ export default function ExportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+    <div className="qmu-page min-h-screen pb-24 md:pb-12">
       <DesktopNav />
       <MobileNav currentPage="profile" />
-      
-      <div className="container mx-auto px-4 pt-20 md:pt-8 md:ml-64">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-3xl font-bold mb-6 text-gray-900">{t("export.title")}</h1>
-          
-          <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-            <p className="text-gray-700 mb-4">
+
+      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mx-auto w-full max-w-2xl space-y-5">
+          <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+            {t("export.title")}
+          </h1>
+
+          <div className="qmu-card p-6 space-y-5">
+            <p className="text-sm sm:text-base font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
               {t("export.intro")}
             </p>
-            
-            <div className="flex gap-4">
+
+            <div className="flex flex-col sm:flex-row gap-3">
               <button
+                type="button"
                 onClick={() => handleExport("json")}
                 disabled={exporting}
                 aria-label={t("export.asFormatAria", { format: "JSON" })}
-                className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                className="qmu-btn-primary flex-1 px-6 py-3 text-sm"
               >
                 {exporting ? t("export.exporting") : t("export.button", { format: "JSON" })}
               </button>
-              
+
               <button
+                type="button"
                 onClick={() => handleExport("csv")}
                 disabled={exporting}
                 aria-label={t("export.asFormatAria", { format: "CSV" })}
-                className="flex-1 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+                className="qmu-btn-success flex-1 px-6 py-3 text-sm"
               >
                 {exporting ? t("export.exporting") : t("export.button", { format: "CSV" })}
               </button>
             </div>
           </div>
 
-          <div className="bg-blue-50 rounded-lg p-4">
-            <h2 className="font-semibold mb-2">{t("export.includes")}</h2>
-            <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+          <div
+            className="rounded-3xl p-5 sm:p-6"
+            style={{
+              backgroundColor: "var(--qmu-brand-soft)",
+              border: "2px solid var(--qmu-brand-line)",
+            }}
+          >
+            <h2 className="qmu-display font-extrabold text-base mb-2.5" style={{ color: "var(--qmu-fg)" }}>
+              {t("export.includes")}
+            </h2>
+            <ul className="list-disc list-inside text-sm font-semibold space-y-1.5" style={{ color: "var(--qmu-fg-2)" }}>
               <li>{t("export.item.user")}</li>
               <li>{t("export.item.taskProgress")}</li>
               <li>{t("export.item.solutions")}</li>
@@ -101,7 +113,7 @@ export default function ExportPage() {
             </ul>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

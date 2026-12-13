@@ -17,6 +17,7 @@ export const profileMessages = {
   "profile.signOut": ["Аккаунттан шығу", "Выйти из аккаунта"],
   "profile.reload": ["Қайта жүктеу", "Загрузить снова"],
   "profile.streakDays": ["күн", "день|дня|дней"],
+  "profile.weekStreak": ["Апталық серия", "Недельная серия"],
   "profile.nicknamePlaceholder": ["Никнейміңізді енгізіңіз", "Введите никнейм"],
   "profile.saveNickname": ["Никнеймді сақтау", "Сохранить никнейм"],
   "profile.cancelEdit": ["Өңдеуден бас тарту", "Отменить редактирование"],

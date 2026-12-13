@@ -13,39 +13,68 @@ type Props = {
 
 export default function WeekActivityPanel({ streakAnimated, userData, weekDays, streakDaysSet }: Props) {
   const { t } = useI18n();
+  const streak = userData?.streak || 0;
+
   return (
-    <>
-      <div className="glass rounded-3xl shadow-xl p-4 border border-white/30 bg-slate-900/80 text-white">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <div className={`w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center shadow-glow ${streakAnimated ? "animate-bounce" : ""}`}>
-              <Icon name="flame" className="w-5 h-5 text-white" />
-            </div>
-            <div className={`flex items-baseline gap-1 ${streakAnimated ? "animate-pulse" : ""}`}>
-              <span className="text-2xl font-extrabold text-orange-500">{userData?.streak || 0}</span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-orange-500">{t("profile.streakDays", { count: userData?.streak || 0 })}</span>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          {weekDays.map((day) => {
-            const isActive = streakDaysSet.has(day.weekDay);
-            return (
-              <div key={day.short} className="flex flex-col items-center gap-1">
-                <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center ${isActive
-                      ? "bg-gradient-to-br from-orange-400 to-red-500 shadow-glow"
-                      : "bg-slate-700"
-                    }`}
-                >
-                  <Icon name="flame" className={`w-3 h-3 ${isActive ? "text-white" : "text-slate-400"}`} />
-                </div>
-                <span className="text-[11px] font-semibold text-black dark:text-fg-secondary">{day.short}</span>
-              </div>
-            );
-          })}
+    <section className="qmu-card p-5 sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+          {t("profile.weekStreak")}
+        </h2>
+
+        <div
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 ${
+            streakAnimated ? "animate-pulse motion-reduce:animate-none" : ""
+          }`}
+          style={{
+            backgroundColor: streak > 0 ? "var(--qmu-warm-soft)" : "var(--qmu-surface-2)",
+            color: streak > 0 ? "var(--qmu-warm)" : "var(--qmu-muted)",
+            border: `1.5px solid ${streak > 0 ? "var(--qmu-warm-line)" : "var(--qmu-border)"}`,
+          }}
+        >
+          <Icon name="flame" className="h-4 w-4" />
+          <span className="qmu-mono text-sm font-bold">{streak}</span>
+          <span className="qmu-display text-xs font-extrabold">
+            {t("profile.streakDays", { count: streak })}
+          </span>
         </div>
       </div>
-    </>
+
+      <div className="grid grid-cols-7 gap-2">
+        {weekDays.map((day) => {
+          const isActive = streakDaysSet.has(day.weekDay);
+          return (
+            <div key={day.short} className="flex flex-col items-center gap-2">
+              <div
+                className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full transition-transform ${
+                  isActive && streakAnimated ? "animate-bounce motion-reduce:animate-none" : ""
+                }`}
+                style={
+                  isActive
+                    ? {
+                        backgroundColor: "var(--qmu-warm-solid)",
+                        color: "#ffffff",
+                        boxShadow: "0 3px 0 var(--qmu-warm-edge)",
+                      }
+                    : {
+                        backgroundColor: "var(--qmu-surface-2)",
+                        color: "var(--qmu-muted)",
+                        border: "2px solid var(--qmu-border)",
+                      }
+                }
+              >
+                <Icon name="flame" className="h-5 w-5" />
+              </div>
+              <span
+                className="qmu-display text-xs font-bold"
+                style={{ color: isActive ? "var(--qmu-fg)" : "var(--qmu-muted)" }}
+              >
+                {day.short}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

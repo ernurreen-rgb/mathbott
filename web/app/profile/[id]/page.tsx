@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import MobileNav from "@/components/MobileNav";
 import DesktopNav from "@/components/DesktopNav";
+import WeekActivityPanel from "../_components/WeekActivityPanel";
 import { UserData } from "@/types";
 import { getPublicUserDataById } from "@/lib/api";
 import { getProfileWeekActivityDaysSet } from "@/lib/week-activity";
@@ -86,37 +87,45 @@ export default function PublicProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-24 md:pb-12">
         <DesktopNav />
         <MobileNav currentPage="profile" />
-        <div className="container mx-auto px-4 pt-20 md:pt-8 md:ml-64">
-          <div className="max-w-2xl mx-auto">
-            <SkeletonLoader variant="card" className="mb-4" />
-            <SkeletonLoader variant="card" className="mb-4" />
+        <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="mx-auto w-full max-w-3xl space-y-5">
+            <div className="qmu-card p-6 flex items-center gap-4">
+              <SkeletonLoader variant="circle" width={72} height={72} />
+              <SkeletonLoader variant="rect" width="40%" height={26} className="rounded-lg" />
+            </div>
+            <div className="qmu-card p-6">
+              <SkeletonLoader variant="rect" width="100%" height={72} className="rounded-2xl" />
+            </div>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
   if (error || !userData) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-        <div className="absolute inset-0 bg-black/5"></div>
+      <div className="qmu-page min-h-screen pb-24 md:pb-12">
         <DesktopNav />
-        <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-          <div className="w-full max-w-5xl">
-            <div className="bg-white rounded-xl shadow-lg p-12 border border-gray-100 text-center">
-              <div className="text-gray-400 mb-4">
-                <Icon name="info" className="w-16 h-16 mx-auto" />
+        <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mx-auto w-full max-w-3xl">
+            <div className="qmu-card p-10 text-center space-y-4">
+              <div
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+                style={{
+                  backgroundColor: "var(--qmu-surface-2)",
+                  color: "var(--qmu-muted)",
+                  border: "2px solid var(--qmu-border)",
+                }}
+              >
+                <Icon name="info" className="w-7 h-7" />
               </div>
-              <div className="text-gray-600 text-lg mb-4">
+              <div className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
                 {error || t("publicProfile.notFound")}
               </div>
-              <Link
-                href="/modules"
-                className="inline-block px-6 py-3 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-white font-bold rounded-xl hover:shadow-glow transition-all"
-              >
+              <Link href="/modules" className="qmu-btn-primary inline-flex items-center px-6 py-3 text-sm">
                 {t("publicProfile.backToModules")}
               </Link>
             </div>
@@ -127,73 +136,44 @@ export default function PublicProfilePage() {
     );
   }
 
+  const initial = userData?.nickname?.[0]?.toUpperCase() || null;
+
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5"></div>
+    <div className="qmu-page min-h-screen pb-24 md:pb-12">
       <DesktopNav />
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        <div className="w-full max-w-5xl">
-        {/* Profile Header Card */}
-        <div className="bg-gradient-to-br from-purple-600 via-pink-600 to-blue-600 rounded-3xl shadow-2xl p-8 mb-6 text-white relative overflow-hidden">
-          <div className="absolute inset-0 bg-black/10"></div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-20 h-20 bg-static-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-4xl font-bold border-4 border-static-white/30">
-                {userData?.nickname?.[0]?.toUpperCase() || <><Icon name="user" /></>}
+      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mx-auto w-full max-w-3xl space-y-5">
+          {/* Public Profile Header Card */}
+          <section className="qmu-card p-5 sm:p-7">
+            <div className="flex items-center gap-4 sm:gap-5">
+              <div
+                className="qmu-display flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full text-2xl sm:text-3xl font-extrabold"
+                style={{
+                  backgroundColor: "var(--qmu-brand-soft)",
+                  color: "var(--qmu-brand-ink)",
+                  border: "3px solid var(--qmu-brand)",
+                  boxShadow: "0 4px 0 var(--qmu-brand-line)",
+                }}
+              >
+                {initial || <Icon name="user" className="h-8 w-8" />}
               </div>
-              <div className="flex-1">
-                <h1 className="text-3xl font-bold mb-1">
+              <div className="min-w-0 flex-1">
+                <h1
+                  className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight break-words"
+                  style={{ color: "var(--qmu-fg)" }}
+                >
                   {userData?.nickname || t("profile.user")}
                 </h1>
               </div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        {userData ? (
-          <div className="space-y-6">
-            {/* Weekly streak bar (before statistics) */}
-            <div className="glass rounded-3xl shadow-xl p-4 border border-white/30 bg-slate-900/80 text-white">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <div className={`w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center shadow-glow ${streakAnimated ? "animate-bounce" : ""}`}>
-                    <Icon name="flame" className="w-5 h-5 text-white" />
-                  </div>
-                  <div className={`flex items-baseline gap-1 ${streakAnimated ? "animate-pulse" : ""}`}>
-                    <span className="text-2xl font-extrabold text-orange-500">{userData?.streak || 0}</span>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-orange-500">{t("profile.streakDays", { count: userData?.streak || 0 })}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                {weekDays.map((day) => {
-                  const isActive = streakDaysSet.has(day.weekDay);
-                  return (
-                    <div key={day.short} className="flex flex-col items-center gap-1">
-                      <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                          isActive
-                            ? "bg-gradient-to-br from-orange-400 to-red-500 shadow-glow"
-                            : "bg-slate-700"
-                        }`}
-                      >
-                        <Icon name="flame" className={`w-3 h-3 ${isActive ? "text-white" : "text-slate-400"}`} />
-                      </div>
-                      <span className="text-[11px] font-semibold text-black dark:text-fg-secondary">{day.short}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl shadow-lg p-12 border border-gray-100 text-center">
-            <div className="text-gray-400 mb-4">
-              <Icon name="info" className="w-16 h-16 mx-auto" />
-            </div>
-            <div className="text-gray-600 text-lg">{t("profile.loadFailed")}</div>
-          </div>
-        )}
+          <WeekActivityPanel
+            streakAnimated={streakAnimated}
+            userData={userData}
+            weekDays={weekDays}
+            streakDaysSet={streakDaysSet}
+          />
         </div>
       </main>
 

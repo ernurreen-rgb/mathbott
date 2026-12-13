@@ -90,37 +90,50 @@ export default function PublicAchievementsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-24 md:pb-12">
         <DesktopNav />
         <MobileNav currentPage="achievements" />
-        <div className="container mx-auto px-4 pt-20 md:pt-8 md:ml-64">
-          <div className="max-w-5xl mx-auto">
-            <SkeletonLoader variant="card" className="mb-4" />
-            <SkeletonLoader variant="card" className="mb-4" />
+        <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="mx-auto w-full max-w-4xl space-y-5">
+            <div className="qmu-card p-6 space-y-3">
+              <SkeletonLoader variant="rect" width="40%" height={28} className="rounded-lg" />
+              <SkeletonLoader variant="rect" width="100%" height={10} className="rounded-full" />
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="qmu-card p-5 flex flex-col items-center gap-3">
+                  <SkeletonLoader variant="circle" width={64} height={64} />
+                  <SkeletonLoader variant="rect" width="70%" height={16} className="rounded-md" />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
   if (error || !userData) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-        <div className="absolute inset-0 bg-black/5"></div>
+      <div className="qmu-page min-h-screen pb-24 md:pb-12">
         <DesktopNav />
-        <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-          <div className="w-full max-w-5xl">
-            <div className="bg-white rounded-xl shadow-lg p-12 border border-gray-100 text-center">
-              <div className="text-gray-400 mb-4">
-                <Icon name="info" className="w-16 h-16 mx-auto" />
+        <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-8">
+          <div className="mx-auto w-full max-w-4xl">
+            <div className="qmu-card p-10 text-center space-y-4">
+              <div
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+                style={{
+                  backgroundColor: "var(--qmu-surface-2)",
+                  color: "var(--qmu-muted)",
+                  border: "2px solid var(--qmu-border)",
+                }}
+              >
+                <Icon name="info" className="w-7 h-7" />
               </div>
-              <div className="text-gray-600 text-lg mb-4">
+              <div className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
                 {error || t("publicProfile.notFound")}
               </div>
-              <Link
-                href="/achievements"
-                className="inline-block px-6 py-3 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-white font-bold rounded-xl hover:shadow-glow transition-all"
-              >
+              <Link href="/achievements" className="qmu-btn-primary inline-flex items-center px-6 py-3 text-sm">
                 {t("achievements.backTo")}
               </Link>
             </div>
@@ -131,76 +144,141 @@ export default function PublicAchievementsPage() {
     );
   }
 
-  const unlockedCount = userData?.achievements?.filter(a => a.unlocked).length || 0;
+  const unlockedCount = userData?.achievements?.filter((a) => a.unlocked).length || 0;
   const totalCount = userData?.achievements?.length || 0;
+  const progressPct = totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0;
   // Check if this is current user's profile by comparing user IDs
   const isCurrentUser = currentUserData?.id === userData?.id;
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5"></div>
+    <div className="qmu-page min-h-screen pb-24 md:pb-12">
       <DesktopNav />
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        <div className="w-full max-w-5xl">
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400 bg-clip-text text-transparent">
-              {t("achievements.all")}
-            </h1>
+      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mx-auto w-full max-w-4xl space-y-6">
+          <div className="space-y-4">
             {!isCurrentUser && (
               <Link
                 href={`/profile/${userData.id}`}
-                className="text-purple-600 hover:text-pink-600 font-bold text-sm flex items-center gap-1 transition-colors px-3 py-1 rounded-lg hover:bg-white/50"
+                className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
               >
-                <Icon name="arrowLeft" /> {t("achievements.backToProfile")}
+                <Icon name="arrowLeft" size={16} />
+                <span>{t("achievements.backToProfile")}</span>
               </Link>
             )}
-          </div>
-          <div className="flex items-center gap-4">
-            <p className="text-gray-700 font-semibold text-lg">
-              {isCurrentUser ? t("achievements.yoursUnlocked") : t("achievements.userUnlocked", { name: userData.nickname || t("achievements.userFallback") })}: <span className="text-purple-600 font-bold">{unlockedCount}</span> / <span className="text-gray-600">{totalCount}</span>
-            </p>
-          </div>
-        </div>
 
-        {userData?.achievements && userData.achievements.length > 0 ? (
-          <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {userData.achievements.map((achievement) => (
-                <div
-                  key={achievement.id}
-                    className={`flex flex-col items-center p-5 rounded-2xl border-2 transition-all transform hover:scale-110 ${
-                      achievement.unlocked
-                        ? "bg-gradient-to-br from-yellow-100 via-orange-50 to-pink-50 border-yellow-300 hover:border-yellow-400 shadow-lg hover:shadow-glow"
-                        : "bg-gray-100 border-gray-300 opacity-60 grayscale"
-                    }`}
-                  title={achievement.description}
+            <div className="qmu-card p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight" style={{ color: "var(--qmu-fg)" }}>
+                  {t("achievements.all")}
+                </h1>
+                <span
+                  className="qmu-mono inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-bold"
+                  style={{
+                    backgroundColor: "var(--qmu-gold-soft)",
+                    color: "var(--qmu-gold)",
+                    border: "1.5px solid var(--qmu-gold-line)",
+                  }}
                 >
-                  <div className={`text-4xl mb-2 ${achievement.unlocked ? "" : "opacity-50"}`}>
-                    <ContentIcon value={achievement.icon} size={40} className={achievement.unlocked ? "text-amber-600" : "text-slate-400"} />
-                  </div>
-                  <div className={`text-sm font-semibold text-center ${
-                    achievement.unlocked ? "text-gray-800" : "text-gray-500"
-                  }`}>
-                    {achievement.name}
-                  </div>
-                  <div className={`text-xs text-center mt-1 ${
-                    achievement.unlocked ? "text-gray-600" : "text-gray-400"
-                  }`}>
-                    {achievement.description}
-                  </div>
+                  <Icon name="trophy" size={15} />
+                  <span>
+                    {unlockedCount} / {totalCount}
+                  </span>
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                {isCurrentUser
+                  ? t("achievements.yoursUnlocked")
+                  : t("achievements.userUnlocked", { name: userData.nickname || t("achievements.userFallback") })}
+                : {unlockedCount} / {totalCount}
+              </p>
+              {totalCount > 0 && (
+                <div
+                  className="mt-3.5 h-2.5 overflow-hidden rounded-full"
+                  style={{ backgroundColor: "var(--qmu-surface-2)" }}
+                >
+                  <div
+                    className="h-full rounded-full transition-[width] duration-500"
+                    style={{ width: `${progressPct}%`, backgroundColor: "var(--qmu-gold-solid)" }}
+                  />
                 </div>
-              ))}
+              )}
             </div>
           </div>
-        ) : (
-          <div className="bg-white rounded-xl shadow-lg p-12 border border-gray-100 text-center">
-            <div className="text-gray-400 mb-4">
-              <Icon name="award" className="w-16 h-16 mx-auto" />
+
+          {userData?.achievements && userData.achievements.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {userData.achievements.map((achievement) => {
+                const unlocked = achievement.unlocked;
+                return (
+                  <div
+                    key={achievement.id}
+                    className="qmu-tactile flex flex-col items-center rounded-3xl p-5 text-center hover:-translate-y-0.5"
+                    style={
+                      unlocked
+                        ? {
+                            backgroundColor: "var(--qmu-surface)",
+                            border: "2px solid var(--qmu-gold-line)",
+                            boxShadow: "0 4px 0 var(--qmu-gold-line)",
+                          }
+                        : {
+                            backgroundColor: "var(--qmu-surface)",
+                            border: "2px solid var(--qmu-border)",
+                            boxShadow: "0 4px 0 var(--qmu-card-edge)",
+                          }
+                    }
+                    title={achievement.description}
+                  >
+                    <div
+                      className="mb-3.5 flex h-16 w-16 items-center justify-center rounded-full"
+                      style={
+                        unlocked
+                          ? {
+                              backgroundColor: "var(--qmu-gold-soft)",
+                              color: "var(--qmu-gold)",
+                              border: "3px solid var(--qmu-gold-solid)",
+                            }
+                          : {
+                              backgroundColor: "var(--qmu-surface-2)",
+                              color: "var(--qmu-muted)",
+                              border: "2px solid var(--qmu-border-strong)",
+                            }
+                      }
+                    >
+                      <ContentIcon value={achievement.icon} size={30} />
+                    </div>
+                    <div
+                      className="qmu-display text-sm sm:text-base font-extrabold leading-snug"
+                      style={{ color: unlocked ? "var(--qmu-fg)" : "var(--qmu-muted)" }}
+                    >
+                      {achievement.name}
+                    </div>
+                    <div
+                      className="mt-1.5 text-xs font-semibold leading-relaxed"
+                      style={{ color: unlocked ? "var(--qmu-fg-2)" : "var(--qmu-muted)" }}
+                    >
+                      {achievement.description}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <div className="text-gray-600 text-lg">{t("achievements.notLoaded")}</div>
-          </div>
-        )}
+          ) : (
+            <div className="qmu-card p-10 text-center space-y-3">
+              <div
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+                style={{
+                  backgroundColor: "var(--qmu-surface-2)",
+                  color: "var(--qmu-muted)",
+                  border: "2px solid var(--qmu-border)",
+                }}
+              >
+                <Icon name="award" className="w-7 h-7" />
+              </div>
+              <div className="font-bold" style={{ color: "var(--qmu-muted)" }}>
+                {t("achievements.notLoaded")}
+              </div>
+            </div>
+          )}
         </div>
       </main>
 

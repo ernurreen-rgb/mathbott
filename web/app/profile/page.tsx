@@ -130,15 +130,28 @@ export default function ProfilePage() {
 
   if (status === "loading" || loading) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-24 md:pb-12">
         <DesktopNav />
         <MobileNav currentPage="profile" />
-        <div className="container mx-auto px-4 pt-20 md:pt-8 md:ml-64">
-          <div className="max-w-2xl mx-auto">
-            <SkeletonLoader variant="card" className="mb-4" />
-            <SkeletonLoader variant="card" className="mb-4" />
+        <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="mx-auto w-full max-w-3xl space-y-5">
+            <div className="qmu-card p-6 flex items-center gap-4">
+              <SkeletonLoader variant="circle" width={72} height={72} />
+              <div className="space-y-2.5 flex-1">
+                <SkeletonLoader variant="rect" width="45%" height={24} className="rounded-lg" />
+                <SkeletonLoader variant="rect" width="35%" height={14} className="rounded-md" />
+              </div>
+            </div>
+            <div className="qmu-card p-6 space-y-4">
+              <SkeletonLoader variant="rect" width="35%" height={20} className="rounded-lg" />
+              <div className="grid grid-cols-7 gap-2">
+                {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                  <SkeletonLoader key={i} variant="circle" width={40} height={40} className="mx-auto" />
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -148,11 +161,10 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5"></div>
+    <div className="qmu-page min-h-screen pb-24 md:pb-12">
       <DesktopNav />
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        <div className="w-full max-w-5xl">
+      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mx-auto w-full max-w-3xl">
           {/* Profile Header Card */}
           <ProfileHeader
             userData={userData}
@@ -167,7 +179,7 @@ export default function ProfilePage() {
           />
 
           {userData ? (
-            <div className="space-y-6">
+            <div className="space-y-5">
               {/* Weekly streak bar */}
               <WeekActivityPanel
                 streakAnimated={streakAnimated}
@@ -176,40 +188,49 @@ export default function ProfilePage() {
                 streakDaysSet={streakDaysSet}
               />
 
-              <ProfileLinkCard
-                href="/achievements"
-                icon="trophy"
-                iconClassName="bg-amber-100 text-amber-600"
-                title={t("profile.achievements")}
-                hint={
-                  totalAchievements > 0
-                    ? t("profile.achievementsUnlocked", { unlocked: unlockedAchievements, total: totalAchievements })
-                    : t("profile.achievementsAll")
-                }
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ProfileLinkCard
+                  href="/achievements"
+                  icon="trophy"
+                  tone="gold"
+                  title={t("profile.achievements")}
+                  hint={
+                    totalAchievements > 0
+                      ? t("profile.achievementsUnlocked", { unlocked: unlockedAchievements, total: totalAchievements })
+                      : t("profile.achievementsAll")
+                  }
+                />
 
-              {/* The streak reminder, language, theme and sign-out live on /settings. */}
-              <ProfileLinkCard
-                href="/settings"
-                icon="gear"
-                iconClassName="bg-purple-100 text-purple-600"
-                title={t("settings.title")}
-                hint={t("settings.hint")}
-              />
+                {/* The streak reminder, language, theme and sign-out live on /settings. */}
+                <ProfileLinkCard
+                  href="/settings"
+                  icon="gear"
+                  tone="brand"
+                  title={t("settings.title")}
+                  hint={t("settings.hint")}
+                />
+              </div>
             </div>
           ) : (
-            <div className="bg-white rounded-xl shadow-lg p-12 border border-gray-100 text-center space-y-4">
-              <div className="text-gray-400">
-                <Icon name="info" className="w-16 h-16 mx-auto" />
+            <div className="qmu-card p-8 sm:p-10 text-center space-y-4">
+              <div
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
+                style={{
+                  backgroundColor: "var(--qmu-danger-soft)",
+                  color: "var(--qmu-danger)",
+                  border: "2px solid var(--qmu-danger-line)",
+                }}
+              >
+                <Icon name="info" className="w-7 h-7" />
               </div>
-              <div role="alert" className="text-gray-700 text-lg">
+              <div role="alert" className="qmu-display text-base font-extrabold" style={{ color: "var(--qmu-fg)" }}>
                 {fetchError || t("profile.loadFailed")}
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => void fetchUserData()}
-                  className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold transition-colors"
+                  className="qmu-btn-primary px-6 py-2.5 text-sm"
                 >
                   {t("profile.reload")}
                 </button>
@@ -217,7 +238,13 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="px-6 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold transition-colors"
+                  className="qmu-tactile rounded-2xl px-6 py-2.5 text-sm font-bold"
+                  style={{
+                    backgroundColor: "var(--qmu-danger-soft)",
+                    color: "var(--qmu-danger)",
+                    border: "2px solid var(--qmu-danger-line)",
+                    boxShadow: "0 3px 0 var(--qmu-danger-line)",
+                  }}
                 >
                   {t("profile.signOut")}
                 </button>
