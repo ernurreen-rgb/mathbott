@@ -248,7 +248,7 @@ test.describe("on a device set to light", () => {
     await expect(dark).toHaveAttribute("aria-checked", "true");
     await expectTheme(page, "dark");
     expect(await firstPaintTheme(page)).toBe("dark");
-    await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#15121d");
+    await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#0f1420");
     await snapshot(page, testInfo, "saved-dark-settings");
 
     await page.goto("/modules/1");
