@@ -321,6 +321,17 @@
   }
 }
 
+/* Lesson & review footer: lift buttons cleanly above iPhone Home Bar / gesture nav on phones. */
+.qmu-lesson-footer {
+  padding-bottom: max(2.25rem, calc(1rem + env(safe-area-inset-bottom)));
+}
+
+@media (min-width: 768px) {
+  .qmu-lesson-footer {
+    padding-bottom: 1rem;
+  }
+}
+
 .qmu-tactile {
   transition: transform 110ms ease, box-shadow 110ms ease, border-color 140ms ease, background-color 140ms ease;
 }

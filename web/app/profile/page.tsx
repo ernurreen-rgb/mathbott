@@ -188,28 +188,17 @@ export default function ProfilePage() {
                 streakDaysSet={streakDaysSet}
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <ProfileLinkCard
-                  href="/achievements"
-                  icon="trophy"
-                  tone="gold"
-                  title={t("profile.achievements")}
-                  hint={
-                    totalAchievements > 0
-                      ? t("profile.achievementsUnlocked", { unlocked: unlockedAchievements, total: totalAchievements })
-                      : t("profile.achievementsAll")
-                  }
-                />
-
-                {/* The streak reminder, language, theme and sign-out live on /settings. */}
-                <ProfileLinkCard
-                  href="/settings"
-                  icon="gear"
-                  tone="brand"
-                  title={t("settings.title")}
-                  hint={t("settings.hint")}
-                />
-              </div>
+              <ProfileLinkCard
+                href="/achievements"
+                icon="trophy"
+                tone="gold"
+                title={t("profile.achievements")}
+                hint={
+                  totalAchievements > 0
+                    ? t("profile.achievementsUnlocked", { unlocked: unlockedAchievements, total: totalAchievements })
+                    : t("profile.achievementsAll")
+                }
+              />
             </div>
           ) : (
             <div className="qmu-card p-8 sm:p-10 text-center space-y-4">

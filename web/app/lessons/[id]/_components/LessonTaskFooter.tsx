@@ -85,7 +85,7 @@ export default function LessonTaskFooter({
   if (verdict === null) {
     return (
       <div
-        className="shrink-0 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:rounded-b-3xl md:px-6 md:py-4"
+        className="qmu-lesson-footer shrink-0 px-4 pt-3 md:rounded-b-3xl md:px-6 md:pt-4"
         style={{
           backgroundColor: "var(--qmu-surface)",
           borderTop: "2px solid var(--qmu-border)",
@@ -168,7 +168,7 @@ export default function LessonTaskFooter({
     <div
       role="status"
       aria-live="polite"
-      className="shrink-0 px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] md:rounded-b-3xl md:px-6 md:py-4 animate-slide-up motion-reduce:animate-none"
+      className="qmu-lesson-footer shrink-0 px-4 pt-3.5 md:rounded-b-3xl md:px-6 md:pt-4 animate-slide-up motion-reduce:animate-none"
       style={{
         backgroundColor: wrong ? "var(--qmu-danger-soft)" : "var(--qmu-success-soft)",
         borderTop: `2px solid ${wrong ? "var(--qmu-danger-line)" : "var(--qmu-success-line)"}`,

@@ -173,9 +173,9 @@ describe("the profile", () => {
     expect(links(render(inRussian(header()))).find((link) => link.href === "/settings")?.["aria-label"]).toBe("Настройки");
   });
 
-  it("links to /settings with a card next to the achievements card", () => {
+  it("shows the achievements card without a duplicate bottom /settings card", () => {
     expect(profileSource).toMatch(/<ProfileLinkCard\s+href="\/achievements"/);
-    expect(profileSource).toMatch(/<ProfileLinkCard\s+href="\/settings"\s+icon="gear"[\s\S]*?title=\{t\("settings\.title"\)\}\s+hint=\{t\("settings\.hint"\)\}/);
+    expect(profileSource).not.toMatch(/<ProfileLinkCard[^>]*href="\/settings"/);
   });
 
   it("no longer has the reminder, language or theme blocks", () => {
