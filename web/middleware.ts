@@ -29,14 +29,11 @@ export const config = {
       // (STATIC_CSP_SOURCES there): /api, static assets, the service worker,
       // the offline page, the manifest and /.well-known files. Keep both lists
       // in sync; tests/csp.test.ts checks that every path gets exactly one CSP.
+      // Never skip prefetch headers here: a document request carrying
+      // Purpose: prefetch or Next-Router-Prefetch would otherwise be served
+      // executable HTML with no Content-Security-Policy header at all.
       source:
         "/((?!api/|_next/static/|_next/image|favicon\\.ico|icons/|\\.well-known/|sw\\.js|offline\\.html|manifest\\.webmanifest).*)",
-      // Prefetches only fetch RSC payloads (never run as a document), so they
-      // need no nonce; skipping them saves a middleware call per prefetched link.
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
     },
   ],
 };

@@ -26,8 +26,8 @@ DEFAULT_MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore", case_sensitive=False)
 
-    # Runtime
-    environment: str = "development"
+    # Runtime (fail-closed: local dev must explicitly set ENVIRONMENT=development)
+    environment: str = "production"
     log_level: str = "INFO"
     app_version: str = "1.0.0"
     port: int = 8000
@@ -103,7 +103,7 @@ class Settings(BaseSettings):
     @classmethod
     def _normalize_environment(cls, value: object) -> str:
         normalized = str(value or "").strip().lower()
-        return normalized or "development"
+        return normalized or "production"
 
     @field_validator(
         "cors_allow_all",
@@ -189,6 +189,10 @@ class Settings(BaseSettings):
 
     @property
     def is_production(self) -> bool:
+        import os
+        vercel_env = (os.environ.get("VERCEL_ENV") or "").strip().lower()
+        if os.environ.get("VERCEL") == "1" or vercel_env in {"production", "preview"}:
+            return True
         return self.environment not in NON_PRODUCTION_ENVIRONMENTS
 
     @property

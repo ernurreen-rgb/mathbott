@@ -1,6 +1,6 @@
 import { claimQuizResult } from "@/lib/api/quizzes";
 import { getUserData } from "@/lib/api/user";
-import { listQuizPlayers, markQuizPlayerLinked } from "@/lib/quiz-player-storage";
+import { listSessionGuestQuizPlayers, markQuizPlayerLinked } from "@/lib/quiz-player-storage";
 
 export const QUIZ_RESULTS_LINKED = "quiz-results-linked";
 const pending = new Map<string, Promise<number>>();
@@ -13,7 +13,9 @@ export function syncGuestQuizResults(rawEmail: string): Promise<number> {
   if (existing) return existing;
   const work = (async () => {
     let linked = 0;
-    const players = listQuizPlayers().filter((player) => !player.accountEmail);
+    // Only claim guest results played in the current browser tab (sessionStorage), never
+    // stale unlinked localStorage tokens left behind by another student on a shared computer.
+    const players = listSessionGuestQuizPlayers();
     // OAuth creates a session first. Bootstrap the web account before attaching old games.
     try {
       if (players.length && !(await getUserData(email)).data) return 0;

@@ -83,17 +83,34 @@ def _normalize_quiz_options(raw_options: Any) -> list[dict]:
     return normalized
 
 
+def _normalize_quiz_tf_value(value: Any) -> Any:
+    """Quiz editor stores True/False as A/B while bank & validation use true/false."""
+    if value is None:
+        return value
+    cleaned = str(value).strip().lower()
+    if cleaned == "a":
+        return "true"
+    if cleaned == "b":
+        return "false"
+    return value
+
+
 def check_question_answer(question: dict, answer: str) -> bool:
     question_type = question.get("question_type", "input")
+    correct_answer = question.get("correct_answer")
+    normalized_answer: Any = answer
+    if question_type == "tf":
+        correct_answer = _normalize_quiz_tf_value(correct_answer)
+        normalized_answer = _normalize_quiz_tf_value(answer)
     task_payload: dict[str, Any] = {
         "question_type": "mcq" if question_type == "multi_select" else question_type,
-        "answer": question.get("correct_answer"),
+        "answer": correct_answer,
         "options": _normalize_quiz_options(question.get("options")),
         "accepted_answers": question.get("accepted_answers"),
     }
     if question.get("answer_mode") is not None:
         task_payload["answer_mode"] = question.get("answer_mode")
-    return is_task_answer_correct(task_payload, answer)
+    return is_task_answer_correct(task_payload, normalized_answer)
 
 
 def public_question(question: dict) -> dict:

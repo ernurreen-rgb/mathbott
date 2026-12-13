@@ -428,7 +428,18 @@ def register_task_content_routes(app: FastAPI, db: Database, limiter: Limiter):
         if not task.get("deleted_at"):
             raise HTTPException(status_code=400, detail="Task is not in trash")
 
-        await db.tasks.restore_task(task_id)
+        if task.get("bank_deleted_at") or ("bank_task_id" in task and task.get("bank_task_id") is None):
+            raise HTTPException(
+                status_code=409,
+                detail="Cannot restore task placement: linked bank task is deleted",
+            )
+
+        restored = await db.tasks.restore_task(task_id)
+        if restored is False:
+            raise HTTPException(
+                status_code=409,
+                detail="Cannot restore task placement: linked bank task is deleted",
+            )
         return {"success": True, "message": "Task restored successfully"}
 
     @app.post("/api/admin/tasks/trash/empty")

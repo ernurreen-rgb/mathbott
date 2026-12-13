@@ -2,6 +2,7 @@
 
 Run from bot/: python -m pytest tests/test_trial_test_visibility.py
 """
+import os
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -42,6 +43,11 @@ def _make_db_mock():
 
 
 class TrialTestVisibilityRoutesTest(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        env_patch = patch.dict(os.environ, {"ENVIRONMENT": "development"}, clear=False)
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+
     async def test_public_listing_excludes_hidden_tests_and_folders(self):
         db = _make_db_mock()
         app = _build_app(db)

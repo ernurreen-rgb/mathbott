@@ -706,15 +706,23 @@ class ProgressRepository(BaseRepository):
                     return []
 
     async def check_task_question_answer(self, task_id: int, question_index: int, user_answer: str) -> bool:
-        """Check if answer for a specific question in a task is correct"""
+        """Check if answer for a specific question in a task is correct using the math grading engine."""
+        from utils.validation import is_task_answer_correct
+
         questions = await self.get_task_questions(task_id)
         if question_index < 0 or question_index >= len(questions):
             return False
-        
+
         question = questions[question_index]
-        correct_answer = question.get("answer", "").strip().lower()
-        user_answer_clean = user_answer.strip().lower() if user_answer else ""
-        return correct_answer == user_answer_clean
+        return is_task_answer_correct(
+            {
+                "question_type": question.get("question_type") or "input",
+                "answer": question.get("answer", ""),
+                "accepted_answers": question.get("accepted_answers"),
+                "options": question.get("options"),
+            },
+            user_answer,
+        )
 
     async def record_task_question_progress(self, user_id: int, task_id: int, question_index: int, is_correct: bool):
         """Atomically record user progress for a question in a task."""

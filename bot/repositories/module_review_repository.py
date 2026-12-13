@@ -47,7 +47,7 @@ def resolve_review_item(source_bank_task_id: int, twin_ids: List[int], attempts:
     """Pick the next unseen approved twin; the original task is served once when no twin exists."""
     if any(attempt["is_correct"] for attempt in attempts):
         return {"state": STATE_RESOLVED, "next_bank_task_id": None, "kind": None}
-    tried = {attempt["bank_task_id"] for attempt in attempts}
+    tried = {attempt["bank_task_id"] for attempt in attempts if attempt.get("bank_task_id") is not None}
     remaining = [twin_id for twin_id in twin_ids if twin_id not in tried]
     if remaining:
         return {"state": STATE_PENDING, "next_bank_task_id": remaining[0], "kind": "twin"}
@@ -174,7 +174,7 @@ class ModuleReviewRepository(BaseRepository):
         ) as cursor:
             for row in await cursor.fetchall():
                 attempts.setdefault(int(row[0]), []).append(
-                    {"bank_task_id": int(row[1]), "is_correct": bool(row[2])}
+                    {"bank_task_id": int(row[1]) if row[1] is not None else None, "is_correct": bool(row[2])}
                 )
         return attempts
 
@@ -252,6 +252,7 @@ class ModuleReviewRepository(BaseRepository):
                     SELECT t.mini_lesson_id, COUNT(t.id),
                            SUM(CASE WHEN up.status = 'completed' THEN 1 ELSE 0 END)
                     FROM tasks t
+                    JOIN bank_tasks bt ON bt.id = t.bank_task_id AND bt.deleted_at IS NULL
                     LEFT JOIN user_progress up ON up.task_id = t.id AND up.user_id = ?
                     WHERE t.mini_lesson_id IN ({_placeholders(chunk)}) AND t.deleted_at IS NULL
                     GROUP BY t.mini_lesson_id
@@ -323,6 +324,26 @@ class ModuleReviewRepository(BaseRepository):
             async with db.execute("SELECT lesson_id FROM mini_lessons WHERE id = ?", (mini_lesson_id,)) as cursor:
                 row = await cursor.fetchone()
         return await self.get_lesson_lock(user_id, int(row[0])) if row else None
+
+    async def is_guest_allowed_mini_lesson(self, mini_lesson_id: int) -> bool:
+        """Guests may only preview tasks belonging to the first lesson of a module."""
+        async with self._connection() as db:
+            async with db.execute(
+                """
+                SELECT l.id, s.module_id
+                FROM mini_lessons ml
+                JOIN lessons l ON l.id = ml.lesson_id
+                JOIN sections s ON s.id = l.section_id
+                WHERE ml.id = ?
+                """,
+                (mini_lesson_id,),
+            ) as cursor:
+                row = await cursor.fetchone()
+            if not row:
+                return False
+            lesson_id, module_id = int(row[0]), int(row[1])
+            lessons = await self._module_lessons(db, module_id)
+        return bool(lessons) and lessons[0]["id"] == lesson_id
 
     async def _lesson_id(self, db: db_driver.Connection, mini_lesson_id: int) -> int:
         async with db.execute("SELECT lesson_id FROM mini_lessons WHERE id = ?", (mini_lesson_id,)) as cursor:
@@ -473,7 +494,7 @@ class ModuleReviewRepository(BaseRepository):
                 ) as cursor:
                     for row in await cursor.fetchall():
                         attempts.setdefault((int(row[0]), int(row[1])), []).append(
-                            {"bank_task_id": int(row[2]), "is_correct": bool(row[3])}
+                            {"bank_task_id": int(row[2]) if row[2] is not None else None, "is_correct": bool(row[3])}
                         )
             topics: Dict[int, List[str]] = {}
             for chunk in _chunks(sorted({row["bank_task_id"] for row in mistakes})):

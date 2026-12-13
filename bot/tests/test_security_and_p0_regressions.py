@@ -861,7 +861,7 @@ class Sprint3RegressionTests(unittest.TestCase):
             clear=False,
         ):
             app = create_app()
-            app.state.db.users.ensure_user_by_email = AsyncMock(return_value={"id": 1, "email": email})
+            app.state.db.users.get_user_by_email = AsyncMock(return_value={"id": 1, "email": email})
 
             @app.post(path)
             async def _upload(image: UploadFile = File(...)):

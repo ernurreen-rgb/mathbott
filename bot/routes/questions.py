@@ -26,6 +26,23 @@ def setup_questions_routes(app: FastAPI, db: Database, limiter: Limiter):
         db: Database = Depends(get_db)
     ):
         """Get all questions for a task with user progress"""
+        task = await db.tasks.get_task_by_id(task_id)
+        if not task or task.get("deleted_at") or task.get("bank_deleted_at") or (
+            "bank_task_id" in task and task.get("bank_task_id") is None
+        ):
+            raise HTTPException(status_code=404, detail="Task not found")
+
+        mini_lesson_id = task.get("mini_lesson_id")
+        if mini_lesson_id:
+            if current_user is None:
+                if not await db.module_review.is_guest_allowed_mini_lesson(int(mini_lesson_id)):
+                    raise HTTPException(status_code=401, detail="Authentication required")
+            elif not current_user.get("is_admin"):
+                if await db.module_review.get_mini_lesson_lock(current_user["id"], int(mini_lesson_id)):
+                    raise HTTPException(status_code=423, detail=LESSON_LOCKED_MESSAGE)
+        elif current_user is None:
+            raise HTTPException(status_code=401, detail="Authentication required")
+
         user_id = current_user["id"] if current_user else None
         
         questions = await db.progress.get_task_questions(task_id)
@@ -66,7 +83,9 @@ def setup_questions_routes(app: FastAPI, db: Database, limiter: Limiter):
             )
             
             task = await db.tasks.get_task_by_id(task_id)
-            if not task or task.get("deleted_at"):
+            if not task or task.get("deleted_at") or task.get("bank_deleted_at") or (
+                "bank_task_id" in task and task.get("bank_task_id") is None
+            ):
                 logger.warning(f"Task not found: {task_id}")
                 raise HTTPException(status_code=404, detail="Task not found")
             if task.get("mini_lesson_id") and not user.get("is_admin"):

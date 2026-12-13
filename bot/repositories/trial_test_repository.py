@@ -40,7 +40,8 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
             bt.subquestions AS subquestions,
             bt.image_filename AS image_filename,
             bt.solution_filename AS solution_filename,
-            bt.difficulty AS bank_difficulty
+            bt.difficulty AS bank_difficulty,
+            bt.deleted_at AS bank_deleted_at
         FROM trial_test_tasks ttt
         LEFT JOIN bank_tasks bt ON bt.id = ttt.bank_task_id
     """
@@ -528,6 +529,7 @@ class TrialTestRepository(TrialFolderMixin, BaseRepository):
             async with db.execute(
                 f"{self._TRIAL_TASK_SELECT} "
                 "WHERE ttt.trial_test_id = ? AND ttt.deleted_at IS NULL "
+                "  AND ttt.bank_task_id IS NOT NULL AND bt.id IS NOT NULL AND bt.deleted_at IS NULL "
                 "ORDER BY ttt.sort_order, ttt.id",
                 (trial_test_id,),
             ) as cursor:

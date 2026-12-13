@@ -277,6 +277,21 @@ def _term(node: ast.AST, source: str) -> Term:
     if (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
+        and node.func.id == "mixfrac"
+        and len(node.args) == 3
+        and not node.keywords
+    ):
+        whole = _integer_literal(node.args[0])
+        num = _integer_literal(node.args[1])
+        den = _integer_literal(node.args[2])
+        if whole is None or num is None or den is None or whole < 0 or num <= 0 or den <= 0:
+            raise ValueError("invalid mixed fraction")
+        if whole > 0 and num < den and gcd(num, den) == 1:
+            return 1, ("n", Fraction(whole * den + num, den))
+        return 1, ("mixed_unsimplified", whole, num, den)
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
         and node.func.id == "root"
         and len(node.args) == 2
         and not node.keywords
@@ -404,12 +419,20 @@ def _eval_constant_form(form: Any) -> Optional[Fraction]:
         if den == 0:
             return None
         return sign * Fraction(num, den)
+    if kind == "mixed_unsimplified":
+        whole, num, den = body[1], body[2], body[3]
+        if den <= 0:
+            return None
+        return sign * (Fraction(whole) + Fraction(num, den))
     if kind == "pow":
         base = _eval_constant_form(body[1])
         exp = _eval_constant_form(body[2])
         if base is None or exp is None or exp.denominator != 1 or abs(exp.numerator) > 100:
             return None
         if base == 0 and exp.numerator < 0:
+            return None
+        exp_abs = abs(exp.numerator)
+        if exp_abs > 1 and max(base.numerator.bit_length(), base.denominator.bit_length()) * exp_abs > 4160:
             return None
         try:
             result = base ** exp.numerator
@@ -466,17 +489,26 @@ def _eval_constant_form(form: Any) -> Optional[Fraction]:
 def _match_unordered(ans_items: tuple, key_items: tuple, item_matcher) -> bool:
     if len(ans_items) != len(key_items):
         return False
+    if len(ans_items) > 12:
+        return ans_items == key_items
     used = [False] * len(key_items)
+    steps = 0
+    max_steps = 512
 
     def _backtrack(idx: int) -> bool:
+        nonlocal steps
         if idx == len(ans_items):
             return True
         for k_idx, key_item in enumerate(key_items):
-            if not used[k_idx] and item_matcher(ans_items[idx], key_item):
-                used[k_idx] = True
-                if _backtrack(idx + 1):
-                    return True
-                used[k_idx] = False
+            if not used[k_idx]:
+                steps += 1
+                if steps > max_steps:
+                    return False
+                if item_matcher(ans_items[idx], key_item):
+                    used[k_idx] = True
+                    if _backtrack(idx + 1):
+                        return True
+                    used[k_idx] = False
         return False
 
     return _backtrack(0)

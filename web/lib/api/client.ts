@@ -39,15 +39,16 @@ export { apiPath } from "./api-path";
 
 export async function fetchWithErrorHandling<T>(
   url: string,
-  requestOptions?: RequestInit & { timeoutMs?: number }
+  requestOptions?: RequestInit & { timeoutMs?: number; preserveGetCache?: boolean }
 ): Promise<FetchResult<T>> {
   // Slow endpoints (AI drafts) raise the timeout; everything else keeps 30 seconds.
-  const { timeoutMs = 30000, ...options } = requestOptions || {};
+  const { timeoutMs = 30000, preserveGetCache = false, ...options } = requestOptions || {};
   const method = (options.method || "GET").toUpperCase();
   const isMutating = method !== "GET" && method !== "HEAD";
+  const shouldInvalidateGetCache = isMutating && !preserveGetCache;
 
   // Invalidate short-lived GET cache and bump epoch on any write so in-flight GETs cannot write stale data (H-32).
-  if (isMutating) {
+  if (shouldInvalidateGetCache) {
     clearApiGetCache();
   }
 
@@ -226,7 +227,7 @@ export async function fetchWithErrorHandling<T>(
       if (externalSignal) {
         externalSignal.removeEventListener("abort", onExternalAbort);
       }
-      if (isMutating) {
+      if (shouldInvalidateGetCache) {
         clearApiGetCache();
       }
     }

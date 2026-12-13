@@ -415,7 +415,7 @@ class H24QuizAccessAndResultsSanitizationTests(unittest.TestCase):
                 self.assertEqual(other_host["user_id"], 999)
                 self.assertEqual(len(other_host["answers"]), 1)
 
-        with patch.dict(os.environ, {"ENVIRONMENT": "development", "INTERNAL_PROXY_SECRET": "test-secret-123456"}, clear=False):
+        with patch.dict(os.environ, {"ENVIRONMENT": "development", "INTERNAL_PROXY_SHARED_SECRET": "test-secret-123456789012345678901234"}, clear=False):
             asyncio.run(_run())
 
 
@@ -536,7 +536,7 @@ class H25WebSocketLimitsCleanupAndBroadcastTests(unittest.TestCase):
                 self.closed_codes.append(code)
 
         async def _run():
-            with patch.dict(os.environ, {"INTERNAL_PROXY_SECRET": "presence-secret-123456"}, clear=False):
+            with patch.dict(os.environ, {"INTERNAL_PROXY_SHARED_SECRET": "presence-secret-12345678901234567890"}, clear=False):
                 token = build_presence_ws_token(user_email="u@example.com")
                 ws = CancellingWS(token)
                 with self.assertRaises(asyncio.CancelledError):
@@ -578,7 +578,7 @@ class H25WebSocketLimitsCleanupAndBroadcastTests(unittest.TestCase):
                 self.closed_codes.append(code)
 
         async def _run():
-            with patch.dict(os.environ, {"INTERNAL_PROXY_SECRET": "quiz-ws-secret-123456"}, clear=False), \
+            with patch.dict(os.environ, {"INTERNAL_PROXY_SHARED_SECRET": "quiz-ws-secret-123456789012345678901"}, clear=False), \
                  patch.object(quiz_manager, "WS_RECEIVE_TIMEOUT_SECONDS", 0.05):
                 ticket = issue_quiz_ws_ticket(33, "host", 1)
                 ws = SilentWS(ticket)

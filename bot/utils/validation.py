@@ -9,7 +9,7 @@ from fractions import Fraction
 from math import isqrt
 from typing import Any, List, Optional
 
-from utils.math_algebra import looks_like_comma_collection
+from utils.math_algebra import _replace_latex_fractions, looks_like_comma_collection
 from utils.math_equivalence import (
     canonicalize_algebraic_expression,
     canonicalize_interval_set,
@@ -275,32 +275,6 @@ def _read_latex_group(value: str, start: int, opening: str = "{", closing: str =
     return None
 
 
-def _replace_latex_fractions(value: str) -> Optional[str]:
-    output: List[str] = []
-    cursor = 0
-    while cursor < len(value):
-        if not value.startswith(r"\frac", cursor):
-            output.append(value[cursor])
-            cursor += 1
-            continue
-
-        numerator_group = _read_latex_group(value, cursor + len(r"\frac"))
-        if numerator_group is None:
-            return None
-        numerator, after_numerator = numerator_group
-        denominator_group = _read_latex_group(value, after_numerator)
-        if denominator_group is None:
-            return None
-        denominator, after_denominator = denominator_group
-        normalized_numerator = _replace_latex_fractions(numerator)
-        normalized_denominator = _replace_latex_fractions(denominator)
-        if normalized_numerator is None or normalized_denominator is None:
-            return None
-        output.append(f"(({normalized_numerator})/({normalized_denominator}))")
-        cursor = after_denominator
-    return "".join(output)
-
-
 def _replace_latex_roots(value: str) -> Optional[str]:
     output: List[str] = []
     cursor = 0
@@ -399,8 +373,29 @@ def _evaluate_numeric_ast(node: ast.AST, source: str) -> Fraction:
                 raise ValueError("unsupported exponent")
             if left == 0 and right.numerator < 0:
                 raise ValueError("division by zero")
+            exp_abs = abs(right.numerator)
+            if exp_abs > 1:
+                max_bits = max(left.numerator.bit_length(), left.denominator.bit_length())
+                if max_bits * exp_abs > _MAX_NUMERIC_BITS + 64:
+                    raise ValueError("numeric expression is too large")
             return _ensure_safe_fraction(left ** right.numerator)
         raise ValueError("unsupported numeric operator")
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "mixfrac"
+        and len(node.args) == 3
+        and not node.keywords
+    ):
+        parts = []
+        for arg in node.args:
+            if not (isinstance(arg, ast.Constant) and type(arg.value) is int):
+                raise ValueError("invalid mixed fraction")
+            parts.append(arg.value)
+        whole, num, den = parts
+        if whole < 0 or num <= 0 or den <= 0:
+            raise ValueError("invalid mixed fraction")
+        return _ensure_safe_fraction(Fraction(whole) + Fraction(num, den))
     if (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
@@ -437,7 +432,7 @@ def _parse_exact_numeric_expression(value: str) -> Optional[Fraction]:
     """
     if not value or len(value) > _MAX_NUMERIC_EXPRESSION_LENGTH:
         return None
-    if looks_like_comma_collection(value):
+    if looks_like_comma_collection(value) or "mixfrac" in value.lower():
         return None
 
     expression = value.translate(_MATH_CHAR_TRANSLATION)

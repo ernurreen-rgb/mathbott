@@ -108,6 +108,7 @@ describe("CSP header routing", () => {
   it("gives every path exactly one CSP: middleware for pages, next.config.js for the rest", async () => {
     const rules = await cspRules();
     const [matcher] = middlewareConfig.matcher;
+    expect(matcher).not.toHaveProperty("missing");
     for (const pathname of [...pages, ...nonPages]) {
       const fromMiddleware = matches(matcher.source, pathname);
       const fromConfig = rules.filter((rule) => matches(rule.source, pathname)).length;

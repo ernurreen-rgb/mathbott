@@ -454,7 +454,7 @@ async function proxyRequest(
       } else {
         body = rawBody;
       }
-    } else if (isMultipartBody) {
+    } else if (isMultipartBody && isMutatingMethod(request.method)) {
       const rawBuffer = await readBoundedRequestBody(request, MAX_PROXY_BODY_BYTES);
       if (rawBuffer === null) {
         return NextResponse.json({ detail: "Request body is too large" }, { status: 413 });
@@ -555,7 +555,7 @@ async function proxyRequest(
       if (STRIP_REQUEST_HEADERS.has(lowerKey)) {
         return;
       }
-      if (lowerKey === "content-type" && isMultipartBody) {
+      if (lowerKey === "content-type" && isMultipartBody && isMutatingMethod(request.method)) {
         return;
       }
       headers.set(key, value);

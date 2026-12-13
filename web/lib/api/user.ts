@@ -20,7 +20,7 @@ export async function heartbeatPresence(email: string, path?: string) {
   if (path) params.set("path", path);
   return fetchWithErrorHandling<{ type: string; users: { id: number; nickname?: string | null }[] }>(
     `${apiPath("presence/heartbeat")}?${params.toString()}`,
-    { method: "POST" }
+    { method: "POST", preserveGetCache: true }
   );
 }
 

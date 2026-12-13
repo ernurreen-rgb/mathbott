@@ -151,9 +151,10 @@ def setup_presence_routes(app: FastAPI, db: Database, limiter: Limiter):
         user: dict = Depends(require_internal_identity),
         database: Database = Depends(get_db),
     ):
+        await database.users.record_presence_activity(user["id"], path=path)
         return {
             "type": "presence_snapshot",
-            "users": await database.users.heartbeat_presence(user["id"], path=path),
+            "users": [],
         }
 
     @app.get("/api/presence/ws-token")

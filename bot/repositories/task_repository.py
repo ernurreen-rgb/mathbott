@@ -51,7 +51,8 @@ class TaskRepository(BaseRepository):
             bt.subquestions AS subquestions,
             bt.image_filename AS image_filename,
             bt.solution_filename AS solution_filename,
-            bt.difficulty AS difficulty
+            bt.difficulty AS difficulty,
+            bt.deleted_at AS bank_deleted_at
         FROM tasks t
         LEFT JOIN bank_tasks bt ON bt.id = t.bank_task_id
     """
@@ -345,12 +346,22 @@ class TaskRepository(BaseRepository):
                 (task_id,),
             )
 
-    async def restore_task(self, task_id: int) -> None:
+    async def restore_task(self, task_id: int) -> bool:
         async with self._write_transaction(lock_key="cms_tasks") as db:
-            await db.execute(
-                "UPDATE tasks SET deleted_at = NULL, updated_at = mathbot_datetime('now') WHERE id = ?",
+            cursor = await db.execute(
+                """
+                UPDATE tasks
+                SET deleted_at = NULL, updated_at = mathbot_datetime('now')
+                WHERE id = ?
+                  AND bank_task_id IS NOT NULL
+                  AND EXISTS (
+                      SELECT 1 FROM bank_tasks bt
+                      WHERE bt.id = tasks.bank_task_id AND bt.deleted_at IS NULL
+                  )
+                """,
                 (task_id,),
             )
+            return bool(cursor.rowcount)
 
     async def cleanup_old_deleted_tasks(self, days: int = 10) -> int:
         """Delete placement tasks that stayed in trash longer than N days."""
@@ -384,6 +395,7 @@ class TaskRepository(BaseRepository):
             async with db.execute(
                 f"{self._TASK_SELECT} "
                 "WHERE t.section_id = ? AND t.deleted_at IS NULL "
+                "  AND t.bank_task_id IS NOT NULL AND bt.id IS NOT NULL AND bt.deleted_at IS NULL "
                 "ORDER BY t.sort_order, t.id",
                 (section_id,),
             ) as cursor:
@@ -396,6 +408,7 @@ class TaskRepository(BaseRepository):
             async with db.execute(
                 f"{self._TASK_SELECT} "
                 "WHERE t.mini_lesson_id = ? AND t.deleted_at IS NULL "
+                "  AND t.bank_task_id IS NOT NULL AND bt.id IS NOT NULL AND bt.deleted_at IS NULL "
                 "ORDER BY t.sort_order, t.id",
                 (mini_lesson_id,),
             ) as cursor:
@@ -413,6 +426,7 @@ class TaskRepository(BaseRepository):
             async with db.execute(
                 f"{self._TASK_SELECT} "
                 f"WHERE t.mini_lesson_id IN ({placeholders}) AND t.deleted_at IS NULL "
+                "  AND t.bank_task_id IS NOT NULL AND bt.id IS NOT NULL AND bt.deleted_at IS NULL "
                 "ORDER BY t.mini_lesson_id, t.sort_order, t.id",
                 tuple(mini_lesson_ids),
             ) as cursor:

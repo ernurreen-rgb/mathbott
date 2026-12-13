@@ -140,7 +140,8 @@ On a computer with `gh` signed in to the repository:
      as the read-only role `qazmath_backup`. Do not paste the owner's URL: the secret only needs to
      read, and a leaked owner password could change or delete data. Create the role and set the
      secret in one go (the password is generated there and never shown):
-     `bot\venv\Scripts\python.exe bot\scripts\create_backup_role.py bot\.env.prod.test`
+     `bot\venv\Scripts\python.exe bot\scripts\create_backup_role.py path\to\production.env`
+     (keep the env file outside the repository working tree and delete temporary copies afterwards).
      The role reads every table and sequence in `public`, including ones later migrations add, and
      can write nothing; run the script again to give it a new password. Each backup checks this and
      its run summary says "Database role: read-only" (a warning otherwise).

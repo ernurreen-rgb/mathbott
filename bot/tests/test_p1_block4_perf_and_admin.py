@@ -274,7 +274,7 @@ class H31PresenceWebSocketTelemetryTests(unittest.TestCase):
                 return None
 
         async def _run():
-            with patch.dict(os.environ, {"INTERNAL_PROXY_SECRET": "presence-h31-secret-123"}, clear=False):
+            with patch.dict(os.environ, {"INTERNAL_PROXY_SHARED_SECRET": "presence-h31-secret-1234567890123456"}, clear=False):
                 token = build_presence_ws_token(user_email="s@example.com")
                 ws = ScriptedWS(token)
                 with patch("routes.presence.time.monotonic", side_effect=lambda: ws.clock):

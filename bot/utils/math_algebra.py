@@ -11,6 +11,9 @@ _RADICAL_VAR_RE = re.compile(r"^__root_(\d+)_(\d+)__$")
 _MAX_IRRATIONAL_RADICAND_BITS = 64
 _MAX_RADICAL_TRIAL_DIVISOR = 10_000
 _MAX_RADICAL_PRIME_FACTORS = 4
+_MIXED_WHOLE_RE = re.compile(r"(?<![A-Za-z0-9_.,^])(\d+)\s*$")
+_POSITIVE_INT_RE = re.compile(r"^\d+$")
+_BARE_WORD_RE = re.compile(r"^[A-Za-z]{3,}$")
 
 
 def looks_like_comma_collection(value: str) -> bool:
@@ -49,6 +52,8 @@ def _read_group(value: str, start: int, opening: str = "{", closing: str = "}") 
 
 
 def _replace_latex_fractions(value: str) -> Optional[str]:
+    if "mixfrac" in value.lower():
+        return None
     output = []
     cursor = 0
     while cursor < len(value):
@@ -64,6 +69,21 @@ def _replace_latex_fractions(value: str) -> Optional[str]:
         if denominator_group is None:
             return None
         denominator, after_denominator = denominator_group
+        raw_num = numerator.strip()
+        raw_den = denominator.strip()
+        if (
+            _POSITIVE_INT_RE.fullmatch(raw_num)
+            and _POSITIVE_INT_RE.fullmatch(raw_den)
+            and int(raw_num) > 0
+            and int(raw_den) > 0
+        ):
+            prefix = "".join(output)
+            whole_match = _MIXED_WHOLE_RE.search(prefix)
+            if whole_match:
+                whole_str = whole_match.group(1)
+                output = [prefix[:whole_match.start()], f"mixfrac({whole_str},{raw_num},{raw_den})"]
+                cursor = after_denominator
+                continue
         numerator = _replace_latex_fractions(numerator)
         denominator = _replace_latex_fractions(denominator)
         if numerator is None or denominator is None:
@@ -115,10 +135,11 @@ def _replace_superscripts(value: str) -> str:
 
 
 _RESERVED_MATH_WORDS = {
-    "abs", "and", "arccos", "arcctg", "arcsin", "arctan", "arctg", "cbrt", "cos", "cosh",
-    "cot", "csc", "ctg", "deg", "det", "exp", "false", "gcd", "inf", "infty", "lcm", "lg",
-    "lim", "ln", "log", "max", "min", "mod", "nan", "no", "none", "not", "null", "or",
-    "root", "sec", "sin", "sinh", "sqrt", "tan", "tanh", "tg", "true", "yes",
+    "abs", "and", "arccos", "arcctg", "arcsin", "arctan", "arctg", "cbrt", "cl", "cm", "cos",
+    "cosh", "cot", "csc", "ctg", "deg", "det", "dl", "dm", "exp", "false", "gcd", "ha", "hr",
+    "hz", "inf", "infty", "kg", "km", "kw", "lcm", "lg", "lim", "ln", "log", "max", "mg", "min",
+    "mixfrac", "ml", "mm", "mod", "mw", "nan", "no", "none", "not", "null", "or", "pa", "root",
+    "sec", "sin", "sinh", "sqrt", "tan", "tanh", "tg", "true", "yes",
 }
 
 
@@ -137,7 +158,7 @@ def _tokenize_with_implicit_multiplication(value: str) -> Optional[str]:
             lowered = token.lower()
             if (
                 len(token) >= 2
-                and len(token) <= 4
+                and len(token) <= 3
                 and token.isalpha()
                 and lowered not in _ALLOWED_LONG_NAMES
                 and lowered not in _RESERVED_MATH_WORDS
@@ -175,7 +196,7 @@ def _tokenize_with_implicit_multiplication(value: str) -> Optional[str]:
             needs_multiplication = (
                 previous_kind in {"number", "name", "close"}
                 and kind in {"number", "name", "open"}
-                and not (previous_kind == "name" and previous_token == "root" and kind == "open")
+                and not (previous_kind == "name" and previous_token in {"root", "mixfrac"} and kind == "open")
             )
             if needs_multiplication:
                 if previous_kind == "number" and kind == "number":
@@ -435,6 +456,23 @@ def _evaluate_ast(node: ast.AST, variables: set[str], source: str) -> _RationalP
     if (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
+        and node.func.id == "mixfrac"
+        and len(node.args) == 3
+        and not node.keywords
+    ):
+        parts = []
+        for arg in node.args:
+            if not (isinstance(arg, ast.Constant) and type(arg.value) is int):
+                raise ValueError("invalid mixed fraction")
+            parts.append(arg.value)
+        whole, num, den = parts
+        if whole < 0 or num <= 0 or den <= 0:
+            raise ValueError("invalid mixed fraction")
+        val = _ensure_number_size(Fraction(whole) + Fraction(num, den))
+        return _RationalPolynomial(_constant_polynomial(val), _constant_polynomial(Fraction(1)))
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
         and node.func.id == "root"
         and len(node.args) == 2
         and not node.keywords
@@ -623,6 +661,11 @@ def algebraic_python_expression(value: str) -> Optional[str]:
     if not value or len(value) > _MAX_EXPRESSION_LENGTH:
         return None
     if looks_like_comma_collection(value):
+        return None
+    stripped_bare = value.strip()
+    if _BARE_WORD_RE.fullmatch(stripped_bare) and stripped_bare.lower() not in _ALLOWED_LONG_NAMES:
+        return None
+    if "mixfrac" in value.lower():
         return None
 
     expression = _replace_superscripts(value)

@@ -6,7 +6,7 @@ import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { getQuizProgress, getUserQuizHistory } from "@/lib/api/quizzes";
-import { listQuizPlayers, saveQuizPlayer } from "@/lib/quiz-player-storage";
+import { listQuizPlayers, listSessionGuestQuizPlayers, saveQuizPlayer } from "@/lib/quiz-player-storage";
 import { QUIZ_RESULTS_LINKED, syncGuestQuizResults } from "@/lib/quiz-guest-sync";
 import type { QuizPlayerCredentials } from "@/types/quiz";
 import { useI18n } from "@/lib/i18n/provider";
@@ -71,8 +71,13 @@ export default function QuizHistoryPage() {
         }
       }
       const pendingPlayers: QuizPlayerCredentials[] = [];
-      for (const player of listQuizPlayers()) {
-        if (player.accountEmail && player.accountEmail.toLowerCase() !== email) continue;
+      const visibleLocalPlayers = email
+        ? [
+            ...listQuizPlayers().filter((player) => player.accountEmail?.toLowerCase() === email),
+            ...listSessionGuestQuizPlayers(),
+          ]
+        : listSessionGuestQuizPlayers();
+      for (const player of visibleLocalPlayers) {
         const key = `${player.sessionId}:${player.participantId}`;
         const saved = merged.get(key);
         if (saved) {

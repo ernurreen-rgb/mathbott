@@ -19,7 +19,6 @@ export function readQuizPlayer(sessionId: number, participantId?: number): QuizP
   try {
     const tabPlayer = parsePlayer(sessionStorage.getItem(key));
     if (tabPlayer?.sessionId === sessionId && (!participantId || tabPlayer.participantId === participantId)) {
-      saveQuizPlayer(tabPlayer, false);
       return tabPlayer;
     }
   } catch { /* Persistent credentials still work when session storage is unavailable. */ }
@@ -50,22 +49,47 @@ export function saveQuizPlayer(player: QuizPlayerCredentials, notify = true): bo
   const archiveKey = `${activeKey}_${player.participantId}`;
   const previous = readArchive(archiveKey);
   const stored = { ...player, accountEmail: player.accountEmail || previous?.accountEmail };
-  let persistent = false;
-  try {
-    localStorage.setItem(archiveKey, JSON.stringify(stored));
-    localStorage.setItem(activeKey, JSON.stringify(stored));
-    persistent = true;
-  } catch { /* Keep the current tab playable if storage is full or blocked. */ }
+  let saved = false;
+  // Unlinked guest bearer tokens stay tab-scoped (sessionStorage only) so they are never
+  // left behind in localStorage and auto-claimed by the next student on a shared computer.
+  if (stored.accountEmail) {
+    try {
+      localStorage.setItem(archiveKey, JSON.stringify(stored));
+      localStorage.setItem(activeKey, JSON.stringify(stored));
+      saved = true;
+    } catch { /* Keep the current tab playable if storage is full or blocked. */ }
+  }
   try {
     sessionStorage.setItem(activeKey, JSON.stringify(stored));
     sessionStorage.setItem(archiveKey, JSON.stringify(stored));
-  } catch { /* The persistent copy remains usable. */ }
+    saved = true;
+  } catch { /* Account-linked tokens still remain usable in localStorage. */ }
   if (notify) window.dispatchEvent(new Event(QUIZ_PLAYERS_CHANGED));
-  return persistent;
+  return saved;
 }
 
 function readArchive(key: string) {
   try { return parsePlayer(localStorage.getItem(key)); } catch { return null; }
+}
+
+export function listSessionGuestQuizPlayers(): QuizPlayerCredentials[] {
+  if (typeof window === "undefined") return [];
+  const players = new Map<string, QuizPlayerCredentials>();
+  try {
+    for (let index = 0; index < sessionStorage.length; index++) {
+      const key = sessionStorage.key(index);
+      if (!key?.startsWith(PREFIX)) continue;
+      const player = parsePlayer(sessionStorage.getItem(key));
+      if (player && !player.accountEmail) {
+        const id = `${player.sessionId}:${player.participantId}`;
+        const existingLinked = readArchive(`${PREFIX}${player.sessionId}_${player.participantId}`)?.accountEmail;
+        if (!existingLinked) {
+          players.set(id, player);
+        }
+      }
+    }
+  } catch { /* A blocked storage must not prevent playing as a guest. */ }
+  return [...players.values()];
 }
 
 export function listQuizPlayers(): QuizPlayerCredentials[] {
@@ -86,11 +110,7 @@ export function listQuizPlayers(): QuizPlayerCredentials[] {
       }
     } catch { /* A blocked storage must not prevent playing as a guest. */ }
   }
-  const result = [...players.values()];
-  for (const player of result) {
-    try { localStorage.setItem(`${PREFIX}${player.sessionId}_${player.participantId}`, JSON.stringify(player)); } catch { /* Legacy migration is best effort. */ }
-  }
-  return result;
+  return [...players.values()];
 }
 
 export function markQuizPlayerLinked(player: QuizPlayerCredentials, email: string) {
