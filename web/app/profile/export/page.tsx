@@ -16,7 +16,7 @@ export default function ExportPage() {
   const exportingRef = useRef(false);
 
   if (status === "loading" || !session?.user?.email) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   const handleExport = async (format: "json" | "csv") => {

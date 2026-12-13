@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import AuthRedirectScreen from "@/components/AuthRedirectScreen";
+import PageLoadingShell from "@/components/PageLoadingShell";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import ModuleLessonJourney, {
@@ -24,20 +25,6 @@ import type { ModuleDetails } from "@/types";
 import styles from "./ModuleDetail.module.css";
 import { useI18n } from "@/lib/i18n/provider";
 import { tr } from "@/lib/i18n/translate";
-
-function PageLoader({ label }: { label: string }) {
-  return (
-    <div
-      role="status"
-      aria-label={label}
-      className="qmu-page flex min-h-screen items-center justify-center"
-    >
-      <div
-        className="h-12 w-12 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
-      />
-    </div>
-  );
-}
 
 export default function ModuleDetailPage() {
   const { data: session, status: sessionStatus } = useRequireAuth();
@@ -152,13 +139,13 @@ export default function ModuleDetailPage() {
   }, [closeGuide, guideSection]);
 
   if (sessionStatus === "loading")
-    return <PageLoader label={t("module.sessionLoading")} />;
+    return <PageLoadingShell label={t("module.sessionLoading")} />;
 
   if (!session) {
     return <AuthRedirectScreen loading={false} />;
   }
 
-  if (loading) return <PageLoader label={t("module.loading")} />;
+  if (loading) return <PageLoadingShell label={t("module.loading")} />;
 
   if (error || !module) {
     return (

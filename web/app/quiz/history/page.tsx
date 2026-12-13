@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
+import EmptyState from "@/components/ui/EmptyState";
 import QuizNavFrame from "@/components/quiz/QuizNavFrame";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { getQuizProgress, getUserQuizHistory } from "@/lib/api/quizzes";
@@ -190,12 +191,8 @@ function QuizHistory() {
               </div>
             ))}
           </div>
-        ) : items.length === 0 ? (
-          <div className="qmu-card px-6 py-14 text-center space-y-3">
-            <p className="text-sm sm:text-base font-bold text-qmu-muted">
-              {t("history.empty")}
-            </p>
-          </div>
+        ) : items.length === 0 && error ? null : items.length === 0 ? (
+          <EmptyState icon="clock" text={t("history.empty")} />
         ) : (
           <div className="space-y-3">
             {items.map((item) => (

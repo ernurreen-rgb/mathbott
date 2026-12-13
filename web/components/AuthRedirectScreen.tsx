@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PageLoadingShell from "@/components/PageLoadingShell";
 import { useEffect, useState } from "react";
 import { buildLoginRedirectHref } from "@/lib/use-require-auth";
 import { useI18n } from "@/lib/i18n/provider";
@@ -8,12 +9,15 @@ import { useI18n } from "@/lib/i18n/provider";
 interface AuthRedirectScreenProps {
   loading?: boolean;
   label?: string;
+  /** The page has the side and bottom menus: wait inside its outline instead of a bare spinner. */
+  shell?: boolean;
 }
 
 /** Shown while auth is resolving or redirecting an unauthenticated visitor to the login page. */
 export default function AuthRedirectScreen({
   loading = true,
   label,
+  shell = false,
 }: AuthRedirectScreenProps) {
   const [loginHref, setLoginHref] = useState("/");
   const { t } = useI18n();
@@ -24,6 +28,8 @@ export default function AuthRedirectScreen({
   }, []);
 
   const text = label || (loading ? t("common.loading") : t("auth.redirecting"));
+
+  if (loading && shell) return <PageLoadingShell label={text} />;
 
   return (
     <div className="qmu-page min-h-screen flex items-center justify-center px-4">

@@ -13,7 +13,7 @@ export default function ConstructorCollectionPage() {
   const collectionId = Number(params?.id);
 
   if (status === "loading" || !session?.user?.email) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   return (

@@ -331,7 +331,7 @@ export default function QuizDetailPage({ params }: PageProps) {
       <DesktopNav currentPage="quizzes" />
       <MobileNav currentPage="quizzes" />
 
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-[68rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Breadcrumb */}
         <div className="mb-5 flex items-center gap-2 text-xs sm:text-sm font-bold text-qmu-muted">
           <Link
@@ -560,7 +560,7 @@ export default function QuizDetailPage({ params }: PageProps) {
           <button
             type="button"
             onClick={() => setActiveTab("questions")}
-            className="qmu-display -mb-[3px] flex items-center gap-2 border-b-[3px] px-3 pb-3 text-sm font-extrabold transition-colors"
+            className="qmu-display -mb-[3px] flex items-center gap-2 whitespace-nowrap border-b-[3px] px-3 pb-3 text-sm font-extrabold transition-colors"
             style={
               activeTab === "questions"
                 ? { borderColor: "var(--qmu-brand)", color: "var(--qmu-brand-ink)" }
@@ -585,7 +585,7 @@ export default function QuizDetailPage({ params }: PageProps) {
             <button
               type="button"
               onClick={() => setActiveTab("sessions")}
-              className="qmu-display -mb-[3px] flex items-center gap-2 border-b-[3px] px-3 pb-3 text-sm font-extrabold transition-colors"
+              className="qmu-display -mb-[3px] flex items-center gap-2 whitespace-nowrap border-b-[3px] px-3 pb-3 text-sm font-extrabold transition-colors"
               style={
                 activeTab === "sessions"
                   ? { borderColor: "var(--qmu-brand)", color: "var(--qmu-brand-ink)" }
@@ -593,7 +593,7 @@ export default function QuizDetailPage({ params }: PageProps) {
               }
             >
               <Icon name="trophy" className="h-4 w-4" />
-              <span>{t("quiz.sessionsTitle")}</span>
+              <span>{t("quiz.sessionsTab")}</span>
               <span
                 className="qmu-mono rounded-full px-2 py-0.5 text-xs font-bold"
                 style={

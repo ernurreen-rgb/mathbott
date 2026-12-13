@@ -153,7 +153,7 @@ function AttemptReview({ test, result }: { test: TrialTestDetails; result: Trial
 
 function TrialTestResultsPageContent() {
   const { data: session, status } = useRequireAuth();
-  const { t } = useI18n();
+  const { t, intlLocale } = useI18n();
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -224,7 +224,7 @@ function TrialTestResultsPageContent() {
   }, [email, isValidTestId, testId]);
 
   if (status === "loading" || !session) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   if (loading) {
@@ -265,6 +265,9 @@ function TrialTestResultsPageContent() {
   const displayPercentage = Number.isFinite(rawPercentage)
     ? Math.max(0, Math.min(100, rawPercentage))
     : 0;
+  // "60%", not "60.0%"; a real fraction keeps one digit in the reader's format ("62,5%").
+  const formatPercent = (value: number) =>
+    new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(value);
   const tone = displayPercentage >= 80 ? "good" : displayPercentage >= 60 ? "mid" : "low";
   const barColor =
     tone === "good"
@@ -298,7 +301,7 @@ function TrialTestResultsPageContent() {
               <div className={styles.toolbarActions}>
                 <span className={styles.scoreBadge} data-tone={tone}>
                   <strong>{selectedResult.score} / {selectedResult.total}</strong>
-                  <span>{displayPercentage.toFixed(1)}%</span>
+                  <span>{formatPercent(displayPercentage)}%</span>
                 </span>
                 {orderedResults.length > 1 && (
                   <select
@@ -309,7 +312,7 @@ function TrialTestResultsPageContent() {
                   >
                     {orderedResults.map((result, index) => (
                       <option key={result.id} value={result.id}>
-                        {t("results.attemptOption", { n: orderedResults.length - index, score: result.score, total: result.total, percent: result.percentage.toFixed(1) })}
+                        {t("results.attemptOption", { n: orderedResults.length - index, score: result.score, total: result.total, percent: formatPercent(result.percentage) })}
                       </option>
                     ))}
                   </select>

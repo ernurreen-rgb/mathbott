@@ -12,9 +12,11 @@ import { TrialTest, TrialTestFolder } from "@/types";
 import { folderAncestors, sortFolders } from "@/lib/trial-folders";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import AuthRedirectScreen from "@/components/AuthRedirectScreen";
+import PageLoadingShell from "@/components/PageLoadingShell";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import Icon from "@/components/ui/Icon";
+import EmptyState from "@/components/ui/EmptyState";
 import MathText from "@/components/ui/MathText";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { useI18n } from "@/lib/i18n/provider";
@@ -141,7 +143,7 @@ function TrialTestListPageContent() {
   const currentFolderTests = tests.filter((t) => t.folder_id === selectedFolder);
 
   if (status === "loading" || !session) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   return (
@@ -398,9 +400,7 @@ function TrialTestListPageContent() {
               )}
 
               {folders.length === 0 && currentFolderTests.length === 0 && (
-                <div className="qmu-card px-6 py-14 text-center font-bold text-qmu-muted">
-                  {t("trial.empty")}
-                </div>
+                <EmptyState icon="test" text={t("trial.empty")} />
               )}
             </div>
           )}
@@ -414,13 +414,7 @@ function TrialTestListPageContent() {
 export default function TrialTestListPage() {
   return (
     <Suspense
-      fallback={
-        <div className="qmu-page flex min-h-screen items-center justify-center">
-          <div
-            className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
-          />
-        </div>
-      }
+      fallback={<PageLoadingShell />}
     >
       <TrialTestListPageContent />
     </Suspense>

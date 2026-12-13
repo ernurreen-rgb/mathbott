@@ -1,5 +1,6 @@
 "use client";
 import Icon from "@/components/ui/Icon";
+import EmptyState from "@/components/ui/EmptyState";
 
 import AuthRedirectScreen from "@/components/AuthRedirectScreen";
 import { useRequireAuth } from "@/lib/use-require-auth";
@@ -48,7 +49,7 @@ export default function TrialTestHistoryPage() {
   }, [fetchTests]);
 
   if (status === "loading" || !session) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   return (
@@ -98,16 +99,10 @@ export default function TrialTestHistoryPage() {
               </button>
             </div>
           ) : tests.length === 0 ? (
-            <div className="qmu-card px-6 py-14 text-center space-y-4">
-              <div
-                className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-qmu-brand-soft text-qmu-brand-ink border-2 border-qmu-brand-line"
-              >
-                <Icon name="test" size={28} />
-              </div>
-              <p className="text-sm sm:text-base font-bold text-qmu-muted">
-                {t("trialHistory.empty")}
-              </p>
-              <div>
+            <EmptyState
+              icon="test"
+              text={t("trialHistory.empty")}
+              action={
                 <Link
                   href="/trial-test"
                   className="qmu-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
@@ -115,8 +110,8 @@ export default function TrialTestHistoryPage() {
                   <span>{t("trialHistory.goToTests")}</span>
                   <Icon name="arrowRight" size={16} />
                 </Link>
-              </div>
-            </div>
+              }
+            />
           ) : (
             <div className="space-y-3">
               {tests.map((test) => (

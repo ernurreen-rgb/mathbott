@@ -56,14 +56,14 @@ export default function ConstructorPage() {
   };
 
   if (status === "loading" || !session) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   return (
     <div className="qmu-page min-h-screen pb-24 md:pb-10 md:pl-64">
       <DesktopNav currentPage="constructor" />
       <MobileNav currentPage="constructor" />
-      <main className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[68rem] px-4 pt-6 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="mr-auto min-w-0">
             <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg">

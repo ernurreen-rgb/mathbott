@@ -556,7 +556,7 @@ export default function LessonPage() {
   };
 
   if (status === "loading" || !session) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   if (loading) {

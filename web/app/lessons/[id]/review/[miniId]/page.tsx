@@ -159,7 +159,7 @@ export default function MiniLessonReviewPage() {
   );
 
   if (status === "loading" || !session) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
   if ((loading && !review) || finished) {
     return shell(

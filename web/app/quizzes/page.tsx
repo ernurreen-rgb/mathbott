@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import Icon from "@/components/ui/Icon";
+import EmptyState from "@/components/ui/EmptyState";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { deleteQuiz, forkQuiz, getQuizCatalog, setQuizCatalogFields, updateQuiz } from "@/lib/api/quizzes";
 import { Quiz, QuizCatalog, QuizCatalogSort } from "@/types/quiz";
@@ -414,7 +415,8 @@ function QuizzesCatalog() {
       <DesktopNav currentPage="quizzes" />
       <MobileNav currentPage="quizzes" />
 
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+      {/* 68rem: the same 64rem content column as /modules and /trial-test, plus side padding. */}
+      <main className="mx-auto max-w-[68rem] px-4 pt-6 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
           <h1
             className="qmu-display mr-auto text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg"
@@ -707,42 +709,29 @@ function QuizzesCatalog() {
                 </button>
               </div>
             ) : items.length === 0 ? (
-              <div className="qmu-card px-5 py-14 text-center space-y-3">
-                <div
-                  className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-brand-soft border-2 border-qmu-brand-line text-qmu-brand-ink"
-                >
-                  <Icon name={hasFilters ? "search" : "layers"} className="h-7 w-7" />
-                </div>
-                {hasFilters ? (
-                  <>
-                    <h2 className="qmu-display text-lg font-extrabold text-qmu-fg">
-                      {t("catalog.nothingFound")}
-                    </h2>
-                    <p className="mx-auto max-w-sm text-sm font-semibold text-qmu-muted">
-                      {t("catalog.nothingFoundHint")}
-                    </p>
-                    <div className="pt-2">
-                      <button type="button" onClick={resetFilters} className="qmu-btn-primary px-5 py-2.5 text-sm">
-                        {t("catalog.clearFilters")}
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <h2 className="qmu-display text-lg font-extrabold text-qmu-fg">
-                      {filters.scope === "mine" ? t("catalog.noneMine") : t("catalog.none")}
-                    </h2>
-                    <p className="mx-auto max-w-sm text-sm font-semibold text-qmu-muted">
-                      {t("catalog.createHint")}
-                    </p>
-                    <div className="pt-2">
-                      <Link href="/quizzes/create" className="qmu-btn-primary inline-flex px-5 py-2.5 text-sm">
-                        {t("catalog.create")}
-                      </Link>
-                    </div>
-                  </>
-                )}
-              </div>
+              hasFilters ? (
+                <EmptyState
+                  icon="search"
+                  title={t("catalog.nothingFound")}
+                  text={t("catalog.nothingFoundHint")}
+                  action={
+                    <button type="button" onClick={resetFilters} className="qmu-btn-primary px-5 py-2.5 text-sm">
+                      {t("catalog.clearFilters")}
+                    </button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon="layers"
+                  title={filters.scope === "mine" ? t("catalog.noneMine") : t("catalog.none")}
+                  text={t("catalog.createHint")}
+                  action={
+                    <Link href="/quizzes/create" className="qmu-btn-primary inline-flex px-5 py-2.5 text-sm">
+                      {t("catalog.create")}
+                    </Link>
+                  }
+                />
+              )
             ) : (
               <ul
                 className={`qmu-card divide-y overflow-hidden transition-opacity ${loading ? "opacity-60" : ""} border-qmu-border`}

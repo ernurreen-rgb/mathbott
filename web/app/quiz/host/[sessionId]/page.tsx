@@ -393,15 +393,22 @@ export default function HostQuizPage({ params }: PageProps) {
                   return (
                     <div
                       key={p.id}
-                      className="p-3 rounded-2xl bg-qmu-surface-2 border-2 border-qmu-border hover:border-qmu-brand-line flex items-center gap-3 transition-colors"
+                      className="p-2.5 sm:p-3 rounded-2xl bg-qmu-surface-2 border-2 border-qmu-border hover:border-qmu-brand-line flex flex-col sm:flex-row lg:flex-col items-center gap-2 sm:gap-3 lg:gap-2 text-center sm:text-left lg:text-center transition-colors"
                     >
                       <QuizAvatar
                         avatarColor={p.avatar_color}
                         nickname={p.nickname}
-                        size="lg"
+                        size="md"
+                        className="sm:w-14 sm:h-14 sm:rounded-2xl"
                       />
-                      <div className="min-w-0 flex-1">
-                        <span className="qmu-display font-bold text-sm text-qmu-fg truncate block">
+                      {/* In the narrow cards (a phone, and the lobby column beside the PIN on a computer) the avatar sits
+                          above the name, so the name gets the whole card width; a long name wraps to a
+                          second line instead of losing letters. */}
+                      <div className="min-w-0 w-full sm:w-auto sm:flex-1 lg:w-full lg:flex-none">
+                        <span
+                          className="qmu-display font-bold text-sm leading-tight text-qmu-fg line-clamp-2 [overflow-wrap:break-word]"
+                          title={p.nickname}
+                        >
                           {p.nickname}
                         </span>
                         <span className="text-[11px] font-semibold text-qmu-muted truncate block">

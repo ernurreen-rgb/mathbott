@@ -10,7 +10,7 @@ export default function NewConstructorCollectionPage() {
   const { data: session, status } = useRequireAuth();
 
   if (status === "loading" || !session?.user?.email) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   return (

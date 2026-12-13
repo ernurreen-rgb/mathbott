@@ -388,7 +388,7 @@ export default function TrialTestPage() {
   };
 
   if (status === "loading" || !session) {
-    return <AuthRedirectScreen loading={status === "loading"} />;
+    return <AuthRedirectScreen loading={status === "loading"} shell />;
   }
 
   if (loading) {

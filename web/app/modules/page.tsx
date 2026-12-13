@@ -9,6 +9,7 @@ import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
 import DonutRing from "@/components/ui/DonutRing";
 import Icon from "@/components/ui/Icon";
+import EmptyState from "@/components/ui/EmptyState";
 import MathText from "@/components/ui/MathText";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { dismissAnnouncement, getModulesMap } from "@/lib/api";
@@ -209,11 +210,7 @@ export default function ModulesPage() {
               </button>
             </div>
           ) : modules.length === 0 ? (
-            <div
-              className="qmu-card px-6 py-16 text-center font-bold text-qmu-muted"
-            >
-              {t("modules.empty")}
-            </div>
+            <EmptyState icon="book" text={t("modules.empty")} />
           ) : (
             <div className="space-y-6">
               {/* Hero Active Module */}
