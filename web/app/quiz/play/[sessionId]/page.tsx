@@ -285,7 +285,6 @@ export default function PlayQuizPage({ params }: PageProps) {
             <div className="grid max-h-[420px] grid-cols-1 content-start gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
               {lobbyParticipants.map((p) => {
                 const isMe = p.id === participantId;
-                const pAvatar = parseQuizAvatar(p.avatar_color, p.nickname);
                 return (
                   <div
                     key={p.id}
@@ -317,9 +316,6 @@ export default function PlayQuizPage({ params }: PageProps) {
                           </span>
                         )}
                       </div>
-                      <span className="block truncate text-[11px] font-semibold text-qmu-muted">
-                        {pAvatar.character.name}
-                      </span>
                     </div>
                   </div>
                 );

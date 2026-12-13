@@ -140,7 +140,8 @@ test("a student takes a trial test and sees the result", async ({ studentPage: p
   const results = page.getByRole("main");
   await expect(results.getByText("Тест нәтижесі", { exact: true })).toBeVisible();
   await expect(results).toContainText("2 / 2");
-  await expect(results).toContainText("100.0%");
+  await expect(results).toContainText("100%");
+  await expect(results).not.toContainText("100.0%");
   // Both answers were graded right: the written one and the chosen option.
   const numbers = results.getByRole("region", { name: "Тапсырма нөмірлері" });
   await expect(numbers.getByRole("button", { name: "Тапсырма 1: Дұрыс" })).toBeVisible();

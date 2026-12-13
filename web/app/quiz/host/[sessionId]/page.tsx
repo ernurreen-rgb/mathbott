@@ -389,7 +389,6 @@ export default function HostQuizPage({ params }: PageProps) {
             ) : (
               <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 content-start">
                 {participants.map((p) => {
-                  const pAvatar = parseQuizAvatar(p.avatar_color, p.nickname);
                   return (
                     <div
                       key={p.id}
@@ -403,16 +402,14 @@ export default function HostQuizPage({ params }: PageProps) {
                       />
                       {/* In the narrow cards (a phone, and the lobby column beside the PIN on a computer) the avatar sits
                           above the name, so the name gets the whole card width; a long name wraps to a
-                          second line instead of losing letters. */}
+                          second line instead of losing letters. The picture already shows the animal, so
+                          its name is not repeated under the player's name. */}
                       <div className="min-w-0 w-full sm:w-auto sm:flex-1 lg:w-full lg:flex-none">
                         <span
                           className="qmu-display font-bold text-sm leading-tight text-qmu-fg line-clamp-2 [overflow-wrap:break-word]"
                           title={p.nickname}
                         >
                           {p.nickname}
-                        </span>
-                        <span className="text-[11px] font-semibold text-qmu-muted truncate block">
-                          {pAvatar.character.name}
                         </span>
                       </div>
                     </div>
