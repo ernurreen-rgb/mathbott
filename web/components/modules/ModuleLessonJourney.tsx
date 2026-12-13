@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 
 import Icon from "@/components/ui/Icon";
 import MathText from "@/components/ui/MathText";
 import type { LessonSummary, Section } from "@/types";
+import LessonRiver from "./LessonRiver";
 import styles from "./ModuleLessonJourney.module.css";
 import { useI18n } from "@/lib/i18n/provider";
 import { translate, type MessageKey, type Translate } from "@/lib/i18n/translate";
@@ -83,8 +85,6 @@ const statusAriaLabel: Record<LessonJourneyStatus, MessageKey> = {
   locked: "journey.status.locked",
 };
 
-const STEP_OFFSETS = ["center", "right", "left", "right", "center"] as const;
-
 function LessonNodeIcon({ lesson, status }: { lesson: LessonSummary; status: LessonJourneyStatus }) {
   if (status === "completed") return <Icon name="check" className="h-7 w-7 sm:h-8 sm:w-8" />;
   if (status === "active") return <Icon name="play" className="h-6 w-6 sm:h-7 sm:w-7" />;
@@ -143,6 +143,113 @@ function MiniProgressMarks({ lesson, status }: { lesson: LessonSummary; status: 
   );
 }
 
+type LessonTrailProps = {
+  lessons: LessonSummary[];
+  activeLessonId: number | null;
+  seed: number;
+};
+
+/** One section's lessons: nodes on a river, cards on alternating sides (one side on phones). */
+function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
+  const { t } = useI18n();
+  const trailRef = useRef<HTMLOListElement>(null);
+  const activeIndex = lessons.findIndex((lesson) => lesson.id === activeLessonId);
+
+  return (
+    <ol ref={trailRef} className={`${styles.trail} w-full list-none`}>
+      <LessonRiver trailRef={trailRef} activeIndex={activeIndex} seed={seed} />
+      {lessons.map((lesson, lessonIndex) => {
+        const status = getLessonJourneyStatus(lesson, activeLessonId);
+        const progress = getLessonDisplayProgress(lesson);
+        const title = getLessonDisplayName(lesson, t);
+        const side = (lessonIndex + seed) % 2 === 0 ? "left" : "right";
+
+        const nodeBg =
+          status === "completed"
+            ? "var(--qmu-success-solid)"
+            : status === "active"
+            ? "var(--qmu-brand)"
+            : "var(--qmu-surface)";
+        const nodeEdge =
+          status === "completed"
+            ? "var(--qmu-success-edge)"
+            : status === "active"
+            ? "var(--qmu-brand-edge)"
+            : "var(--qmu-border-strong)";
+        const nodeFg = status === "completed" || status === "active" ? "#ffffff" : "var(--qmu-muted)";
+
+        return (
+          <li key={lesson.id} data-side={side} className={styles.row}>
+            <Link
+              href={`/lessons/${lesson.id}`}
+              aria-current={status === "active" ? "step" : undefined}
+              aria-label={`${title}. ${t(statusAriaLabel[status])}. ${Math.round(progress * 100)}%`}
+              className={`${styles.rowLink} group rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]`}
+            >
+              <span className={styles.nodeCol}>
+                <span
+                  data-river-node=""
+                  className={`${styles.node} qmu-tactile relative flex shrink-0 items-center justify-center rounded-full group-hover:-translate-y-0.5`}
+                  style={{
+                    backgroundColor: nodeBg,
+                    color: nodeFg,
+                    border:
+                      status === "completed" || status === "active"
+                        ? "3px solid rgba(255, 255, 255, 0.28)"
+                        : "2px solid var(--qmu-border-strong)",
+                    boxShadow: `0 6px 0 ${nodeEdge}`,
+                  }}
+                >
+                  <LessonNodeIcon lesson={lesson} status={status} />
+                </span>
+              </span>
+
+              <span
+                className={`${styles.card} qmu-tactile flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors group-hover:border-[var(--qmu-brand)]`}
+                style={{
+                  backgroundColor: status === "active" ? "var(--qmu-brand-soft)" : "var(--qmu-surface)",
+                  border: `2px solid ${status === "active" ? "var(--qmu-brand-line)" : "var(--qmu-border)"}`,
+                  boxShadow:
+                    status === "active" ? "0 3px 0 var(--qmu-brand-line)" : "0 3px 0 var(--qmu-card-edge)",
+                }}
+              >
+                <span className="min-w-0 flex-1">
+                  <span
+                    className="block text-[15px] sm:text-base font-bold leading-snug"
+                    style={{ color: status === "locked" ? "var(--qmu-muted)" : "var(--qmu-fg)" }}
+                  >
+                    <MathText text={title} />
+                  </span>
+                  <MiniProgressMarks lesson={lesson} status={status} />
+                </span>
+                {status === "active" ? (
+                  <span
+                    className="qmu-display shrink-0 rounded-xl px-3 py-1.5 text-xs font-extrabold"
+                    style={{
+                      backgroundColor: "var(--qmu-brand)",
+                      color: "var(--qmu-brand-fg)",
+                      boxShadow: "0 3px 0 var(--qmu-brand-edge)",
+                    }}
+                  >
+                    {t(progress > 0 ? "journey.continue" : "journey.start")}
+                  </span>
+                ) : (
+                  <Icon
+                    name="chevronRight"
+                    size={20}
+                    className="shrink-0 transition-transform group-hover:translate-x-0.5"
+                    style={{ color: "var(--qmu-muted)" }}
+                  />
+                )}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 type ModuleLessonJourneyProps = {
   sections: Section[];
   onOpenGuide?: (sectionId: number, trigger: HTMLButtonElement) => void;
@@ -167,7 +274,7 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
           >
             {/* Tactile Cobalt Section Banner */}
             <header
-              className="flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              className="relative z-[2] flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
               style={{
                 backgroundColor: "var(--qmu-brand)",
                 color: "var(--qmu-brand-fg)",
@@ -216,100 +323,7 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
                 {t("journey.noLessons")}
               </div>
             ) : (
-              <ol className={`${styles.lessonTrail} mx-auto flex w-full max-w-xl list-none flex-col items-center gap-5 py-2`}>
-                {lessons.map((lesson, lessonIndex) => {
-                  const status = getLessonJourneyStatus(lesson, activeLessonId);
-                  const progress = getLessonDisplayProgress(lesson);
-                  const title = getLessonDisplayName(lesson, t);
-                  const offset = STEP_OFFSETS[lessonIndex % STEP_OFFSETS.length];
-
-                  const nodeBg =
-                    status === "completed"
-                      ? "var(--qmu-success-solid)"
-                      : status === "active"
-                      ? "var(--qmu-brand)"
-                      : "var(--qmu-surface)";
-                  const nodeEdge =
-                    status === "completed"
-                      ? "var(--qmu-success-edge)"
-                      : status === "active"
-                      ? "var(--qmu-brand-edge)"
-                      : "var(--qmu-border-strong)";
-                  const nodeFg =
-                    status === "completed" || status === "active" ? "#ffffff" : "var(--qmu-muted)";
-
-                  return (
-                    <li
-                      key={lesson.id}
-                      data-offset={offset}
-                      className={`${styles.lessonRow} w-full ${status === "active" ? "mt-5" : ""}`}
-                    >
-                      <Link
-                        href={`/lessons/${lesson.id}`}
-                        aria-current={status === "active" ? "step" : undefined}
-                        aria-label={`${title}. ${t(statusAriaLabel[status])}. ${Math.round(progress * 100)}%`}
-                        className="group flex w-full items-center gap-3.5 sm:gap-4 rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-                      >
-                        {/* 3D Stepping-Stone Node */}
-                        <span
-                          className="qmu-tactile relative flex h-14 w-14 sm:h-[68px] sm:w-[68px] shrink-0 items-center justify-center rounded-full group-hover:-translate-y-0.5"
-                          style={{
-                            backgroundColor: nodeBg,
-                            color: nodeFg,
-                            border:
-                              status === "completed" || status === "active"
-                                ? "3px solid rgba(255, 255, 255, 0.28)"
-                                : "2px solid var(--qmu-border-strong)",
-                            boxShadow: `0 6px 0 ${nodeEdge}`,
-                          }}
-                        >
-                          {status === "active" && (
-                            <span
-                              aria-hidden="true"
-                              className="qmu-display absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider"
-                              style={{
-                                backgroundColor: "var(--qmu-surface)",
-                                color: "var(--qmu-brand-ink)",
-                                border: "2px solid var(--qmu-brand-line)",
-                                boxShadow: "0 3px 0 var(--qmu-card-edge)",
-                              }}
-                            >
-                              {t("journey.start")}
-                            </span>
-                          )}
-                          <LessonNodeIcon lesson={lesson} status={status} />
-                        </span>
-
-                        {/* Visible Lesson Title Card right beside the stepping stone */}
-                        <span
-                          className="qmu-tactile flex-1 min-w-0 rounded-2xl px-4 py-3 text-left transition-colors group-hover:border-[var(--qmu-brand)]"
-                          style={{
-                            backgroundColor:
-                              status === "active" ? "var(--qmu-brand-soft)" : "var(--qmu-surface)",
-                            border: `2px solid ${
-                              status === "active" ? "var(--qmu-brand-line)" : "var(--qmu-border)"
-                            }`,
-                            boxShadow:
-                              status === "active"
-                                ? "0 3px 0 var(--qmu-brand-line)"
-                                : "0 3px 0 var(--qmu-card-edge)",
-                          }}
-                        >
-                          <span
-                            className="block text-[15px] sm:text-base font-bold leading-snug"
-                            style={{
-                              color: status === "locked" ? "var(--qmu-muted)" : "var(--qmu-fg)",
-                            }}
-                          >
-                            <MathText text={title} />
-                          </span>
-                          <MiniProgressMarks lesson={lesson} status={status} />
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
+              <LessonTrail lessons={lessons} activeLessonId={activeLessonId} seed={sectionIndex} />
             )}
           </section>
         );

@@ -8,37 +8,303 @@
   scroll-margin-top: var(--journey-top-space, 96px);
 }
 
-.lessonRow {
-  max-width: 26rem;
-  transition: transform 180ms ease;
+/* ---------- Lesson trail: nodes on a river, cards beside them ---------- */
+
+.trail {
+  container: trail / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 1.5rem 0 2.5rem;
 }
 
-/* Gentle S-curve stagger on phones — keeps every card identical width */
-.lessonRow[data-offset="right"] {
-  transform: translateX(8px);
+/* Phones and narrow columns: the river runs down the left, cards on its right. */
+.row {
+  --river-col: 76px;
+  --node-size: 56px;
+  position: relative;
+  z-index: 1;
+  width: 100%;
 }
 
-.lessonRow[data-offset="left"] {
-  transform: translateX(-8px);
+.rowLink {
+  display: flex;
+  align-items: center;
 }
 
-/* Wider playful S-curve on tablet & desktop while keeping uniform card width */
-@media (min-width: 640px) {
-  .lessonRow {
-    max-width: 30rem;
+.nodeCol {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--river-col);
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+}
+
+/* Short line that ties the card to its node. */
+.nodeCol::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: calc((var(--river-col) - var(--node-size)) / 2);
+  height: 2px;
+  margin-top: -1px;
+  background-color: var(--qmu-border-strong);
+}
+
+.node {
+  width: var(--node-size);
+  height: var(--node-size);
+}
+
+.card {
+  position: relative;
+}
+
+/* Room in the water between two nodes for the boat. */
+.row + .row {
+  margin-top: 0.5rem;
+}
+
+/* Wide columns: cards alternate on both sides of a centred river. */
+@container trail (min-width: 640px) {
+  .row {
+    --river-col: 128px;
+    --node-size: 68px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--river-col) minmax(0, 1fr);
   }
 
-  .lessonRow[data-offset="right"] {
-    transform: translateX(26px);
+  .row + .row {
+    margin-top: 1.75rem;
   }
 
-  .lessonRow[data-offset="left"] {
-    transform: translateX(-26px);
+  .row[data-side="left"] .rowLink {
+    grid-column: 1 / 3;
+    flex-direction: row-reverse;
+  }
+
+  .row[data-side="right"] .rowLink {
+    grid-column: 2 / 4;
+  }
+
+  .row[data-side="left"] .nodeCol::after {
+    right: auto;
+    left: 0;
+  }
+}
+
+/* ---------- River ---------- */
+
+.river {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  animation: qmuRiverIn 420ms ease-out both;
+}
+
+.riverSvg {
+  position: absolute;
+  left: 0;
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
+}
+
+.riverBank,
+.riverWater,
+.riverSheen,
+.riverFlow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.riverBank {
+  stroke: var(--qmu-river-bank);
+}
+
+.riverWater {
+  stroke: var(--qmu-river-water);
+}
+
+.riverSheen {
+  stroke: var(--qmu-river-sheen);
+  opacity: 0.8;
+}
+
+/* Dashes that drift downstream; both patterns repeat every 48px so the loop is seamless. */
+.riverFlow {
+  stroke: var(--qmu-river-flow);
+  stroke-width: 3;
+  stroke-dasharray: 12 36;
+  animation: qmuRiverFlow 2.6s linear infinite;
+}
+
+.riverFlowSlow {
+  stroke-width: 2;
+  stroke-dasharray: 5 43;
+  animation-duration: 3.9s;
+  opacity: 0.75;
+}
+
+.riverGlyph {
+  fill: var(--qmu-river-deep);
+  font-family: "KaTeX_Math", "Times New Roman", serif;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  opacity: 0.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qmuGlyphFloat 3.4s ease-in-out infinite alternate;
+}
+
+.river[data-wide] .riverGlyph {
+  font-size: 22px;
+}
+
+.riverStone {
+  fill: var(--qmu-river-stone);
+}
+
+.riverStoneTop {
+  fill: var(--qmu-river-stone-top);
+}
+
+.riverLily {
+  fill: var(--qmu-river-lily);
+}
+
+.riverLilyVein {
+  fill: none;
+  stroke: var(--qmu-river-lily-vein);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* ---------- Paper boat: sails to the current lesson, then bobs in place ---------- */
+
+.boat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 29px;
+  offset-rotate: 0deg;
+  offset-anchor: 50% 78%;
+  offset-distance: var(--boat-park);
+  animation:
+    qmuBoatSail 2.4s cubic-bezier(0.45, 0.05, 0.3, 1) both,
+    qmuBoatDrift 4.2s ease-in-out 2.4s infinite alternate;
+}
+
+.river[data-wide] .boat {
+  width: 54px;
+  height: 40px;
+}
+
+.boatBob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+  animation: qmuBoatBob 2.6s ease-in-out infinite alternate;
+}
+
+.boatRipple {
+  fill: var(--qmu-river-flow);
+  opacity: 0.8;
+}
+
+.boatHull,
+.boatSail,
+.boatSailShade {
+  stroke: var(--qmu-boat-line);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.boatHull,
+.boatSail {
+  fill: var(--qmu-boat);
+}
+
+.boatSailShade {
+  fill: var(--qmu-boat-shade);
+}
+
+/* Off screen: hold every loop still. */
+.river[data-paused] .riverFlow,
+.river[data-paused] .riverGlyph,
+.river[data-paused] .boat,
+.river[data-paused] .boatBob {
+  animation-play-state: paused;
+}
+
+@keyframes qmuRiverIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes qmuRiverFlow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes qmuGlyphFloat {
+  from {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+  to {
+    transform: translateY(3px) rotate(6deg);
+  }
+}
+
+@keyframes qmuBoatSail {
+  from {
+    offset-distance: var(--boat-from);
+  }
+  to {
+    offset-distance: var(--boat-park);
+  }
+}
+
+@keyframes qmuBoatDrift {
+  from {
+    offset-distance: var(--boat-park);
+  }
+  to {
+    offset-distance: calc(var(--boat-park) + 10px);
+  }
+}
+
+@keyframes qmuBoatBob {
+  from {
+    transform: translateY(0) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(4deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lessonRow {
-    transition: none;
+  .river,
+  .riverFlow,
+  .riverGlyph,
+  .boat,
+  .boatBob {
+    animation: none;
   }
 }

@@ -17,6 +17,20 @@
   --qmu-border-strong: #c3cbd8;
   --qmu-card-edge: #d6dde8;
 
+  /* River on the module page (decorative, no text on it). */
+  --qmu-river-bank: #e3f1fd;
+  --qmu-river-water: #a9d6f7;
+  --qmu-river-sheen: #d3eafc;
+  --qmu-river-flow: rgba(255, 255, 255, 0.92);
+  --qmu-river-deep: #1f6fb5;
+  --qmu-river-stone: #c3ccd9;
+  --qmu-river-stone-top: #e2e8f0;
+  --qmu-river-lily: #63bd80;
+  --qmu-river-lily-vein: #3f9a5e;
+  --qmu-boat: #ffffff;
+  --qmu-boat-shade: #e3e9f2;
+  --qmu-boat-line: #6f7f9b;
+
   --qmu-fg: #141824;
   --qmu-fg-2: #363e54;
   --qmu-muted: #525c73;
@@ -97,6 +111,19 @@
   --qmu-border: #2a3754;
   --qmu-border-strong: #3d4f77;
   --qmu-card-edge: #0a0e18;
+
+  --qmu-river-bank: #15233a;
+  --qmu-river-water: #1d4a7a;
+  --qmu-river-sheen: #29608f;
+  --qmu-river-flow: rgba(186, 224, 255, 0.55);
+  --qmu-river-deep: #9ccdf5;
+  --qmu-river-stone: #33425f;
+  --qmu-river-stone-top: #4a5c80;
+  --qmu-river-lily: #2f7a4c;
+  --qmu-river-lily-vein: #45a06a;
+  --qmu-boat: #e8edf5;
+  --qmu-boat-shade: #c3ccd9;
+  --qmu-boat-line: #5b6b88;
 
   --qmu-fg: #f5f7ff;
   --qmu-fg-2: #d2dcf2;

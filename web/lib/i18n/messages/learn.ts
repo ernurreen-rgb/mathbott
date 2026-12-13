@@ -38,6 +38,7 @@ export const learnMessages = {
   "journey.guideFor": ["Анықтамалық: {name}", "Справочник: {name}"],
   "journey.noLessons": ["Бұл бөлімде сабақтар әлі қосылмаған.", "В этом разделе ещё нет уроков."],
   "journey.start": ["Бастау", "Начать"],
+  "journey.continue": ["Жалғастыру", "Продолжить"],
   "journey.mistakesFirst": ["Алдымен қателер", "Сначала ошибки"],
   "lesson.notFound": ["Сабақ табылмады", "Урок не найден"],
   "lesson.resultLoading": ["Нәтиже жүктелуде...", "Загружаем результат..."],
