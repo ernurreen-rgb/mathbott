@@ -1073,9 +1073,15 @@ class Sprint3RegressionTests(unittest.TestCase):
                 if s.startswith("UPDATE task_collections SET title_image = ?"):
                     rows[params[1]]["title_image"] = params[0]
                     return _FakeCursor(None)
-                if s.startswith("DELETE FROM task_collections"):
-                    r = rows.pop(params[0], None)
-                    return _FakeCursor((r["title_image"], r["background_image"]) if r and r["user_id"] == params[1] else None)
+                # Deleting marks the row deleted and clears its images (migration 0032).
+                if s.startswith("SELECT title_image, background_image FROM task_collections"):
+                    r = rows.get(params[0])
+                    live = r and r["user_id"] == params[1] and not r.get("deleted_at")
+                    return _FakeCursor((r["title_image"], r["background_image"]) if live else None)
+                if s.startswith("UPDATE task_collections SET deleted_at"):
+                    rows[params[0]].update(deleted_at="2026-11-25 00:02:00", header_text="", title_image=None,
+                                           background_image=None)
+                    return _FakeCursor(None)
                 if s.startswith("SELECT 1 FROM task_collections WHERE title_image = ? OR background_image = ?"):
                     fn = params[0]
                     used = any(r["title_image"] == fn or r["background_image"] == fn for r in rows.values())
