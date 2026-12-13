@@ -8,13 +8,14 @@
 
 :root,
 [data-theme="light"] {
-  --qmu-page: #f5f4f0;
+  /* White page with cool greys that lean towards the brand blue (the warm beige read as yellowed). */
+  --qmu-page: #ffffff;
   --qmu-surface: #ffffff;
-  --qmu-surface-2: #eeece6;
-  --qmu-surface-3: #e3e0d7;
-  --qmu-border: #e1ded5;
-  --qmu-border-strong: #c9c4b8;
-  --qmu-card-edge: #dcd8cd;
+  --qmu-surface-2: #f1f4f9;
+  --qmu-surface-3: #e6eaf1;
+  --qmu-border: #e2e7ef;
+  --qmu-border-strong: #c3cbd8;
+  --qmu-card-edge: #d6dde8;
 
   --qmu-fg: #141824;
   --qmu-fg-2: #363e54;
