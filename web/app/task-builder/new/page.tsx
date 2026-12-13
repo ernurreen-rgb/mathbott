@@ -14,7 +14,7 @@ export default function NewConstructorCollectionPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-24 md:pb-10 md:pl-64">
+    <div className="qmu-page min-h-screen pb-24 md:pb-10 md:pl-64">
       <DesktopNav currentPage="constructor" />
       <MobileNav currentPage="constructor" />
       <CollectionEditor

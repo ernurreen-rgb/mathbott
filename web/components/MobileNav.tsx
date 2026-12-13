@@ -17,12 +17,9 @@ export default function MobileNav({ currentPage }: MobileNavProps) {
   const { t } = useI18n();
   const isAdmin = useIsAdmin(session?.user?.email);
 
-  // Admin and task-builder keep the legacy mobile bar untouched.
+  // Admin keeps the legacy mobile bar untouched.
   const isLegacyArea = Boolean(
-    currentPage === "admin" ||
-      currentPage === "constructor" ||
-      pathname?.startsWith("/admin") ||
-      pathname?.startsWith("/task-builder")
+    currentPage === "admin" || pathname?.startsWith("/admin")
   );
 
   const navItems = [

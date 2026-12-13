@@ -23,10 +23,8 @@ export default function DesktopNav(_props: DesktopNavProps) {
   const isAdmin = useIsAdmin(session?.user?.email);
   const { isCollapsed, toggleNav } = useDesktopNav();
 
-  // Admin and task-builder keep the legacy palette & chrome untouched.
-  const isLegacyArea = Boolean(
-    pathname?.startsWith("/admin") || pathname?.startsWith("/task-builder")
-  );
+  // Admin keeps the legacy palette & chrome untouched.
+  const isLegacyArea = Boolean(pathname?.startsWith("/admin"));
 
   const navItems = [
     {

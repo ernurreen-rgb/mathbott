@@ -61,15 +61,19 @@ export default function BackgroundPicker({
 
   return (
     <div className="min-w-0">
-      <p className="text-sm font-semibold text-slate-800">{label}</p>
+      <p className="qmu-display text-xs font-bold text-[var(--qmu-fg-2)]">{label}</p>
       {/* A preview of a slide, which is white in the exported file: light in both themes. */}
-      <div data-theme="light" className="relative mt-2 aspect-video overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div
+        data-theme="light"
+        style={{ backgroundColor: "#ffffff" }}
+        className="relative mt-2 aspect-video overflow-hidden rounded-xl border-2 border-[var(--qmu-border)]"
+      >
         {filename ? (
           // A 16:9 preview of the uploaded slide picture.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={apiPath(`images/${filename}`)} alt={label} className="h-full w-full object-cover" />
         ) : (
-          <div className={`flex h-full justify-center text-xs text-slate-400 ${kind === "background" ? "items-end pb-2" : "items-center"}`}>
+          <div className={`flex h-full justify-center text-xs font-semibold text-[#64748b] ${kind === "background" ? "items-end pb-2" : "items-center"}`}>
             {t("constructor.noImage")}
           </div>
         )}
@@ -77,14 +81,17 @@ export default function BackgroundPicker({
           // Where a slide puts "Есеп №N:" and the task text, on the background itself.
           <div aria-hidden="true" className="absolute left-[6%] top-[22%] w-[60%] space-y-[6%]">
             <div className="h-1.5 w-1/4 rounded-full bg-[#2436AE]" />
-            <div className="h-1 w-full rounded-full bg-slate-500/70" />
-            <div className="h-1 w-4/5 rounded-full bg-slate-500/70" />
-            <div className="h-1 w-1/3 rounded-full bg-slate-500/50" />
-            <div className="h-1 w-1/3 rounded-full bg-slate-500/50" />
+            <div className="h-1 w-full rounded-full bg-[#64748b]/70" />
+            <div className="h-1 w-4/5 rounded-full bg-[#64748b]/70" />
+            <div className="h-1 w-1/3 rounded-full bg-[#64748b]/50" />
+            <div className="h-1 w-1/3 rounded-full bg-[#64748b]/50" />
           </div>
         )}
         {busy && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-xs font-semibold text-slate-700">
+          <div
+            className="absolute inset-0 flex items-center justify-center text-xs font-bold text-[#141824]"
+            style={{ backgroundColor: "rgba(255, 255, 255, 0.78)" }}
+          >
             <Icon name="loader" className="mr-1.5 h-4 w-4 animate-spin" />
             {t("constructor.uploading")}
           </div>
@@ -95,9 +102,9 @@ export default function BackgroundPicker({
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy || disabled}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 disabled:opacity-50"
+          className="qmu-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs disabled:opacity-50"
         >
-          <Icon name="upload" className="h-4 w-4" />
+          <Icon name="upload" className="h-3.5 w-3.5" />
           {t(filename ? "constructor.replace" : "constructor.upload")}
         </button>
         {filename && (
@@ -105,9 +112,9 @@ export default function BackgroundPicker({
             type="button"
             onClick={() => void remove()}
             disabled={busy || disabled}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[var(--qmu-muted)] transition-colors hover:bg-[var(--qmu-danger-soft)] hover:text-[var(--qmu-danger)] disabled:opacity-50"
           >
-            <Icon name="trash" className="h-4 w-4" />
+            <Icon name="trash" className="h-3.5 w-3.5" />
             {t("constructor.remove")}
           </button>
         )}
@@ -123,7 +130,7 @@ export default function BackgroundPicker({
           }}
         />
       </div>
-      {error && <p role="alert" className="mt-1 text-xs text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs font-semibold text-[var(--qmu-danger)]">{error}</p>}
     </div>
   );
 }
