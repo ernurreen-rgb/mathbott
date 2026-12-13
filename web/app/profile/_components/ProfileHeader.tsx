@@ -39,13 +39,8 @@ export default function ProfileHeader({
         href="/settings"
         title={t("settings.title")}
         aria-label={t("settings.title")}
-        className="qmu-tactile absolute right-4 top-4 sm:right-5 sm:top-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-        style={{
-          backgroundColor: "var(--qmu-surface-2)",
-          color: "var(--qmu-fg-2)",
-          border: "2px solid var(--qmu-border)",
-          boxShadow: "0 2px 0 var(--qmu-card-edge)",
-        }}
+        className="qmu-tactile absolute right-4 top-4 sm:right-5 sm:top-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line bg-qmu-surface-2 text-qmu-fg-2 border-2 border-qmu-border"
+        style={{ boxShadow: "0 2px 0 var(--qmu-card-edge)" }}
       >
         <Icon name="gear" className="h-5 w-5" />
       </Link>
@@ -53,13 +48,7 @@ export default function ProfileHeader({
       {/* pr-12 keeps name / nickname input clear of the settings button */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 pr-12">
         <div
-          className="qmu-display flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full text-2xl sm:text-3xl font-extrabold"
-          style={{
-            backgroundColor: "var(--qmu-brand-soft)",
-            color: "var(--qmu-brand-ink)",
-            border: "3px solid var(--qmu-brand)",
-            boxShadow: "0 4px 0 var(--qmu-brand-line)",
-          }}
+          className="qmu-display flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full text-2xl sm:text-3xl font-extrabold bg-qmu-brand-soft text-qmu-brand-ink border-[3px] border-qmu-brand shadow-qmu-brand-lg"
         >
           {initial || <Icon name="user" className="h-8 w-8" />}
         </div>
@@ -73,12 +62,7 @@ export default function ProfileHeader({
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder={t("profile.nicknamePlaceholder")}
                 maxLength={50}
-                className="w-full rounded-2xl px-4 py-2.5 text-lg font-bold outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)]"
-                style={{
-                  backgroundColor: "var(--qmu-surface-2)",
-                  color: "var(--qmu-fg)",
-                  border: "2px solid var(--qmu-brand)",
-                }}
+                className="w-full rounded-2xl px-4 py-2.5 text-lg font-bold outline-none focus:ring-4 focus:ring-qmu-brand-line bg-qmu-surface-2 text-qmu-fg border-2 border-qmu-brand"
                 autoFocus
               />
               <div className="flex items-center gap-2">
@@ -107,8 +91,7 @@ export default function ProfileHeader({
           ) : (
             <div className="flex flex-wrap items-center gap-2.5">
               <h1
-                className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight break-words"
-                style={{ color: "var(--qmu-fg)" }}
+                className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight break-words text-qmu-fg"
               >
                 {userData?.nickname || userData?.email || t("profile.user")}
               </h1>
@@ -119,12 +102,7 @@ export default function ProfileHeader({
                   setNickname(userData?.nickname || "");
                   setMessage(null);
                 }}
-                className="qmu-tactile inline-flex h-8 w-8 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-                style={{
-                  backgroundColor: "var(--qmu-surface-2)",
-                  color: "var(--qmu-muted)",
-                  border: "1.5px solid var(--qmu-border)",
-                }}
+                className="qmu-tactile inline-flex h-8 w-8 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line bg-qmu-surface-2 text-qmu-muted border-[1.5px] border-qmu-border"
                 title={t("profile.changeNickname")}
                 aria-label={t("profile.changeNickname")}
               >
@@ -134,7 +112,7 @@ export default function ProfileHeader({
           )}
 
           {userData?.email && (
-            <p className="mt-1 text-sm font-semibold break-words" style={{ color: "var(--qmu-muted)" }}>
+            <p className="mt-1 text-sm font-semibold break-words text-qmu-muted">
               {userData.email}
             </p>
           )}

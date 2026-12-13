@@ -150,7 +150,7 @@ export default function TrialTestsTab({ data }: { data: StatisticsTrialTests }) 
           {data.recent.map((result) => (
             <div key={result.result_id} className={styles.listItem}>
               <div className={styles.listMain}>
-                <Link href={`/profile/${result.user_id}`} style={{ color: "var(--ink)", fontWeight: 500 }}>{result.nickname || `Оқушы #${result.user_id}`}</Link>
+                <Link href={`/profile/${result.user_id}`} className="font-semibold text-qmu-fg hover:text-qmu-brand-ink">{result.nickname || `Оқушы #${result.user_id}`}</Link>
                 {result.email && <small>{result.email}</small>}
                 <small>{result.title || `Тест #${result.trial_test_id}`}</small>
               </div>

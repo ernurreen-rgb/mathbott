@@ -347,7 +347,7 @@ export default function AdminBankQualityPage() {
     <div className="mt-3 flex flex-wrap gap-2">
       <button
         onClick={() => void openUsage({ id: task.id, text: task.text })}
-        className="bg-gray-600 hover:bg-gray-700 text-white text-sm px-3 py-1 rounded-lg"
+        className="qmu-btn-secondary text-xs px-3 py-1.5"
       >
         Қолданылуы
       </button>
@@ -360,13 +360,13 @@ export default function AdminBankQualityPage() {
             options: task.options || undefined,
           })
         }
-        className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1 rounded-lg"
+        className="qmu-btn-secondary text-xs px-3 py-1.5"
       >
         Ұқсастар
       </button>
       <Link
         href={`/admin/bank?task=${task.id}`}
-        className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-3 py-1 rounded-lg"
+        className="qmu-btn-primary text-xs px-3 py-1.5"
       >
         Банкте ашу
       </Link>
@@ -374,25 +374,25 @@ export default function AdminBankQualityPage() {
   );
 
   const renderTaskCard = (task: QuickTaskItem, indexLabel: string, noTopicsHint: boolean = false) => (
-    <div key={task.id} className="bg-white/70 rounded-2xl p-4 border border-white/40">
-      <div className="font-semibold text-gray-900 break-words">
+    <div key={task.id} className="bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border">
+      <div className="font-bold text-qmu-fg break-words">
         {indexLabel}. {task.text ? <MathRender inline latex={task.text} /> : `Тапсырма #${task.id}`}
       </div>
-      <div className="text-sm text-gray-600 mt-1">
+      <div className="text-sm text-qmu-muted mt-1">
         Түрі: {task.question_type} · Күрделілік: {formatDifficultyLabel(task.difficulty)} · Нұсқа: v
         {task.current_version} · Қолданыста: {task.active_usage_count}
       </div>
 
       {task.topics.length > 0 ? (
-        <div className="mt-2 flex flex-wrap gap-1">
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {task.topics.map((topic) => (
-            <span key={`${task.id}-${topic}`} className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+            <span key={`${task.id}-${topic}`} className="text-xs font-semibold bg-qmu-brand-soft border border-qmu-brand-line text-qmu-brand-ink px-2 py-0.5 rounded-lg">
               {topic}
             </span>
           ))}
         </div>
       ) : noTopicsHint ? (
-        <div className="mt-2 text-xs text-amber-700">Тақырыптар: жоқ</div>
+        <div className="mt-2 text-xs font-semibold text-qmu-gold">Тақырыптар: жоқ</div>
       ) : null}
 
       {renderQuickActions(task)}
@@ -400,10 +400,10 @@ export default function AdminBankQualityPage() {
   );
 
   const renderDuplicateCluster = (cluster: BankDuplicateCluster, clusterNo: number) => (
-    <div key={cluster.cluster_id} className="bg-white/70 rounded-2xl p-4 border border-white/40">
+    <div key={cluster.cluster_id} className="bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="font-bold text-gray-900">Кластер #{clusterNo}</div>
-        <div className="text-sm text-gray-600">
+        <div className="font-bold text-qmu-fg">Кластер #{clusterNo}</div>
+        <div className="text-sm text-qmu-muted">
           Өлшемі: {cluster.size} · Max similarity: {formatSimilarity(cluster.max_score)}
         </div>
       </div>
@@ -422,23 +422,23 @@ export default function AdminBankQualityPage() {
           };
 
           return (
-            <div key={member.id} className="bg-white rounded-xl p-3 border border-gray-200">
-              <div className="text-xs text-gray-500 mb-1">
+            <div key={member.id} className="bg-qmu-surface rounded-xl p-3.5 border border-qmu-border">
+              <div className="text-xs text-qmu-muted mb-1">
                 #{member.id} · Үздік сәйкестік: {formatSimilarity(member.best_match_score)} · Жаңартылды: {formatDateTime(member.updated_at)}
               </div>
-              <div className="font-semibold text-gray-900 break-words">
+              <div className="font-bold text-qmu-fg break-words">
                 {quickTask.text ? <MathRender inline latex={quickTask.text} /> : `Тапсырма #${quickTask.id}`}
               </div>
-              <div className="text-sm text-gray-600 mt-1">
+              <div className="text-sm text-qmu-muted mt-1">
                 Түрі: {quickTask.question_type} · Күрделілік: {formatDifficultyLabel(quickTask.difficulty)} · Нұсқа: v
                 {quickTask.current_version} · Қолданыста: {quickTask.active_usage_count}
               </div>
               {quickTask.topics.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {quickTask.topics.map((topic) => (
                     <span
                       key={`${quickTask.id}-${topic}`}
-                      className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded"
+                      className="text-xs font-semibold bg-qmu-brand-soft border border-qmu-brand-line text-qmu-brand-ink px-2 py-0.5 rounded-lg"
                     >
                       {topic}
                     </span>
@@ -455,46 +455,45 @@ export default function AdminBankQualityPage() {
 
   if (status === "loading" || accessLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Жүктелуде...</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">Жүктелуде...</div>
       </div>
     );
   }
 
   if (!session || !allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">{!session ? "Әкімші панеліне кіру үшін аккаунтқа кіріңіз" : "Қолжетім жоқ"}</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">{!session ? "Әкімші панеліне кіру үшін аккаунтқа кіріңіз" : "Қолжетім жоқ"}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5" />
+    <div className="qmu-page min-h-screen pb-20 md:pb-0">
       <DesktopNav />
 
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8">
         <div className="w-full max-w-7xl">
-          <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30 mb-6">
+          <div className="qmu-card p-6 mb-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400 bg-clip-text text-transparent">
+                <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg">
                   Банк сапа дашборды
                 </h1>
-                <p className="text-gray-700 mt-1">Дубликаттар, қолданылмайтын және тақырыпсыз тапсырмалар</p>
+                <p className="text-sm text-qmu-muted mt-1">Дубликаттар, қолданылмайтын және тақырыпсыз тапсырмалар</p>
               </div>
 
               <div className="flex gap-2">
                 <button
                   onClick={() => void handleRefreshCurrent()}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg"
+                  className="qmu-btn-secondary py-2 px-4 text-sm"
                 >
                   Жаңарту
                 </button>
                 <Link
                   href="/admin/bank"
-                  className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg"
+                  className="qmu-btn-secondary py-2 px-4 text-sm"
                 >
                   Банкке қайту
                 </Link>
@@ -502,40 +501,40 @@ export default function AdminBankQualityPage() {
             </div>
 
             {error && (
-              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{error}</div>
+              <div className="rounded-xl bg-qmu-danger-soft border border-qmu-danger-line text-qmu-danger px-4 py-3 text-sm mb-4">{error}</div>
             )}
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-              <div className="bg-white/70 rounded-xl border border-white/40 p-3">
-                <div className="text-xs text-gray-600">Белсенді</div>
-                <div className="text-2xl font-bold text-gray-900">{summaryLoading ? "..." : summary.active_total}</div>
+              <div className="bg-qmu-surface-2 rounded-xl border border-qmu-border p-3.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">Белсенді</div>
+                <div className="text-2xl font-extrabold text-qmu-fg mt-1">{summaryLoading ? "..." : summary.active_total}</div>
               </div>
 
-              <div className="bg-white/70 rounded-xl border border-white/40 p-3">
-                <div className="text-xs text-gray-600">Дубликат кластерлер</div>
-                <div className="text-2xl font-bold text-gray-900">{duplicatesLoading ? "..." : duplicateTotalClusters}</div>
-                <div className="text-xs text-gray-500">Тапсырма саны: {duplicateTotalTasks}</div>
+              <div className="bg-qmu-surface-2 rounded-xl border border-qmu-border p-3.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">Дубликат кластерлер</div>
+                <div className="text-2xl font-extrabold text-qmu-fg mt-1">{duplicatesLoading ? "..." : duplicateTotalClusters}</div>
+                <div className="text-xs text-qmu-muted">Тапсырма саны: {duplicateTotalTasks}</div>
               </div>
 
-              <div className="bg-white/70 rounded-xl border border-white/40 p-3">
-                <div className="text-xs text-gray-600">Қолданылмайтын</div>
-                <div className="text-2xl font-bold text-gray-900">{summaryLoading ? "..." : summary.dead_total}</div>
+              <div className="bg-qmu-surface-2 rounded-xl border border-qmu-border p-3.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">Қолданылмайтын</div>
+                <div className="text-2xl font-extrabold text-qmu-fg mt-1">{summaryLoading ? "..." : summary.dead_total}</div>
               </div>
 
-              <div className="bg-white/70 rounded-xl border border-white/40 p-3">
-                <div className="text-xs text-gray-600">Тақырыпсыз</div>
-                <div className="text-2xl font-bold text-gray-900">{summaryLoading ? "..." : summary.no_topics_total}</div>
+              <div className="bg-qmu-surface-2 rounded-xl border border-qmu-border p-3.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">Тақырыпсыз</div>
+                <div className="text-2xl font-extrabold text-qmu-fg mt-1">{summaryLoading ? "..." : summary.no_topics_total}</div>
               </div>
             </div>
 
-            <div className="bg-white/70 rounded-2xl p-4 border border-white/40 mb-4">
+            <div className="bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border mb-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <input
                   type="text"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Мәтін бойынша іздеу"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg placeholder:text-qmu-muted px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 />
 
                 <select
@@ -546,7 +545,7 @@ export default function AdminBankQualityPage() {
                     setDeadOffset(0);
                     setNoTopicsOffset(0);
                   }}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 >
                   <option value="">Барлық күрделілік</option>
                   <option value="A">A (оңай)</option>
@@ -556,7 +555,7 @@ export default function AdminBankQualityPage() {
 
                 <button
                   onClick={resetFilters}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg px-4 py-2"
+                  className="qmu-btn-secondary px-4 py-2 text-sm"
                 >
                   Сүзгілерді тазалау
                 </button>
@@ -565,14 +564,14 @@ export default function AdminBankQualityPage() {
               {tab === "duplicates" && (
                 <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Сұрақ түрі</label>
+                    <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Сұрақ түрі</label>
                     <select
                       value={questionTypeFilter}
                       onChange={(event) => {
                         setQuestionTypeFilter((event.target.value || "") as QuestionType | "");
                         setDuplicateOffset(0);
                       }}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                      className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                     >
                       <option value="">Барлық түрі</option>
                       <option value="input">input</option>
@@ -585,7 +584,7 @@ export default function AdminBankQualityPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">
+                    <label className="block text-sm font-bold text-qmu-fg-2 mb-1">
                       Similarity порогы: {threshold.toFixed(2)}
                     </label>
                     <div className="flex items-center gap-3">
@@ -599,7 +598,7 @@ export default function AdminBankQualityPage() {
                           setThreshold(Number(event.target.value));
                           setDuplicateOffset(0);
                         }}
-                        className="w-full"
+                        className="w-full accent-qmu-brand"
                       />
                       <input
                         type="number"
@@ -614,7 +613,7 @@ export default function AdminBankQualityPage() {
                           setThreshold(next);
                           setDuplicateOffset(0);
                         }}
-                        className="w-24 border border-gray-300 rounded-lg px-2 py-1"
+                        className="w-24 rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                       />
                     </div>
                   </div>
@@ -627,8 +626,10 @@ export default function AdminBankQualityPage() {
                 onClick={() => {
                   setTab("duplicates");
                 }}
-                className={`px-4 py-2 rounded-lg font-semibold ${
-                  tab === "duplicates" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                  tab === "duplicates"
+                    ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "bg-qmu-surface-2 border border-qmu-border text-qmu-fg-2 hover:text-qmu-fg"
                 }`}
               >
                 Дубликаттар
@@ -637,8 +638,10 @@ export default function AdminBankQualityPage() {
                 onClick={() => {
                   setTab("dead");
                 }}
-                className={`px-4 py-2 rounded-lg font-semibold ${
-                  tab === "dead" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                  tab === "dead"
+                    ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "bg-qmu-surface-2 border border-qmu-border text-qmu-fg-2 hover:text-qmu-fg"
                 }`}
               >
                 Қолданылмайтын
@@ -647,8 +650,10 @@ export default function AdminBankQualityPage() {
                 onClick={() => {
                   setTab("no_topics");
                 }}
-                className={`px-4 py-2 rounded-lg font-semibold ${
-                  tab === "no_topics" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
+                  tab === "no_topics"
+                    ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "bg-qmu-surface-2 border border-qmu-border text-qmu-fg-2 hover:text-qmu-fg"
                 }`}
               >
                 Тақырыпсыз
@@ -658,9 +663,9 @@ export default function AdminBankQualityPage() {
             {tab === "duplicates" && (
               <div>
                 {duplicatesLoading ? (
-                  <div className="text-center py-8 text-gray-600">Жүктелуде...</div>
+                  <div className="text-center py-8 text-qmu-muted">Жүктелуде...</div>
                 ) : duplicates.length === 0 ? (
-                  <div className="text-center py-8 text-gray-600">Дубликат кластерлер табылмады</div>
+                  <div className="text-center py-8 text-qmu-muted">Дубликат кластерлер табылмады</div>
                 ) : (
                   <div className="space-y-3">
                     {duplicates.map((cluster, index) => renderDuplicateCluster(cluster, duplicateOffset + index + 1))}
@@ -668,21 +673,21 @@ export default function AdminBankQualityPage() {
                 )}
 
                 <div className="mt-4 flex items-center justify-between">
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-qmu-muted">
                     Бет {duplicatesPage} / {duplicatePages} · Кластер саны: {duplicateTotalClusters}
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setDuplicateOffset((prev) => Math.max(0, prev - DUPLICATES_LIMIT))}
                       disabled={duplicateOffset === 0}
-                      className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                      className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                     >
                       Артқа
                     </button>
                     <button
                       onClick={() => setDuplicateOffset((prev) => prev + DUPLICATES_LIMIT)}
                       disabled={duplicateOffset + DUPLICATES_LIMIT >= duplicateTotalClusters}
-                      className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                      className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                     >
                       Алға
                     </button>
@@ -694,9 +699,9 @@ export default function AdminBankQualityPage() {
             {tab === "dead" && (
               <div>
                 {deadLoading ? (
-                  <div className="text-center py-8 text-gray-600">Жүктелуде...</div>
+                  <div className="text-center py-8 text-qmu-muted">Жүктелуде...</div>
                 ) : deadTasks.length === 0 ? (
-                  <div className="text-center py-8 text-gray-600">Қолданылмайтын тапсырмалар табылмады</div>
+                  <div className="text-center py-8 text-qmu-muted">Қолданылмайтын тапсырмалар табылмады</div>
                 ) : (
                   <div className="space-y-3">
                     {deadTasks.map((task, index) => {
@@ -716,19 +721,19 @@ export default function AdminBankQualityPage() {
                 )}
 
                 <div className="mt-4 flex items-center justify-between">
-                  <div className="text-sm text-gray-600">Бет {deadPage} / {deadPages} · Барлығы: {deadTotal}</div>
+                  <div className="text-sm text-qmu-muted">Бет {deadPage} / {deadPages} · Барлығы: {deadTotal}</div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setDeadOffset((prev) => Math.max(0, prev - DEAD_LIMIT))}
                       disabled={deadOffset === 0}
-                      className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                      className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                     >
                       Артқа
                     </button>
                     <button
                       onClick={() => setDeadOffset((prev) => prev + DEAD_LIMIT)}
                       disabled={deadOffset + DEAD_LIMIT >= deadTotal}
-                      className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                      className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                     >
                       Алға
                     </button>
@@ -740,9 +745,9 @@ export default function AdminBankQualityPage() {
             {tab === "no_topics" && (
               <div>
                 {noTopicsLoading ? (
-                  <div className="text-center py-8 text-gray-600">Жүктелуде...</div>
+                  <div className="text-center py-8 text-qmu-muted">Жүктелуде...</div>
                 ) : noTopicsTasks.length === 0 ? (
-                  <div className="text-center py-8 text-gray-600">Тақырыпсыз тапсырмалар табылмады</div>
+                  <div className="text-center py-8 text-qmu-muted">Тақырыпсыз тапсырмалар табылмады</div>
                 ) : (
                   <div className="space-y-3">
                     {noTopicsTasks.map((task, index) => {
@@ -762,19 +767,19 @@ export default function AdminBankQualityPage() {
                 )}
 
                 <div className="mt-4 flex items-center justify-between">
-                  <div className="text-sm text-gray-600">Бет {noTopicsPage} / {noTopicsPages} · Барлығы: {noTopicsTotal}</div>
+                  <div className="text-sm text-qmu-muted">Бет {noTopicsPage} / {noTopicsPages} · Барлығы: {noTopicsTotal}</div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setNoTopicsOffset((prev) => Math.max(0, prev - NO_TOPICS_LIMIT))}
                       disabled={noTopicsOffset === 0}
-                      className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                      className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                     >
                       Артқа
                     </button>
                     <button
                       onClick={() => setNoTopicsOffset((prev) => prev + NO_TOPICS_LIMIT)}
                       disabled={noTopicsOffset + NO_TOPICS_LIMIT >= noTopicsTotal}
-                      className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                      className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                     >
                       Алға
                     </button>
@@ -787,39 +792,39 @@ export default function AdminBankQualityPage() {
       </main>
 
       {usageTask && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl bg-white rounded-2xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-4xl bg-qmu-surface border-2 border-qmu-border rounded-2xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto text-qmu-fg">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold">Тапсырма #{usageTask.id} қай жерде қолданылады</h3>
+              <h3 className="qmu-display text-lg font-bold">Тапсырма #{usageTask.id} қай жерде қолданылады</h3>
               <button
                 onClick={() => setUsageTask(null)}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3 py-1 rounded-lg"
+                className="qmu-btn-secondary px-3 py-1 text-sm"
               >
                 Жабу
               </button>
             </div>
 
             {usageLoading ? (
-              <div className="text-sm text-gray-600">Жүктелуде...</div>
+              <div className="text-sm text-qmu-muted">Жүктелуде...</div>
             ) : usageError ? (
-              <div className="text-sm text-red-600">{usageError}</div>
+              <div className="text-sm text-qmu-danger">{usageError}</div>
             ) : usageItems.length === 0 ? (
-              <div className="text-sm text-gray-600">Белсенді орналастыру жоқ</div>
+              <div className="text-sm text-qmu-muted">Белсенді орналастыру жоқ</div>
             ) : (
               <div className="space-y-2">
                 {usageItems.map((item) => (
-                  <div key={`${item.kind}-${item.placement_id}`} className="border rounded-lg p-3 text-sm">
+                  <div key={`${item.kind}-${item.placement_id}`} className="border border-qmu-border bg-qmu-surface-2 rounded-xl p-3 text-sm text-qmu-fg">
                     {item.kind === "trial_test" ? (
                       <div>
                         Сынақ тесті #{item.trial_test_id}: {item.trial_test_title || "-"} · Ұяшық {item.sort_order + 1} ·{" "}
-                        <Link href="/admin/trial-tests" className="text-blue-600 hover:underline">
+                        <Link href="/admin/trial-tests" className="font-semibold text-qmu-brand-ink hover:underline">
                           Ашу
                         </Link>
                       </div>
                     ) : (
                       <div>
                         Модуль: {item.module_name || "-"} · Бөлім: {item.section_name || "-"} · Сабақ: {item.lesson_title || "-"} · Орын {item.sort_order + 1} ·{" "}
-                        <Link href="/admin/cms" className="text-blue-600 hover:underline">
+                        <Link href="/admin/cms" className="font-semibold text-qmu-brand-ink hover:underline">
                           Ашу
                         </Link>
                       </div>
@@ -833,32 +838,32 @@ export default function AdminBankQualityPage() {
       )}
 
       {similarTask && (
-        <div className="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl bg-white rounded-2xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl bg-qmu-surface border-2 border-qmu-border rounded-2xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto text-qmu-fg">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-bold">Тапсырма #{similarTask.id} үшін ұқсастар</h3>
+              <h3 className="qmu-display text-lg font-bold">Тапсырма #{similarTask.id} үшін ұқсастар</h3>
               <button
                 onClick={() => setSimilarTask(null)}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3 py-1 rounded-lg"
+                className="qmu-btn-secondary px-3 py-1 text-sm"
               >
                 Жабу
               </button>
             </div>
 
             {similarLoading ? (
-              <div className="text-sm text-gray-600">Жүктелуде...</div>
+              <div className="text-sm text-qmu-muted">Жүктелуде...</div>
             ) : similarError ? (
-              <div className="text-sm text-red-600">{similarError}</div>
+              <div className="text-sm text-qmu-danger">{similarError}</div>
             ) : similarItems.length === 0 ? (
-              <div className="text-sm text-gray-600">Ұқсас тапсырмалар табылмады</div>
+              <div className="text-sm text-qmu-muted">Ұқсас тапсырмалар табылмады</div>
             ) : (
               <div className="space-y-2">
                 {similarItems.map((item) => (
-                  <div key={item.id} className="border rounded-lg p-3">
-                    <div className="text-sm text-gray-700 mb-1">
+                  <div key={item.id} className="border border-qmu-border bg-qmu-surface-2 rounded-xl p-3">
+                    <div className="text-xs text-qmu-muted mb-1">
                       #{item.id} · Ұқсастық: {formatSimilarity(item.score)} · {item.question_type}
                     </div>
-                    <div className="text-sm text-gray-900 break-words">
+                    <div className="text-sm text-qmu-fg break-words">
                       {item.text ? <MathRender inline latex={item.text} /> : `Тапсырма #${item.id}`}
                     </div>
                   </div>

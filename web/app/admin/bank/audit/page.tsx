@@ -151,59 +151,58 @@ export default function AdminBankAuditPage() {
 
   if (status === "loading" || accessLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Жүктелуде...</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">Жүктелуде...</div>
       </div>
     );
   }
 
   if (!session || !allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">{!session ? "Әкімші панеліне кіру үшін аккаунтқа кіріңіз" : "Қолжетім жоқ"}</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">{!session ? "Әкімші панеліне кіру үшін аккаунтқа кіріңіз" : "Қолжетім жоқ"}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5" />
+    <div className="qmu-page min-h-screen pb-20 md:pb-0">
       <DesktopNav />
 
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8">
         <div className="w-full max-w-7xl">
-          <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30 mb-6">
+          <div className="qmu-card p-6 mb-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400 bg-clip-text text-transparent">
+                <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg">
                   Банк audit log
                 </h1>
-                <p className="text-gray-700 mt-1">Импорт, нұсқа жою, rollback, біржола жою әрекеттері</p>
+                <p className="text-sm text-qmu-muted mt-1">Импорт, нұсқа жою, rollback, біржола жою әрекеттері</p>
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => void fetchAudit()}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg"
+                  className="qmu-btn-secondary py-2 px-4 text-sm"
                 >
                   Жаңарту
                 </button>
                 <Link
                   href={hasContentAccess(access?.role) ? "/admin/bank" : "/admin"}
-                  className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg"
+                  className="qmu-btn-secondary py-2 px-4 text-sm"
                 >
                   {hasContentAccess(access?.role) ? "Банкке қайту" : "Әкімші панеліне қайту"}
                 </Link>
               </div>
             </div>
 
-            {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{error}</div>}
+            {error && <div className="rounded-xl bg-qmu-danger-soft border border-qmu-danger-line text-qmu-danger px-4 py-3 text-sm mb-4">{error}</div>}
 
-            <div className="bg-white/70 rounded-2xl p-4 border border-white/40 mb-4 space-y-3">
+            <div className="bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border mb-4 space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <select
                   value={actionFilter}
                   onChange={(e) => setActionFilter((e.target.value || "") as BankAuditAction | "")}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 >
                   <option value="">Барлық action</option>
                   <option value="import_confirm">{ACTION_LABELS.import_confirm}</option>
@@ -220,7 +219,7 @@ export default function AdminBankAuditPage() {
                   value={taskIdInput}
                   onChange={(e) => setTaskIdInput(e.target.value)}
                   placeholder="task_id"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg placeholder:text-qmu-muted px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 />
 
                 <input
@@ -228,54 +227,54 @@ export default function AdminBankAuditPage() {
                   value={actorEmailInput}
                   onChange={(e) => setActorEmailInput(e.target.value)}
                   placeholder="actor email"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg placeholder:text-qmu-muted px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={applyFilters}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg"
+                  className="qmu-btn-primary py-2 px-4 text-sm"
                 >
                   Сүзгіні қолдану
                 </button>
                 <button
                   onClick={resetFilters}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg"
+                  className="qmu-btn-secondary py-2 px-4 text-sm"
                 >
                   Тазалау
                 </button>
               </div>
             </div>
 
-            <div className="mb-4 text-sm text-gray-700">Барлығы: {total}</div>
+            <div className="mb-4 text-sm font-semibold text-qmu-muted">Барлығы: {total}</div>
 
             {loading ? (
-              <div className="text-center py-8 text-gray-600">Жүктелуде...</div>
+              <div className="text-center py-8 text-qmu-muted">Жүктелуде...</div>
             ) : items.length === 0 ? (
-              <div className="text-center py-8 text-gray-600">Лог жазбалары табылмады</div>
+              <div className="text-center py-8 text-qmu-muted">Лог жазбалары табылмады</div>
             ) : (
               <div className="space-y-3">
                 {items.map((item) => (
-                  <div key={item.id} className="bg-white/70 rounded-2xl p-4 border border-white/40">
+                  <div key={item.id} className="bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-semibold text-gray-900">
+                      <div className="font-bold text-qmu-fg">
                         {ACTION_LABELS[item.action as BankAuditAction] || item.action}
                       </div>
-                      <div className="text-xs text-gray-500">{formatDateTime(item.created_at)}</div>
+                      <div className="text-xs text-qmu-muted">{formatDateTime(item.created_at)}</div>
                     </div>
 
-                    <div className="text-sm text-gray-700 mt-1">
+                    <div className="text-sm text-qmu-fg-2 mt-1">
                       Actor: {item.actor_email} · user_id: {item.actor_user_id ?? "-"}
                     </div>
-                    <div className="text-sm text-gray-700 mt-1">
+                    <div className="text-sm text-qmu-fg-2 mt-1">
                       Entity: {item.entity_type === "bank_task"
                         ? `Тапсырма #${item.entity_id}`
                         : item.entity_type === "admin_user"
                           ? `Admin user #${item.entity_id}`
                           : "Импорт batch"}
                     </div>
-                    <div className="text-sm text-gray-900 mt-2">{item.summary}</div>
+                    <div className="text-sm text-qmu-fg mt-2">{item.summary}</div>
 
                     {item.action === "role_change" && access?.role === "super_admin" && (
                       <div className="mt-2">
@@ -283,7 +282,7 @@ export default function AdminBankAuditPage() {
                           data-testid={`restore-role-change-${item.id}`}
                           onClick={() => void handleRestoreRoleChange(item.id)}
                           disabled={restoringAuditId === item.id}
-                          className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold py-1.5 px-3 rounded-lg"
+                          className="bg-qmu-success-solid hover:bg-qmu-success-hover disabled:opacity-50 text-white text-xs font-bold py-1.5 px-3 rounded-lg"
                         >
                           {restoringAuditId === item.id ? "қайтаруда..." : "қайтару"}
                         </button>
@@ -291,9 +290,9 @@ export default function AdminBankAuditPage() {
                     )}
 
                     {Array.isArray(item.changed_fields) && item.changed_fields.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1">
+                      <div className="mt-2 flex flex-wrap gap-1.5">
                         {item.changed_fields.map((field) => (
-                          <span key={`${item.id}-${field}`} className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                          <span key={`${item.id}-${field}`} className="text-xs font-semibold bg-qmu-brand-soft border border-qmu-brand-line text-qmu-brand-ink px-2 py-0.5 rounded-lg">
                             {field}
                           </span>
                         ))}
@@ -301,8 +300,8 @@ export default function AdminBankAuditPage() {
                     )}
 
                     <details className="mt-3">
-                      <summary className="cursor-pointer text-sm text-indigo-700">Metadata</summary>
-                      <pre className="text-xs bg-gray-100 rounded-lg p-3 overflow-auto whitespace-pre-wrap break-words mt-2">
+                      <summary className="cursor-pointer text-sm font-semibold text-qmu-brand-ink">Metadata</summary>
+                      <pre className="text-xs bg-qmu-surface border border-qmu-border text-qmu-fg rounded-xl p-3 overflow-auto whitespace-pre-wrap break-words mt-2 font-mono">
                         {JSON.stringify(item.metadata || {}, null, 2)}
                       </pre>
                     </details>
@@ -312,21 +311,21 @@ export default function AdminBankAuditPage() {
             )}
 
             <div className="mt-4 flex items-center justify-between">
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-qmu-muted">
                 Бет {page} / {totalPages}
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => setOffset((prev) => Math.max(0, prev - PAGE_LIMIT))}
                   disabled={offset === 0}
-                  className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                  className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                 >
                   Артқа
                 </button>
                 <button
                   onClick={() => setOffset((prev) => prev + PAGE_LIMIT)}
                   disabled={offset + PAGE_LIMIT >= total}
-                  className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                  className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                 >
                   Алға
                 </button>

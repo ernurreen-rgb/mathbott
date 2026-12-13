@@ -32,7 +32,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
         <div className="space-y-3">
           {/* Options for select type */}
           <div className="mb-4">
-            <div className="text-sm font-semibold text-gray-700 mb-2">Жауап нұсқалары:</div>
+            <div className="text-sm font-bold text-qmu-fg-2 mb-2">Жауап нұсқалары:</div>
             <div className="grid grid-cols-1 gap-2">
               {["A", "B", "C", "D"].map((label) => {
                 const option = taskData.options?.find((o: any) => o.label === label);
@@ -44,11 +44,11 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                     {isEditingOption ? (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-gray-700">Нұсқа {label}</span>
+                          <span className="text-xs font-bold text-qmu-fg-2">Нұсқа {label}</span>
                           <button
                             type="button"
                             onClick={() => setEditingField(null)}
-                            className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
+                            className="rounded-lg border border-qmu-border bg-qmu-surface px-2.5 py-0.5 text-xs font-semibold text-qmu-fg-2 hover:bg-qmu-surface-2"
                           >
                             Дайын
                           </button>
@@ -65,7 +65,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                             }
                             updateTempTask({ options: newOptions });
                           }}
-                          className="w-full border-2 border-purple-500 rounded px-2 py-1"
+                          className="w-full border-2 border-qmu-brand bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5"
                           placeholder={`Нұсқа ${label}`}
                           autoFocus
                         />
@@ -77,7 +77,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                             setEditingField(`select-option-${label}`);
                           }
                         }}
-                        className={`border rounded px-2 py-1 text-sm ${isEditing ? "cursor-pointer hover:bg-gray-100 border-gray-300" : "border-gray-200"
+                        className={`border rounded-xl px-2.5 py-1.5 text-sm text-qmu-fg ${isEditing ? "cursor-pointer hover:bg-qmu-surface-2 border-qmu-border" : "border-qmu-border"
                           }`}
                       >
                         <span className="font-bold">{label}:</span> {optionText ? (
@@ -102,7 +102,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
 
             return (
               <div key={idx} className="flex items-center gap-3">
-                <div className="w-6 text-gray-700 font-semibold">{idx === 0 ? "A)" : "B)"}</div>
+                <div className="w-6 text-qmu-fg-2 font-bold">{idx === 0 ? "A)" : "B)"}</div>
                 <div className="flex-1">
                   {isEditingSub ? (
                     <div className="space-y-2">
@@ -110,7 +110,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                         <button
                           type="button"
                           onClick={() => setEditingField(null)}
-                          className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
+                          className="rounded-lg border border-qmu-border bg-qmu-surface px-2.5 py-0.5 text-xs font-semibold text-qmu-fg-2 hover:bg-qmu-surface-2"
                         >
                           Дайын
                         </button>
@@ -125,7 +125,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                             }),
                           });
                         }}
-                        className="w-full border-2 border-purple-500 rounded-lg px-3 py-2"
+                        className="w-full border-2 border-qmu-brand bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2"
                         placeholder="Қосымша сұрақ мәтіні"
                         autoFocus
                       />
@@ -139,7 +139,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                             }),
                           });
                         }}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                        className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm"
                       >
                         <option value="A">A</option>
                         <option value="B">B</option>
@@ -155,7 +155,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                             setEditingField(`subquestion-${idx}`);
                           }
                         }}
-                        className={`text-gray-900 mb-2 ${isEditing ? "cursor-pointer hover:bg-gray-100 rounded p-2" : ""
+                        className={`text-qmu-fg mb-2 ${isEditing ? "cursor-pointer hover:bg-qmu-surface-2 rounded-xl p-2" : ""
                           }`}
                       >
                         {subText ? (
@@ -176,7 +176,7 @@ export default function MatchingAnswerFields({ qt, taskData, isEditing, editingF
                             });
                           }
                         }}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 bg-white"
+                        className="w-full border border-qmu-border rounded-xl px-3 py-2 text-sm text-qmu-fg bg-qmu-surface disabled:bg-qmu-surface-2"
                         disabled={!isEditing}
                       >
                         <option value="A">A</option>

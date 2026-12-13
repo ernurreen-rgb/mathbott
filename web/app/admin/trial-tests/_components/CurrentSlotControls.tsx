@@ -38,9 +38,9 @@ export default function CurrentSlotControls({ currentPlacement, previewAnswers, 
         <button
           type="button"
           aria-pressed={isTrue} onClick={() => setPreviewAnswer(currentSlotIndex, "true")}
-          className={`font-semibold py-2 px-3 rounded-lg border transition-colors ${isTrue
-            ? "bg-slate-800 border-slate-900 text-white"
-            : "bg-green-600 border-green-700 text-white hover:bg-green-700"
+          className={`font-bold py-2.5 px-3 rounded-xl border-2 transition-colors ${isTrue
+            ? "bg-qmu-brand border-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+            : "bg-qmu-success-soft border-qmu-success-line text-qmu-success hover:bg-qmu-success-solid hover:text-white"
             }`}
         >
           Шын
@@ -48,9 +48,9 @@ export default function CurrentSlotControls({ currentPlacement, previewAnswers, 
         <button
           type="button"
           aria-pressed={isFalse} onClick={() => setPreviewAnswer(currentSlotIndex, "false")}
-          className={`font-semibold py-2 px-3 rounded-lg border transition-colors ${isFalse
-            ? "bg-slate-800 border-slate-900 text-white"
-            : "bg-red-600 border-red-700 text-white hover:bg-red-700"
+          className={`font-bold py-2.5 px-3 rounded-xl border-2 transition-colors ${isFalse
+            ? "bg-qmu-brand border-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+            : "bg-qmu-danger-soft border-qmu-danger-line text-qmu-danger hover:bg-qmu-danger-solid hover:text-white"
             }`}
         >
           Жалған
@@ -68,8 +68,8 @@ export default function CurrentSlotControls({ currentPlacement, previewAnswers, 
           const subText = subquestions[subIndex]?.text || `${subIndex + 1}-қосымша сұрақ`;
           return (
             <div key={`slot-${currentSlotIndex}-sub-${subIndex}`} className="space-y-2">
-              <div className="font-semibold text-gray-800">{subLabels[subIndex]})</div>
-              <div className="text-gray-900">
+              <div className="font-bold text-qmu-fg-2">{subLabels[subIndex]})</div>
+              <div className="text-qmu-fg">
                 <MathRender latex={subText} />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -86,13 +86,13 @@ export default function CurrentSlotControls({ currentPlacement, previewAnswers, 
                         next[subIndex] = label;
                         setPreviewAnswer(currentSlotIndex, JSON.stringify(next));
                       }}
-                      className={`text-left border rounded-lg p-2 transition-colors ${isSelected
-                        ? "bg-slate-800 border-slate-900 text-white"
-                        : "bg-white border-gray-300 text-gray-900 hover:border-slate-400 hover:bg-slate-50"
+                      className={`text-left border-2 rounded-xl p-2.5 transition-colors ${isSelected
+                        ? "bg-qmu-brand border-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                        : "bg-qmu-surface border-qmu-border text-qmu-fg hover:border-qmu-brand-line hover:bg-qmu-surface-2"
                         }`}
                     >
                       <div className="font-bold">{label || `#${optionIndex + 1}`}</div>
-                      <div className={isSelected ? "text-white" : "text-gray-700"}>
+                      <div className={isSelected ? "text-qmu-brand-fg" : "text-qmu-fg-2"}>
                         <MathRender inline latex={String(option?.text || "")} />
                       </div>
                     </button>
@@ -125,16 +125,16 @@ export default function CurrentSlotControls({ currentPlacement, previewAnswers, 
                   toggleMcqAnswerLabel(value, label as McqOptionLabel, getMcqCorrectOptionLimit(questionType, options.length))
                 )
               }
-              className={`border rounded-lg p-3 transition-colors ${
+              className={`border-2 rounded-xl p-3 transition-colors ${
                 labelOnly ? "text-center flex items-center justify-center" : "text-left"
               } ${isSelected
-                ? "bg-slate-800 border-slate-900 text-white"
-                : "border-gray-200 bg-white text-gray-900 hover:border-slate-400 hover:bg-slate-50"
+                ? "bg-qmu-brand border-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                : "border-qmu-border bg-qmu-surface text-qmu-fg hover:border-qmu-brand-line hover:bg-qmu-surface-2"
                 }`}
             >
-              <div className={`font-bold ${isSelected ? "text-white" : "text-gray-900"}`}>{label}</div>
+              <div className={`font-bold ${isSelected ? "text-qmu-brand-fg" : "text-qmu-fg"}`}>{label}</div>
               {!labelOnly && (
-                <div className={isSelected ? "text-white" : "text-gray-700"}>
+                <div className={isSelected ? "text-qmu-brand-fg" : "text-qmu-fg-2"}>
                   <MathRender inline latex={String(option?.text || "")} />
                 </div>
               )}
@@ -150,7 +150,7 @@ export default function CurrentSlotControls({ currentPlacement, previewAnswers, 
       aria-label="Алдын ала жауап"
       value={value}
       onChange={(e) => setPreviewAnswer(currentSlotIndex, e.target.value)}
-      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900 placeholder:text-gray-400"
+      className="w-full border-2 border-qmu-border bg-qmu-surface rounded-xl px-3 py-2 text-qmu-fg placeholder:text-qmu-muted focus:border-qmu-brand focus:outline-none"
       placeholder="Жауапты енгізіңіз"
     />
   );

@@ -112,7 +112,7 @@ export default function TasksTab({ data, initialFilter = "all", canManageContent
         hint={`Шарты: ${hardRule}. Мұндай есептің шартында не жауабында қате болуы мүмкін.`} />
       <StatTile label="Қаралмаған хабарламалар" value={formatNumber(summary.pending_reports)}
         hint="Оқушылар модуль есептері бойынша жіберген, әлі қаралмаған хабарламалар."
-        note={summary.pending_reports ? <Link href="/admin/reports" style={{ color: "var(--accent-ink)" }}>Хабарламаларды ашу</Link> : undefined} />
+        note={summary.pending_reports ? <Link href="/admin/reports" className="text-qmu-brand-ink hover:underline">Хабарламаларды ашу</Link> : undefined} />
     </div>
 
     <div className={`${styles.row} ${styles.rowThird}`}>
@@ -128,7 +128,7 @@ export default function TasksTab({ data, initialFilter = "all", canManageContent
     </div>
 
     <Card title="Есептер"
-      hint={<>Осы кезеңде жауап берілген модуль есептері.{data.truncated ? " Ең көп жауап алған 1000 есеп көрсетілген." : ""} Қателерді егіз есептермен талдау нәтижесі — <Link href="/admin/mistakes" style={{ color: "var(--accent-ink)" }}>«Қателер талдауы»</Link> бетінде.</>}
+      hint={<>Осы кезеңде жауап берілген модуль есептері.{data.truncated ? " Ең көп жауап алған 1000 есеп көрсетілген." : ""} Қателерді егіз есептермен талдау нәтижесі — <Link href="/admin/mistakes" className="text-qmu-brand-ink hover:underline">«Қателер талдауы»</Link> бетінде.</>}
       actions={<button type="button" className={`${styles.button} ${styles.buttonSmall}`} onClick={exportCsv} disabled={!visible.length}>
         <Icon name="download" variant="outline" size={13} /> CSV жүктеп алу
       </button>}>

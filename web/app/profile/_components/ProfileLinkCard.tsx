@@ -36,7 +36,7 @@ export default function ProfileLinkCard({ href, icon, tone = "brand", iconClassN
   return (
     <Link
       href={href}
-      className="qmu-card-interactive group flex items-center gap-4 p-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+      className="qmu-card-interactive group flex items-center gap-4 p-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
     >
       <span
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconClassName ?? ""}`}
@@ -45,17 +45,16 @@ export default function ProfileLinkCard({ href, icon, tone = "brand", iconClassN
         <Icon name={icon} className="h-6 w-6" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="qmu-display block text-base sm:text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+        <span className="qmu-display block text-base sm:text-lg font-extrabold text-qmu-fg">
           {title}
         </span>
-        <span className="block text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+        <span className="block text-sm font-semibold text-qmu-muted">
           {hint}
         </span>
       </span>
       <Icon
         name="chevronRight"
-        className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5"
-        style={{ color: "var(--qmu-muted)" }}
+        className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5 text-qmu-muted"
       />
     </Link>
   );

@@ -179,67 +179,66 @@ export default function AdminRolesPage() {
 
   if (status === "loading" || accessLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Жүктелуде...</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">Жүктелуде...</div>
       </div>
     );
   }
 
   if (!session || !allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">{!session ? "Әкімші рөлдеріне қол жеткізу үшін жүйеге кіріңіз" : "Қолжетім жоқ"}</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">{!session ? "Әкімші рөлдеріне қол жеткізу үшін жүйеге кіріңіз" : "Қолжетім жоқ"}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5" />
+    <div className="qmu-page min-h-screen pb-20 md:pb-0">
       <DesktopNav />
 
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8">
         <div className="w-full max-w-7xl">
-          <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30 mb-6">
+          <div className="qmu-card p-6 mb-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400 bg-clip-text text-transparent">
+                <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg">
                   Рөлдерді басқару
                 </h1>
-                <p className="text-gray-700 mt-1">Әкімші рөлдерін тағайындау және өзгерту</p>
+                <p className="text-sm text-qmu-muted mt-1">Әкімші рөлдерін тағайындау және өзгерту</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => void fetchRoles()}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg"
+                  className="qmu-btn-secondary py-2 px-4 text-sm"
                 >
                   Жаңарту
                 </button>
-                <Link href="/admin/bank/audit" className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg">
+                <Link href="/admin/bank/audit" className="qmu-btn-primary py-2 px-4 text-sm">
                   Аудит тарихы
                 </Link>
-                <Link href="/admin" className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg">
+                <Link href="/admin" className="qmu-btn-secondary py-2 px-4 text-sm">
                   Артқа
                 </Link>
               </div>
             </div>
 
-            {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{error}</div>}
+            {error && <div className="rounded-xl bg-qmu-danger-soft border border-qmu-danger-line text-qmu-danger px-4 py-3 text-sm mb-4">{error}</div>}
 
-            <div className="bg-white/70 rounded-2xl p-4 border border-white/40 mb-4 space-y-3">
-              <div className="text-sm font-semibold text-gray-800">Рөл тағайындау</div>
+            <div className="bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border mb-4 space-y-3">
+              <div className="text-sm font-bold text-qmu-fg">Рөл тағайындау</div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <input
                   type="email"
                   value={targetEmail}
                   onChange={(e) => setTargetEmail(e.target.value)}
                   placeholder="Пайдаланушы email-і"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg placeholder:text-qmu-muted px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 />
                 <select
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value as AdminRole)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 >
                   <option value="content_editor">{ROLE_LABELS.content_editor}</option>
                   <option value="reviewer">{ROLE_LABELS.reviewer}</option>
@@ -248,28 +247,28 @@ export default function AdminRolesPage() {
                 <button
                   onClick={() => void handleRoleSave()}
                   disabled={saving}
-                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold py-2 px-4 rounded-lg"
+                  className="rounded-xl bg-qmu-success-solid hover:bg-qmu-success-hover disabled:opacity-60 text-white font-bold py-2 px-4 text-sm shadow-qmu-success"
                 >
                   {saving ? "Сақталуда..." : "Сақтау"}
                 </button>
               </div>
             </div>
 
-            <div className="bg-white/70 rounded-2xl p-4 border border-white/40 mb-4 space-y-3">
-              <div className="text-sm font-semibold text-gray-800">Сүзгі</div>
+            <div className="bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border mb-4 space-y-3">
+              <div className="text-sm font-bold text-qmu-fg">Сүзгі</div>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Email бойынша іздеу"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg placeholder:text-qmu-muted px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 />
                 <select
                   data-testid="roles-filter-role"
                   value={roleFilter}
                   onChange={(e) => setRoleFilter((e.target.value || "") as AdminRole | "")}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 >
                   <option value="">Барлық рөлдер</option>
                   <option value="content_editor">{ROLE_LABELS.content_editor}</option>
@@ -278,41 +277,41 @@ export default function AdminRolesPage() {
                 </select>
                 <button
                   onClick={applySearch}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg"
+                  className="qmu-btn-primary py-2 px-4 text-sm"
                 >
                   Іздеу
                 </button>
                 <button
                   onClick={resetSearch}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg"
+                  className="qmu-btn-secondary py-2 px-4 text-sm"
                 >
                   Тазалау
                 </button>
               </div>
             </div>
 
-            <div className="mb-4 text-sm text-gray-700">Барлығы: {total}</div>
+            <div className="mb-4 text-sm font-semibold text-qmu-muted">Барлығы: {total}</div>
 
             {loading ? (
-              <div className="text-center py-8 text-gray-600">Жүктелуде...</div>
+              <div className="text-center py-8 text-qmu-muted">Жүктелуде...</div>
             ) : items.length === 0 ? (
-              <div className="text-center py-8 text-gray-600">Әкімші пайдаланушылары табылмады</div>
+              <div className="text-center py-8 text-qmu-muted">Әкімші пайдаланушылары табылмады</div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-white/40">
+              <div className="overflow-x-auto rounded-2xl border border-qmu-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-white/70">
+                  <thead className="bg-qmu-surface-2 text-qmu-muted text-xs uppercase tracking-wide">
                     <tr>
-                      <th className="text-left px-4 py-3">Email</th>
-                      <th className="text-left px-4 py-3">Рөл</th>
-                      <th className="text-left px-4 py-3">Құрылған уақыты</th>
-                      <th className="text-left px-4 py-3">Соңғы белсенділік</th>
-                      <th className="text-left px-4 py-3">Әрекеттер</th>
+                      <th className="text-left px-4 py-3 font-bold">Email</th>
+                      <th className="text-left px-4 py-3 font-bold">Рөл</th>
+                      <th className="text-left px-4 py-3 font-bold">Құрылған уақыты</th>
+                      <th className="text-left px-4 py-3 font-bold">Соңғы белсенділік</th>
+                      <th className="text-left px-4 py-3 font-bold">Әрекеттер</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white/50">
+                  <tbody className="bg-qmu-surface divide-y divide-qmu-border text-qmu-fg">
                     {items.map((item) => (
-                      <tr key={item.id} className="border-t border-white/40">
-                        <td className="px-4 py-3">{item.email}</td>
+                      <tr key={item.id}>
+                        <td className="px-4 py-3 font-medium">{item.email}</td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-2">
                             <select
@@ -324,7 +323,7 @@ export default function AdminRolesPage() {
                                   [item.id]: e.target.value as AdminRole,
                                 }))
                               }
-                              className="border border-gray-300 rounded-lg px-2 py-1 text-xs"
+                              className="border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-lg px-2 py-1 text-xs focus:border-qmu-brand focus:outline-none"
                               disabled={saving || rowPendingId === item.id}
                             >
                               <option value="content_editor">{ROLE_LABELS.content_editor}</option>
@@ -339,19 +338,19 @@ export default function AdminRolesPage() {
                                 rowPendingId === item.id ||
                                 (inlineRoles[item.id] || item.role) === item.role
                               }
-                              className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold py-1.5 px-3 rounded-lg"
+                              className="bg-qmu-success-solid hover:bg-qmu-success-hover disabled:opacity-50 text-white text-xs font-bold py-1.5 px-3 rounded-lg"
                             >
                               {rowPendingId === item.id ? "Сақталуда..." : "Сақтау"}
                             </button>
                           </div>
                         </td>
-                        <td className="px-4 py-3">{formatDateTime(item.created_at)}</td>
-                        <td className="px-4 py-3">{formatDateTime(item.last_active)}</td>
+                        <td className="px-4 py-3 text-qmu-fg-2">{formatDateTime(item.created_at)}</td>
+                        <td className="px-4 py-3 text-qmu-fg-2">{formatDateTime(item.last_active)}</td>
                         <td className="px-4 py-3">
                           <button
                             onClick={() => void handleRemoveAdmin(item.email)}
                             disabled={saving || rowPendingId === item.id || isSameEmail(email, item.email)}
-                            className="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-semibold py-1.5 px-3 rounded-lg"
+                            className="bg-qmu-danger-solid hover:bg-qmu-danger-hover disabled:opacity-50 text-white text-xs font-bold py-1.5 px-3 rounded-lg"
                           >
                             Әкімшіліктен шығару
                           </button>
@@ -364,21 +363,21 @@ export default function AdminRolesPage() {
             )}
 
             <div className="mt-4 flex items-center justify-between">
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-qmu-muted">
                 Бет {page} / {totalPages}
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => setOffset((prev) => Math.max(0, prev - PAGE_LIMIT))}
                   disabled={offset === 0}
-                  className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                  className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                 >
                   Артқа
                 </button>
                 <button
                   onClick={() => setOffset((prev) => prev + PAGE_LIMIT)}
                   disabled={offset + PAGE_LIMIT >= total}
-                  className="bg-gray-200 hover:bg-gray-300 disabled:opacity-50 px-3 py-2 rounded-lg text-sm"
+                  className="qmu-btn-secondary disabled:opacity-50 px-3 py-1.5 text-sm"
                 >
                   Алға
                 </button>

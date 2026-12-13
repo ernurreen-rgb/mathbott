@@ -124,47 +124,49 @@ export default function SectionGuidesPage() {
 
   if (status === "loading" || accessLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Жүктелуде...</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">Жүктелуде...</div>
       </div>
     );
   }
 
   if (!session || !allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">{!session ? "Әкімші бетіне кіру үшін авторизация керек" : "Қолжетім жоқ"}</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">{!session ? "Әкімші бетіне кіру үшін авторизация керек" : "Қолжетім жоқ"}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5" />
+    <div className="qmu-page min-h-screen pb-20 md:pb-0">
       <DesktopNav />
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8">
         <div className="w-full max-w-5xl">
-          <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30 mb-6">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 dark:from-purple-400 dark:via-pink-400 dark:to-blue-400 bg-clip-text text-transparent mb-4">
-              <Icon name="book" /> Бөлімдер бойынша анықтамалықтар
+          <div className="qmu-card p-6 mb-6">
+            <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg flex items-center gap-2.5 mb-4">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-qmu-brand-soft text-qmu-brand-ink border border-qmu-brand-line">
+                <Icon name="book" size={20} />
+              </span>
+              Бөлімдер бойынша анықтамалықтар
             </h1>
             {error && (
-              <div className="mb-3 rounded-lg bg-red-100 border border-red-300 px-3 py-2 text-sm text-red-700">
+              <div className="mb-4 rounded-xl bg-qmu-danger-soft border border-qmu-danger-line px-4 py-2.5 text-sm text-qmu-danger">
                 {error}
               </div>
             )}
             {success && (
-              <div className="mb-3 rounded-lg bg-green-100 border border-green-300 px-3 py-2 text-sm text-green-700">
+              <div className="mb-4 rounded-xl bg-qmu-success-soft border border-qmu-success-line px-4 py-2.5 text-sm text-qmu-success">
                 {success}
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-3">
                 <div>
-                  <div className="text-sm font-semibold text-gray-700 mb-1">Модуль</div>
+                  <div className="text-sm font-bold text-qmu-fg-2 mb-1">Модуль</div>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white"
+                    className="w-full rounded-xl border-2 border-qmu-border px-3 py-2 text-sm bg-qmu-surface text-qmu-fg focus:border-qmu-brand focus:outline-none"
                     value={selectedModule ?? ""}
                     onChange={(e) => setSelectedModule(e.target.value ? Number(e.target.value) : null)}
                   >
@@ -178,20 +180,20 @@ export default function SectionGuidesPage() {
                 </div>
 
                 <div>
-                  <div className="text-sm font-semibold text-gray-700 mb-1">Бөлім</div>
-                  <div className="max-h-64 overflow-y-auto rounded-lg border border-gray-200 bg-white/80">
+                  <div className="text-sm font-bold text-qmu-fg-2 mb-1">Бөлім</div>
+                  <div className="max-h-64 overflow-y-auto rounded-xl border-2 border-qmu-border bg-qmu-surface-2">
                     {sections.length === 0 && (
-                      <div className="px-3 py-2 text-xs text-gray-500">Алдымен модульді таңдаңыз</div>
+                      <div className="px-3 py-3 text-xs text-qmu-muted">Алдымен модульді таңдаңыз</div>
                     )}
                     {sections.map((s) => (
                       <button
                         key={s.id}
                         type="button"
                         onClick={() => setSelectedSection(s.id)}
-                        className={`w-full text-left px-3 py-2 text-sm border-b last:border-b-0 transition-colors ${
+                        className={`w-full text-left px-3 py-2.5 text-sm border-b border-qmu-border last:border-b-0 transition-colors ${
                           selectedSection === s.id
-                            ? "bg-purple-100 text-purple-800 font-semibold"
-                            : "hover:bg-gray-50 text-gray-800"
+                            ? "bg-qmu-brand-soft text-qmu-brand-ink font-bold"
+                            : "hover:bg-qmu-surface text-qmu-fg"
                         }`}
                       >
                         {s.name}
@@ -203,27 +205,27 @@ export default function SectionGuidesPage() {
 
               <div className="md:col-span-2 flex flex-col">
                 {!selectedSection ? (
-                  <div className="flex-1 flex items-center justify-center text-gray-500 text-sm border border-dashed border-gray-300 rounded-2xl bg-white/40">
+                  <div className="flex-1 flex items-center justify-center text-qmu-muted text-sm border-2 border-dashed border-qmu-border rounded-2xl bg-qmu-surface-2 min-h-[260px]">
                     Алдымен модуль және бөлім таңдаңыз
                   </div>
                 ) : (
                   <div className="flex-1 flex flex-col">
-                    <div className="mb-2 text-sm text-gray-600">
+                    <div className="mb-2 text-sm text-qmu-muted">
                       Таңдалған бөлім үшін теориялық материалды / түсіндірме мәтінді жазыңыз. Оқушыларға түсетін
                       «анықтамалық» осы жерден алынады.
                     </div>
                     <textarea
-                      className="flex-1 min-h-[260px] rounded-2xl border border-gray-300 px-3 py-2 text-sm bg-white/90 resize-y"
+                      className="flex-1 min-h-[260px] rounded-2xl border-2 border-qmu-border px-3.5 py-2.5 text-sm bg-qmu-surface text-qmu-fg placeholder:text-qmu-muted focus:border-qmu-brand focus:outline-none resize-y"
                       placeholder="Мысалы: негізгі формулалар, анықтамалар, түсіндірме..."
                       value={guideText}
                       onChange={(e) => setGuideText(e.target.value)}
                     />
-                    <div className="mt-3 flex justify-end">
+                    <div className="mt-4 flex justify-end">
                       <button
                         type="button"
                         onClick={saveGuide}
                         disabled={saving}
-                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-2 text-sm font-semibold text-white shadow hover:from-purple-700 hover:to-blue-700 disabled:opacity-60"
+                        className="qmu-btn-primary px-5 py-2.5 text-sm disabled:opacity-60"
                       >
                         {saving ? "Сақталуда..." : "Анықтамалықты сақтау"}
                       </button>

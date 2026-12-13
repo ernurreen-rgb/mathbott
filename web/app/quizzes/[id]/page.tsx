@@ -296,10 +296,9 @@ export default function QuizDetailPage({ params }: PageProps) {
         <MobileNav currentPage="quizzes" />
         <div role="status" className="text-center">
           <div
-            className="mx-auto mb-3 h-11 w-11 animate-spin rounded-full border-4"
-            style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+            className="mx-auto mb-3 h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
           />
-          <p className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+          <p className="text-sm font-bold text-qmu-muted">
             {t("quiz.loading")}
           </p>
         </div>
@@ -313,10 +312,10 @@ export default function QuizDetailPage({ params }: PageProps) {
         <DesktopNav currentPage="quizzes" />
         <MobileNav currentPage="quizzes" />
         <div className="qmu-card max-w-sm p-8 text-center">
-          <h2 className="qmu-display mb-2 text-xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+          <h2 className="qmu-display mb-2 text-xl font-extrabold text-qmu-fg">
             {t("quiz.notFound")}
           </h2>
-          <p className="mb-5 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+          <p className="mb-5 text-sm font-semibold text-qmu-muted">
             {t("quiz.notFoundHint")}
           </p>
           <Link href="/quizzes" className="qmu-btn-primary inline-block px-5 py-2.5 text-sm">
@@ -334,17 +333,16 @@ export default function QuizDetailPage({ params }: PageProps) {
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Breadcrumb */}
-        <div className="mb-5 flex items-center gap-2 text-xs sm:text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+        <div className="mb-5 flex items-center gap-2 text-xs sm:text-sm font-bold text-qmu-muted">
           <Link
             href="/quizzes"
-            className="inline-flex items-center gap-1 hover:underline"
-            style={{ color: "var(--qmu-brand-ink)" }}
+            className="inline-flex items-center gap-1 hover:underline text-qmu-brand-ink"
           >
             <Icon name="arrowLeft" size={14} />
             {t("nav.quizzes")}
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="max-w-xs truncate" style={{ color: "var(--qmu-fg)" }}>
+          <span className="max-w-xs truncate text-qmu-fg">
             {quiz.title}
           </span>
         </div>
@@ -373,18 +371,13 @@ export default function QuizDetailPage({ params }: PageProps) {
                   <Icon name={quiz.is_public ? "globe" : "lock"} size={13} />
                   {quiz.is_public ? t("quiz.publicBadge") : t("quiz.privateBadge")}
                 </span>
-                <span className="qmu-mono text-xs font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <span className="qmu-mono text-xs font-semibold text-qmu-muted">
                   {t("catalog.questionsCount", { count: questions.length })}
                 </span>
                 {quiz.grade && (
                   <Link
                     href={`/quizzes?grade=${quiz.grade}`}
-                    className="qmu-display rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-opacity hover:opacity-85"
-                    style={{
-                      backgroundColor: "var(--qmu-brand-soft)",
-                      color: "var(--qmu-brand-ink)",
-                      border: "1.5px solid var(--qmu-brand-line)",
-                    }}
+                    className="qmu-display rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-opacity hover:opacity-85 bg-qmu-brand-soft text-qmu-brand-ink border-[1.5px] border-qmu-brand-line"
                   >
                     {t("catalog.gradeN", { n: quiz.grade })}
                   </Link>
@@ -392,12 +385,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                 {quiz.topic && (
                   <Link
                     href={`/quizzes?topic=${encodeURIComponent(quiz.topic)}`}
-                    className="qmu-display rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-opacity hover:opacity-85"
-                    style={{
-                      backgroundColor: "var(--qmu-surface-2)",
-                      color: "var(--qmu-fg-2)",
-                      border: "1.5px solid var(--qmu-border)",
-                    }}
+                    className="qmu-display rounded-full px-2.5 py-0.5 text-xs font-extrabold transition-opacity hover:opacity-85 bg-qmu-surface-2 text-qmu-fg-2 border-[1.5px] border-qmu-border"
                     title={t("catalog.topicQuizzes")}
                   >
                     {quiz.topic}
@@ -407,12 +395,7 @@ export default function QuizDetailPage({ params }: PageProps) {
 
               {!quiz.is_public && (
                 <div
-                  className="mb-3 flex items-start gap-2 rounded-2xl p-3 text-xs font-semibold"
-                  style={{
-                    backgroundColor: "var(--qmu-warm-soft)",
-                    border: "1.5px solid var(--qmu-warm-line)",
-                    color: "var(--qmu-warm)",
-                  }}
+                  className="mb-3 flex items-start gap-2 rounded-2xl p-3 text-xs font-semibold bg-qmu-warm-soft border-[1.5px] border-qmu-warm-line text-qmu-warm"
                 >
                   <Icon name="lock" size={14} className="mt-0.5 shrink-0" />
                   <span>
@@ -422,26 +405,24 @@ export default function QuizDetailPage({ params }: PageProps) {
               )}
 
               <h1
-                className="qmu-display mb-2 text-2xl font-extrabold leading-tight sm:text-3xl"
-                style={{ color: "var(--qmu-fg)" }}
+                className="qmu-display mb-2 text-2xl font-extrabold leading-tight sm:text-3xl text-qmu-fg"
               >
                 {quiz.title}
               </h1>
 
               {quiz.description && (
                 <p
-                  className="mb-4 max-w-2xl text-sm font-semibold leading-relaxed"
-                  style={{ color: "var(--qmu-fg-2)" }}
+                  className="mb-4 max-w-2xl text-sm font-semibold leading-relaxed text-qmu-fg-2"
                 >
                   {quiz.description}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold" style={{ color: "var(--qmu-muted)" }}>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-qmu-muted">
                 {quiz.author_nickname && (
                   <span>
                     {t("quiz.author")}:{" "}
-                    <strong style={{ color: "var(--qmu-fg)" }}>{quiz.author_nickname}</strong>
+                    <strong className="text-qmu-fg">{quiz.author_nickname}</strong>
                   </span>
                 )}
                 <span aria-hidden="true">•</span>
@@ -477,13 +458,13 @@ export default function QuizDetailPage({ params }: PageProps) {
                 {startingSolo ? (
                   <Icon name="loader" className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Icon name="user" className="h-4 w-4" style={{ color: "var(--qmu-brand-ink)" }} />
+                  <Icon name="user" className="h-4 w-4 text-qmu-brand-ink" />
                 )}
                 <span>{t("quiz.playSolo")}</span>
               </button>
 
               {best && (
-                <p className="text-center text-xs font-bold" style={{ color: "var(--qmu-muted)" }} data-testid="quiz-best">
+                <p className="text-center text-xs font-bold text-qmu-muted" data-testid="quiz-best">
                   {t("quiz.yourBest", {
                     correct: best.correct,
                     total: best.total,
@@ -542,8 +523,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                     type="button"
                     onClick={handleDeleteQuiz}
                     disabled={deleting}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl transition-colors hover:bg-[var(--qmu-danger-soft)] disabled:opacity-50"
-                    style={{ color: "var(--qmu-danger)" }}
+                    className="flex h-8 w-8 items-center justify-center rounded-xl transition-colors hover:bg-qmu-danger-soft disabled:opacity-50 text-qmu-danger"
                     title={t("quiz.deleteHint")}
                   >
                     <Icon name="trash" className="h-4 w-4" />
@@ -575,8 +555,7 @@ export default function QuizDetailPage({ params }: PageProps) {
 
         {/* Navigation Tabs */}
         <div
-          className="mb-6 flex items-center gap-2 pb-1"
-          style={{ borderBottom: "2px solid var(--qmu-border)" }}
+          className="mb-6 flex items-center gap-2 pb-1 border-b-2 border-b-qmu-border"
         >
           <button
             type="button"
@@ -632,7 +611,7 @@ export default function QuizDetailPage({ params }: PageProps) {
         {/* TAB 1: QUESTIONS BREAKDOWN */}
         {activeTab === "questions" && (
           <div className="space-y-4">
-            <h2 className="qmu-display text-lg sm:text-xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+            <h2 className="qmu-display text-lg sm:text-xl font-extrabold text-qmu-fg">
               {t("quiz.questionsList", { count: questions.length })}
             </h2>
 
@@ -641,18 +620,12 @@ export default function QuizDetailPage({ params }: PageProps) {
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className="qmu-mono flex h-7 w-7 items-center justify-center rounded-xl text-xs font-bold"
-                      style={{
-                        backgroundColor: "var(--qmu-brand-soft)",
-                        border: "1.5px solid var(--qmu-brand-line)",
-                        color: "var(--qmu-brand-ink)",
-                      }}
+                      className="qmu-mono flex h-7 w-7 items-center justify-center rounded-xl text-xs font-bold bg-qmu-brand-soft border-[1.5px] border-qmu-brand-line text-qmu-brand-ink"
                     >
                       {idx + 1}
                     </span>
                     <span
-                      className="qmu-display text-[11px] font-extrabold uppercase tracking-wider"
-                      style={{ color: "var(--qmu-muted)" }}
+                      className="qmu-display text-[11px] font-extrabold uppercase tracking-wider text-qmu-muted"
                     >
                       {q.question_type === "mcq"
                         ? t("quiz.type.mcq")
@@ -664,7 +637,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                     </span>
                   </div>
 
-                  <div className="qmu-mono flex items-center gap-3 text-xs font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                  <div className="qmu-mono flex items-center gap-3 text-xs font-semibold text-qmu-muted">
                     <span className="inline-flex items-center gap-1">
                       <Icon name="timer" size={14} /> {t("quiz.seconds", { count: q.time_limit_seconds })}
                     </span>
@@ -675,7 +648,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                 </div>
 
                 {/* Question Text with KaTeX */}
-                <div className="mb-4 text-base font-semibold leading-relaxed" style={{ color: "var(--qmu-fg)" }}>
+                <div className="mb-4 text-base font-semibold leading-relaxed text-qmu-fg">
                   <MathRender latex={q.question_text} />
                 </div>
 
@@ -683,14 +656,9 @@ export default function QuizDetailPage({ params }: PageProps) {
                 {q.question_type === "input" ? (
                   showAnswers && (
                     <div
-                      className="flex items-center gap-2 rounded-2xl border-2 p-3 text-sm font-semibold"
-                      style={{
-                        backgroundColor: "var(--qmu-success-soft)",
-                        borderColor: "var(--qmu-success-line)",
-                        color: "var(--qmu-fg)",
-                      }}
+                      className="flex items-center gap-2 rounded-2xl border-2 p-3 text-sm font-semibold bg-qmu-success-soft border-qmu-success-line text-qmu-fg"
                     >
-                      <span className="qmu-display font-extrabold" style={{ color: "var(--qmu-success)" }}>
+                      <span className="qmu-display font-extrabold text-qmu-success">
                         {t("quiz.correctMath")}
                       </span>
                       <MathRender latex={q.correct_answer || ""} />
@@ -738,8 +706,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                           </div>
                           {isCorrect && (
                             <span
-                              className="qmu-display inline-flex shrink-0 items-center gap-1 text-xs font-extrabold"
-                              style={{ color: "var(--qmu-success)" }}
+                              className="qmu-display inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-qmu-success"
                             >
                               <Icon name="check" size={14} /> {t("answer.correctBadge")}
                             </span>
@@ -752,14 +719,9 @@ export default function QuizDetailPage({ params }: PageProps) {
 
                 {showAnswers && q.explanation && (
                   <div
-                    className="mt-3 rounded-2xl border-2 p-3 text-xs sm:text-sm font-semibold"
-                    style={{
-                      backgroundColor: "var(--qmu-brand-soft)",
-                      borderColor: "var(--qmu-brand-line)",
-                      color: "var(--qmu-fg-2)",
-                    }}
+                    className="mt-3 rounded-2xl border-2 p-3 text-xs sm:text-sm font-semibold bg-qmu-brand-soft border-qmu-brand-line text-qmu-fg-2"
                   >
-                    <span className="qmu-display mb-1 block font-extrabold" style={{ color: "var(--qmu-brand-ink)" }}>
+                    <span className="qmu-display mb-1 block font-extrabold text-qmu-brand-ink">
                       {t("quiz.explanation")}
                     </span>
                     <MathRender latex={q.explanation} />
@@ -775,10 +737,10 @@ export default function QuizDetailPage({ params }: PageProps) {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="qmu-display text-lg sm:text-xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                <h2 className="qmu-display text-lg sm:text-xl font-extrabold text-qmu-fg">
                   {t("quiz.sessionsTitleN", { count: sessions.length })}
                 </h2>
-                <p className="mt-0.5 text-xs font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <p className="mt-0.5 text-xs font-semibold text-qmu-muted">
                   {t("quiz.sessionsHint")}
                 </p>
               </div>
@@ -797,19 +759,14 @@ export default function QuizDetailPage({ params }: PageProps) {
             {sessions.length === 0 ? (
               <div className="qmu-card p-10 text-center">
                 <div
-                  className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-2xl"
-                  style={{
-                    backgroundColor: "var(--qmu-brand-soft)",
-                    border: "2px solid var(--qmu-brand-line)",
-                    color: "var(--qmu-brand-ink)",
-                  }}
+                  className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-2xl bg-qmu-brand-soft border-2 border-qmu-brand-line text-qmu-brand-ink"
                 >
                   <Icon name="trophy" size={28} />
                 </div>
-                <h3 className="qmu-display mb-1 text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                <h3 className="qmu-display mb-1 text-lg font-extrabold text-qmu-fg">
                   {t("quiz.noSessions")}
                 </h3>
-                <p className="mx-auto mb-6 max-w-md text-xs sm:text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <p className="mx-auto mb-6 max-w-md text-xs sm:text-sm font-semibold text-qmu-muted">
                   {t("quiz.noSessionsHint")}
                 </p>
                 <button
@@ -830,8 +787,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                   return (
                     <div key={s.id} className="qmu-card p-5">
                       <div
-                        className="flex flex-col justify-between gap-4 pb-4 sm:flex-row sm:items-center"
-                        style={{ borderBottom: "1.5px solid var(--qmu-surface-2)" }}
+                        className="flex flex-col justify-between gap-4 pb-4 sm:flex-row sm:items-center border-b-[1.5px] border-b-qmu-surface-2"
                       >
                         <div className="flex flex-wrap items-center gap-2.5">
                           <span
@@ -865,8 +821,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                             ) : isInProgress ? (
                               <>
                                 <span
-                                  className="h-2 w-2 rounded-full"
-                                  style={{ backgroundColor: "var(--qmu-warm-solid)" }}
+                                  className="h-2 w-2 rounded-full bg-qmu-warm-solid"
                                 />{" "}
                                 {t("quiz.inProgress")}
                               </>
@@ -878,17 +833,12 @@ export default function QuizDetailPage({ params }: PageProps) {
                           </span>
 
                           <span
-                            className="qmu-mono rounded-lg px-2.5 py-0.5 text-sm font-bold"
-                            style={{
-                              backgroundColor: "var(--qmu-brand-soft)",
-                              border: "1.5px solid var(--qmu-brand-line)",
-                              color: "var(--qmu-brand-ink)",
-                            }}
+                            className="qmu-mono rounded-lg px-2.5 py-0.5 text-sm font-bold bg-qmu-brand-soft border-[1.5px] border-qmu-brand-line text-qmu-brand-ink"
                           >
                             PIN: {s.pin_code}
                           </span>
 
-                          <span className="text-xs font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                          <span className="text-xs font-semibold text-qmu-muted">
                             {formatSessionDate(s.created_at)}
                           </span>
                         </div>
@@ -917,12 +867,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                               type="button"
                               onClick={() => handleFinishSession(s.id)}
                               disabled={finishingSessionId === s.id}
-                              className="qmu-display inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-50"
-                              style={{
-                                backgroundColor: "var(--qmu-danger-soft)",
-                                border: "1.5px solid var(--qmu-danger-line)",
-                                color: "var(--qmu-danger)",
-                              }}
+                              className="qmu-display inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-50 bg-qmu-danger-soft border-[1.5px] border-qmu-danger-line text-qmu-danger"
                               title={t("quiz.endHint")}
                             >
                               {finishingSessionId === s.id ? (
@@ -946,15 +891,10 @@ export default function QuizDetailPage({ params }: PageProps) {
                         ].map((stat) => (
                           <div
                             key={stat.label}
-                            className="rounded-2xl p-3 text-center"
-                            style={{
-                              backgroundColor: "var(--qmu-surface-2)",
-                              border: "1.5px solid var(--qmu-border)",
-                            }}
+                            className="rounded-2xl p-3 text-center bg-qmu-surface-2 border-[1.5px] border-qmu-border"
                           >
                             <span
-                              className="qmu-display mb-0.5 block text-[10px] font-extrabold uppercase"
-                              style={{ color: "var(--qmu-muted)" }}
+                              className="qmu-display mb-0.5 block text-[10px] font-extrabold uppercase text-qmu-muted"
                             >
                               {stat.label}
                             </span>
@@ -970,12 +910,11 @@ export default function QuizDetailPage({ params }: PageProps) {
 
                       {/* Podium / Top Participants preview */}
                       {s.top_participants && s.top_participants.length > 0 && (
-                        <div className="pt-3" style={{ borderTop: "1.5px solid var(--qmu-surface-2)" }}>
+                        <div className="pt-3 border-t-[1.5px] border-t-qmu-surface-2">
                           <div
-                            className="qmu-display mb-2.5 flex items-center gap-1.5 text-xs font-extrabold"
-                            style={{ color: "var(--qmu-fg-2)" }}
+                            className="qmu-display mb-2.5 flex items-center gap-1.5 text-xs font-extrabold text-qmu-fg-2"
                           >
-                            <Icon name="medal" className="h-3.5 w-3.5" style={{ color: "var(--qmu-gold)" }} />
+                            <Icon name="medal" className="h-3.5 w-3.5 text-qmu-gold" />
                             <span>{t("quiz.topPlayers")}</span>
                           </div>
 
@@ -998,10 +937,10 @@ export default function QuizDetailPage({ params }: PageProps) {
                                   <span className="select-none text-base">{medal}</span>
                                   <QuizAvatar avatarColor={topP.avatar_color} nickname={topP.nickname} size="sm" />
                                   <div className="min-w-0 flex-1">
-                                    <div className="qmu-display truncate text-xs font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                                    <div className="qmu-display truncate text-xs font-extrabold text-qmu-fg">
                                       {topP.nickname}
                                     </div>
-                                    <div className="qmu-mono text-[11px] font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                                    <div className="qmu-mono text-[11px] font-semibold text-qmu-muted">
                                       {t("host.points", { count: topP.score })}
                                     </div>
                                   </div>
@@ -1025,11 +964,7 @@ export default function QuizDetailPage({ params }: PageProps) {
             <div className="qmu-page qmu-card flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden">
               {/* Modal Header */}
               <div
-                className="flex items-center justify-between px-6 py-4"
-                style={{
-                  backgroundColor: "var(--qmu-brand)",
-                  color: "var(--qmu-brand-fg)",
-                }}
+                className="flex items-center justify-between px-6 py-4 bg-qmu-brand text-qmu-brand-fg"
               >
                 <div>
                   <h3 className="qmu-display flex items-center gap-2 text-lg font-extrabold">
@@ -1068,10 +1003,9 @@ export default function QuizDetailPage({ params }: PageProps) {
                 {loadingResults ? (
                   <div className="py-16 text-center">
                     <div
-                      className="mx-auto mb-3 h-11 w-11 animate-spin rounded-full border-4"
-                      style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+                      className="mx-auto mb-3 h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
                     />
-                    <p className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+                    <p className="text-sm font-bold text-qmu-muted">
                       {t("review.loading")}
                     </p>
                   </div>
@@ -1139,17 +1073,12 @@ export default function QuizDetailPage({ params }: PageProps) {
                     {/* Question Accuracy Section */}
                     {selectedSessionResults.question_stats && selectedSessionResults.question_stats.length > 0 && (
                       <div
-                        className="rounded-2xl border-2 p-4"
-                        style={{
-                          backgroundColor: "var(--qmu-surface-2)",
-                          borderColor: "var(--qmu-border)",
-                        }}
+                        className="rounded-2xl border-2 p-4 bg-qmu-surface-2 border-qmu-border"
                       >
                         <h4
-                          className="qmu-display mb-3 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider"
-                          style={{ color: "var(--qmu-fg)" }}
+                          className="qmu-display mb-3 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-qmu-fg"
                         >
-                          <Icon name="chart" className="h-3.5 w-3.5" style={{ color: "var(--qmu-brand-ink)" }} />
+                          <Icon name="chart" className="h-3.5 w-3.5 text-qmu-brand-ink" />
                           <span>{t("quiz.accuracyByQuestion")}</span>
                         </h4>
 
@@ -1169,20 +1098,19 @@ export default function QuizDetailPage({ params }: PageProps) {
                             return (
                               <div key={stat.question_id} className="text-xs">
                                 <div className="mb-1 flex items-center justify-between font-semibold">
-                                  <span style={{ color: "var(--qmu-fg)" }}>
+                                  <span className="text-qmu-fg">
                                     {t("quiz.questionStat", {
                                       n: sIdx + 1,
                                       correct: stat.correct_answers,
                                       total: stat.total_answers,
                                     })}
                                   </span>
-                                  <span className="qmu-mono font-bold" style={{ color: "var(--qmu-fg-2)" }}>
+                                  <span className="qmu-mono font-bold text-qmu-fg-2">
                                     {pct}%
                                   </span>
                                 </div>
                                 <div
-                                  className="h-2 w-full overflow-hidden rounded-full"
-                                  style={{ backgroundColor: "var(--qmu-surface)" }}
+                                  className="h-2 w-full overflow-hidden rounded-full bg-qmu-surface"
                                 >
                                   <div
                                     className="h-full rounded-full transition-all"
@@ -1199,26 +1127,19 @@ export default function QuizDetailPage({ params }: PageProps) {
                     {/* Participant Leaderboard Table */}
                     <div>
                       <h4
-                        className="qmu-display mb-3 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider"
-                        style={{ color: "var(--qmu-fg)" }}
+                        className="qmu-display mb-3 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-qmu-fg"
                       >
-                        <Icon name="users" className="h-3.5 w-3.5" style={{ color: "var(--qmu-brand-ink)" }} />
+                        <Icon name="users" className="h-3.5 w-3.5 text-qmu-brand-ink" />
                         <span>{t("quiz.ranking", { count: selectedSessionResults.participants.length })}</span>
                       </h4>
 
                       <div
-                        className="overflow-hidden rounded-2xl border-2"
-                        style={{ borderColor: "var(--qmu-border)" }}
+                        className="overflow-hidden rounded-2xl border-2 border-qmu-border"
                       >
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
                             <thead
-                              className="qmu-display font-extrabold uppercase"
-                              style={{
-                                backgroundColor: "var(--qmu-surface-2)",
-                                color: "var(--qmu-muted)",
-                                borderBottom: "1.5px solid var(--qmu-border)",
-                              }}
+                              className="qmu-display font-extrabold uppercase bg-qmu-surface-2 text-qmu-muted border-b-[1.5px] border-b-qmu-border"
                             >
                               <tr>
                                 <th className="w-12 px-3.5 py-3 text-center">#</th>
@@ -1229,7 +1150,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                                 <th className="px-3 py-3 text-center">{t("quiz.col.status")}</th>
                               </tr>
                             </thead>
-                            <tbody style={{ backgroundColor: "var(--qmu-surface)" }}>
+                            <tbody className="bg-qmu-surface">
                               {selectedSessionResults.participants.map((p, rowIdx) => {
                                 const medal =
                                   p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : p.rank === 3 ? "🥉" : `#${p.rank}`;
@@ -1255,7 +1176,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                                 return (
                                   <tr
                                     key={p.id}
-                                    className="transition-colors hover:bg-[var(--qmu-surface-2)]"
+                                    className="transition-colors hover:bg-qmu-surface-2"
                                     style={
                                       rowIdx > 0 ? { borderTop: "1.5px solid var(--qmu-surface-2)" } : undefined
                                     }
@@ -1265,22 +1186,19 @@ export default function QuizDetailPage({ params }: PageProps) {
                                       <div className="flex items-center gap-2.5">
                                         <QuizAvatar avatarColor={p.avatar_color} nickname={p.nickname} size="sm" />
                                         <span
-                                          className="qmu-display max-w-[140px] truncate font-extrabold sm:max-w-none"
-                                          style={{ color: "var(--qmu-fg)" }}
+                                          className="qmu-display max-w-[140px] truncate font-extrabold sm:max-w-none text-qmu-fg"
                                         >
                                           {p.nickname}
                                         </span>
                                       </div>
                                     </td>
                                     <td
-                                      className="qmu-mono px-3 py-3 text-right text-sm font-bold"
-                                      style={{ color: "var(--qmu-brand-ink)" }}
+                                      className="qmu-mono px-3 py-3 text-right text-sm font-bold text-qmu-brand-ink"
                                     >
                                       {p.score.toLocaleString(intlLocale)}
                                     </td>
                                     <td
-                                      className="qmu-mono px-3 py-3 text-center font-semibold"
-                                      style={{ color: "var(--qmu-fg-2)" }}
+                                      className="qmu-mono px-3 py-3 text-center font-semibold text-qmu-fg-2"
                                     >
                                       {p.correct_count} / {selectedSessionResults.question_stats.length || questions.length}
                                     </td>
@@ -1295,13 +1213,12 @@ export default function QuizDetailPage({ params }: PageProps) {
                                     <td className="px-3 py-3 text-center">
                                       {p.is_finished ? (
                                         <span
-                                          className="inline-flex items-center justify-center gap-1 text-[11px] font-bold"
-                                          style={{ color: "var(--qmu-success)" }}
+                                          className="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-qmu-success"
                                         >
                                           <Icon name="check" className="h-3 w-3" /> {t("host.finishedBadge")}
                                         </span>
                                       ) : (
-                                        <span className="text-[11px] font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                                        <span className="text-[11px] font-semibold text-qmu-muted">
                                           {t("quiz.inGame")}
                                         </span>
                                       )}
@@ -1316,7 +1233,7 @@ export default function QuizDetailPage({ params }: PageProps) {
                     </div>
                   </>
                 ) : (
-                  <div className="py-8 text-center font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                  <div className="py-8 text-center font-semibold text-qmu-muted">
                     {t("quiz.noInfo")}
                   </div>
                 )}
@@ -1324,11 +1241,7 @@ export default function QuizDetailPage({ params }: PageProps) {
 
               {/* Modal Footer */}
               <div
-                className="flex items-center justify-between px-6 py-3.5"
-                style={{
-                  backgroundColor: "var(--qmu-surface-2)",
-                  borderTop: "1.5px solid var(--qmu-border)",
-                }}
+                className="flex items-center justify-between px-6 py-3.5 bg-qmu-surface-2 border-t-[1.5px] border-t-qmu-border"
               >
                 {selectedSessionResults && (
                   <Link

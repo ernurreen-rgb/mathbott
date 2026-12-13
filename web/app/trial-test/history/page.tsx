@@ -59,14 +59,13 @@ export default function TrialTestHistoryPage() {
           <div className="space-y-4">
             <Link
               href="/trial-test"
-              className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+              className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             >
               <Icon name="arrowLeft" size={16} />
               <span>{t("trial.allTests")}</span>
             </Link>
             <h1
-              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight"
-              style={{ color: "var(--qmu-fg)" }}
+              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg"
             >
               {t("trial.history")}
             </h1>
@@ -87,12 +86,7 @@ export default function TrialTestHistoryPage() {
           ) : error ? (
             <div
               role="alert"
-              className="flex flex-col items-start gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between"
-              style={{
-                backgroundColor: "var(--qmu-danger-soft)",
-                border: "2px solid var(--qmu-danger-line)",
-                color: "var(--qmu-danger)",
-              }}
+              className="flex flex-col items-start gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
             >
               <span className="text-sm font-bold">{error}</span>
               <button
@@ -106,16 +100,11 @@ export default function TrialTestHistoryPage() {
           ) : tests.length === 0 ? (
             <div className="qmu-card px-6 py-14 text-center space-y-4">
               <div
-                className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: "var(--qmu-brand-soft)",
-                  color: "var(--qmu-brand-ink)",
-                  border: "2px solid var(--qmu-brand-line)",
-                }}
+                className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-qmu-brand-soft text-qmu-brand-ink border-2 border-qmu-brand-line"
               >
                 <Icon name="test" size={28} />
               </div>
-              <p className="text-sm sm:text-base font-bold" style={{ color: "var(--qmu-muted)" }}>
+              <p className="text-sm sm:text-base font-bold text-qmu-muted">
                 {t("trialHistory.empty")}
               </p>
               <div>
@@ -134,27 +123,24 @@ export default function TrialTestHistoryPage() {
                 <Link
                   key={test.id}
                   href={`/trial-test/${test.id}/results`}
-                  className="qmu-card-interactive group flex items-center justify-between gap-4 p-4 sm:p-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                  className="qmu-card-interactive group flex items-center justify-between gap-4 p-4 sm:p-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
                 >
                   <div className="min-w-0 flex-1">
                     <h2
-                      className="qmu-display text-base sm:text-lg font-extrabold truncate"
-                      style={{ color: "var(--qmu-fg)" }}
+                      className="qmu-display text-base sm:text-lg font-extrabold truncate text-qmu-fg"
                     >
                       {test.title}
                     </h2>
                     {test.description?.trim() && (
                       <p
-                        className="mt-0.5 text-xs sm:text-sm font-semibold truncate"
-                        style={{ color: "var(--qmu-muted)" }}
+                        className="mt-0.5 text-xs sm:text-sm font-semibold truncate text-qmu-muted"
                       >
                         <MathText text={test.description} />
                       </p>
                     )}
                   </div>
                   <span
-                    className="qmu-display inline-flex shrink-0 items-center gap-1.5 text-xs sm:text-sm font-extrabold whitespace-nowrap"
-                    style={{ color: "var(--qmu-brand-ink)" }}
+                    className="qmu-display inline-flex shrink-0 items-center gap-1.5 text-xs sm:text-sm font-extrabold whitespace-nowrap text-qmu-brand-ink"
                   >
                     <span>{t("trialHistory.viewResults")}</span>
                     <Icon

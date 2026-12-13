@@ -431,10 +431,10 @@ export default function VisualTaskEditor({
 
     return (
       <div
-        className={plain ? styles.surface : "glass rounded-3xl shadow-2xl p-6 border border-white/30"}
+        className={plain ? styles.surface : "qmu-card p-6"}
         onPaste={handlePasteImage}
       >
-        <div className={plain ? "min-w-0" : "bg-white/70 rounded-2xl p-4 border border-white/40"}>
+        <div className={plain ? "min-w-0" : "bg-qmu-surface-2 rounded-2xl p-4 border border-qmu-border"}>
           {/* Question Text */}
           <div className="mb-4">
             {isEditing && editingField === "text" ? (
@@ -443,7 +443,7 @@ export default function VisualTaskEditor({
                   <button
                     type="button"
                     onClick={() => setEditingField(null)}
-                    className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
+                    className="rounded-lg border border-qmu-border bg-qmu-surface px-2.5 py-0.5 text-xs font-semibold text-qmu-fg-2 hover:bg-qmu-surface-2"
                   >
                     Дайын
                   </button>
@@ -452,7 +452,7 @@ export default function VisualTaskEditor({
                   ariaLabel="Тапсырма мәтіні"
                   value={taskData.text || ""}
                   onChange={(value) => updateTempTask({ text: value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-lg font-semibold text-gray-900"
+                  className="w-full border border-qmu-border bg-qmu-surface rounded-xl px-3 py-2 text-lg font-semibold text-qmu-fg"
                   autoFocus
                 />
               </div>
@@ -469,7 +469,7 @@ export default function VisualTaskEditor({
                     setEditingField("text");
                   }
                 }}
-                className={`font-semibold text-gray-900 min-h-[3rem] ${getTaskTextScaleClass(normalizeTaskTextScale(taskData.text_scale))} ${isEditing ? "cursor-pointer hover:bg-gray-100 rounded p-2" : ""
+                className={`font-semibold text-qmu-fg min-h-[3rem] ${getTaskTextScaleClass(normalizeTaskTextScale(taskData.text_scale))} ${isEditing ? "cursor-pointer hover:bg-qmu-surface-2 rounded-xl p-2" : ""
                   }`}
                 style={getTaskTextScaleStyle(taskData.text_scale)}
               >
@@ -541,7 +541,7 @@ export default function VisualTaskEditor({
                     <button
                       type="button"
                       onClick={() => setEditingField(null)}
-                      className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
+                      className="rounded-lg border border-qmu-border bg-qmu-surface px-2.5 py-0.5 text-xs font-semibold text-qmu-fg-2 hover:bg-qmu-surface-2"
                     >
                       Дайын
                     </button>
@@ -550,7 +550,7 @@ export default function VisualTaskEditor({
                     ariaLabel="Дұрыс жауап"
                     value={taskData.answer || ""}
                     onChange={(value) => updateTempTask({ answer: value })}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
+                    className="w-full border border-qmu-border bg-qmu-surface rounded-xl px-3 py-2 text-qmu-fg"
                     placeholder="Дұрыс жауап"
                     autoFocus
                   />
@@ -568,7 +568,7 @@ export default function VisualTaskEditor({
                       setEditingField("answer");
                     }
                   }}
-                  className={`flex-1 border border-gray-300 rounded-lg px-3 py-2 text-gray-900 placeholder:text-gray-400 ${isEditing ? "cursor-pointer hover:bg-gray-100" : ""
+                  className={`flex-1 border border-qmu-border bg-qmu-surface rounded-xl px-3 py-2 text-qmu-fg placeholder:text-qmu-muted ${isEditing ? "cursor-pointer hover:bg-qmu-surface-2" : ""
                     }`}
                 >
                   {taskData.answer ? (
@@ -600,15 +600,11 @@ export default function VisualTaskEditor({
                         updateTempTask({ answer: value });
                       }
                     }}
-                    className={`flex-1 font-bold py-2 px-3 rounded-lg transition-colors ${isSelected
-                      ? "bg-purple-600 text-white"
-                      : isEditing
-                        ? value === "true"
-                          ? "bg-green-600 hover:bg-green-700 text-white"
-                          : "bg-red-600 hover:bg-red-700 text-white"
-                        : value === "true"
-                          ? "bg-green-600 text-white"
-                          : "bg-red-600 text-white"
+                    className={`flex-1 font-bold py-2 px-3 rounded-xl border-2 transition-colors ${isSelected
+                      ? "bg-qmu-brand border-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                      : value === "true"
+                        ? "bg-qmu-success-soft border-qmu-success-line text-qmu-success hover:bg-qmu-success-solid hover:text-white"
+                        : "bg-qmu-danger-soft border-qmu-danger-line text-qmu-danger hover:bg-qmu-danger-solid hover:text-white"
                       }`}
                   >
                     {value === "true" ? "Дұрыс" : "Жалған"}
@@ -634,14 +630,14 @@ export default function VisualTaskEditor({
             <button
               onClick={handleSave}
               disabled={saving}
-              className={plain ? styles.primary : "bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white font-bold py-2 px-4 rounded-lg"}
+              className={plain ? styles.primary : "rounded-xl bg-qmu-success-solid hover:bg-qmu-success-hover disabled:opacity-50 text-white font-bold py-2 px-4 text-sm shadow-qmu-success"}
             >
               {saving ? "Сақталуда..." : "Сақтау"}
             </button>
             <button
               onClick={handleCancelEdit}
               disabled={saving}
-              className={plain ? styles.button : "bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg"}
+              className={plain ? styles.button : "qmu-btn-secondary py-2 px-4 text-sm"}
             >
               Болдырмау
             </button>
@@ -656,8 +652,8 @@ export default function VisualTaskEditor({
 
   return (
     <div className={plain ? styles.plain : "w-full"} role={plain ? "region" : undefined} aria-label={plain ? "Тапсырма редакторы" : undefined}>
-      {validationError && <p role="alert" className="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{validationError}</p>}
-      {isEditing && legacyOptionCount !== null && <p className="mb-4 text-sm text-amber-700">Бұл ескі тапсырмада {legacyOptionCount} жауап нұсқасы бар. Сұрақ түрінен 4 немесе 6 жауапты таңдағанға дейін тапсырма сақталмайды.</p>}
+      {validationError && <p role="alert" className="mb-4 rounded-xl border border-qmu-danger-line bg-qmu-danger-soft px-4 py-3 text-sm text-qmu-danger">{validationError}</p>}
+      {isEditing && legacyOptionCount !== null && <p className="mb-4 text-sm text-qmu-gold">Бұл ескі тапсырмада {legacyOptionCount} жауап нұсқасы бар. Сұрақ түрінен 4 немесе 6 жауапты таңдағанға дейін тапсырма сақталмайды.</p>}
       {/* Navigation buttons at top */}
       <nav aria-label="Тапсырма нөмірлері" className={plain ? styles.navigation : "mb-6 overflow-x-auto pb-2"}>
         <div className={plain ? styles.numbers : "flex gap-2 min-w-full w-max justify-center"}>
@@ -678,13 +674,13 @@ export default function VisualTaskEditor({
                   .filter(Boolean)
                   .join(" ")
               : [
-                  "shrink-0 w-10 h-10 rounded-lg border-2 flex items-center justify-center font-bold transition-all",
+                  "shrink-0 w-10 h-10 rounded-xl border-2 flex items-center justify-center font-bold transition-all",
                   isCurrent
-                    ? "bg-purple-600 border-purple-700 text-white"
-                    : "bg-white/70 border-gray-300 text-gray-700 hover:border-purple-400",
+                    ? "bg-qmu-brand border-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "bg-qmu-surface border-qmu-border text-qmu-fg-2 hover:border-qmu-brand-line",
                   canDrag ? "cursor-grab" : "",
                   isDragging ? "opacity-35 cursor-grabbing" : "",
-                  isDragOver ? "ring-2 ring-purple-500 scale-105 border-purple-600" : "",
+                  isDragOver ? "ring-2 ring-qmu-brand scale-105 border-qmu-brand" : "",
                 ]
                   .filter(Boolean)
                   .join(" ");
@@ -740,7 +736,7 @@ export default function VisualTaskEditor({
           })}
           {isNewTask && (
             <button
-              className="shrink-0 w-10 h-10 rounded-lg border-2 border-purple-600 bg-purple-600 text-white flex items-center justify-center font-bold"
+              className="shrink-0 w-10 h-10 rounded-xl border-2 border-qmu-brand bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge flex items-center justify-center font-bold"
             >
               {tasks.length + 1}
             </button>
@@ -761,7 +757,7 @@ export default function VisualTaskEditor({
           {renderTaskCard(displayTask as LessonTask, isEditing)}
         </div>
       ) : (
-        <div className={plain ? styles.empty : "glass rounded-3xl shadow-2xl p-6 border border-white/30 text-center text-gray-600"}>
+        <div className={plain ? styles.empty : "qmu-card p-6 text-center text-qmu-muted"}>
           Тапсырмалар жоқ
         </div>
       )}
@@ -772,7 +768,7 @@ export default function VisualTaskEditor({
           {currentTaskIndex > 0 && !isEditing && (
             <button
               onClick={() => setCurrentTaskIndex(currentTaskIndex - 1)}
-              className={plain ? styles.button : "bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg"}
+              className={plain ? styles.button : "qmu-btn-secondary py-2 px-4 text-sm"}
             >
               <Icon name="arrowLeft" /> Алдыңғы
             </button>
@@ -780,7 +776,7 @@ export default function VisualTaskEditor({
           {!isEditing && showAddButton && (
             <button
               onClick={handleStartNewTask}
-              className={plain ? styles.primary : "bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg"}
+              className={plain ? styles.primary : "rounded-xl bg-qmu-success-solid hover:bg-qmu-success-hover text-white font-bold py-2 px-4 text-sm shadow-qmu-success"}
             >
               <Icon name="plus" /> Жаңа тапсырма
             </button>
@@ -788,7 +784,7 @@ export default function VisualTaskEditor({
           {!plain && currentTask && !isEditing && (
             <button
               onClick={() => handleStartEdit(currentTask)}
-              className={plain ? styles.button : "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg"}
+              className={plain ? styles.button : "qmu-btn-primary py-2 px-4 text-sm"}
             >
               Өңдеу
             </button>
@@ -796,7 +792,7 @@ export default function VisualTaskEditor({
           {!plain && currentTask && !isEditing && (
             <button
               onClick={() => handleDelete(currentTask.id)}
-              className={plain ? styles.danger : "bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg"}
+              className={plain ? styles.danger : "rounded-xl bg-qmu-danger-solid hover:bg-qmu-danger-hover text-white font-bold py-2 px-4 text-sm shadow-qmu-danger"}
             >
               Жою
             </button>
@@ -806,7 +802,7 @@ export default function VisualTaskEditor({
           {currentTaskIndex < tasks.length - 1 && !isEditing && (
             <button
               onClick={() => setCurrentTaskIndex(currentTaskIndex + 1)}
-              className={plain ? styles.button : "bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg"}
+              className={plain ? styles.button : "qmu-btn-primary py-2 px-4 text-sm"}
             >
               Келесі <Icon name="arrowRight" />
             </button>
@@ -816,8 +812,8 @@ export default function VisualTaskEditor({
 
       {/* Question type selector when editing */}
       {isEditing && (
-        <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
+        <div className="mt-4 p-4 bg-qmu-surface-2 border border-qmu-border rounded-xl">
+          <label className="block text-sm font-bold text-qmu-fg-2 mb-2">
             Сұрақ түрі
           </label>
           <select
@@ -828,7 +824,7 @@ export default function VisualTaskEditor({
               setLegacyOptionCount(null); setValidationError(null); setEditingField(null);
               updateTempTask(normalizeTaskForQuestionType(tempTaskData, questionType));
             }}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
           >
             {legacyOptionCount !== null && <option value="" disabled>4 немесе 6 жауапты таңдаңыз</option>}
             <option value="input">Енгізу</option>

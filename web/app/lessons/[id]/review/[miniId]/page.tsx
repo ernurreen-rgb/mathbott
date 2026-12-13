@@ -190,33 +190,23 @@ export default function MiniLessonReviewPage() {
             onClick={returnToLesson}
             aria-label={t("mreview.backToLesson")}
             title={t("mreview.backToLesson")}
-            className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-            style={{
-              backgroundColor: "var(--qmu-surface-2)",
-              color: "var(--qmu-fg)",
-              border: "2px solid var(--qmu-border)",
-            }}
+            className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line bg-qmu-surface-2 text-qmu-fg border-2 border-qmu-border"
           >
             <Icon name="arrowLeft" size={18} />
           </button>
 
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-bold truncate" style={{ color: "var(--qmu-muted)" }}>
+            <div className="text-[11px] font-bold truncate text-qmu-muted">
               {t("mreview.backToLesson")}
             </div>
-            <h1 className="qmu-display text-lg sm:text-2xl font-extrabold truncate" style={{ color: "var(--qmu-fg)" }}>
+            <h1 className="qmu-display text-lg sm:text-2xl font-extrabold truncate text-qmu-fg">
               {t("lesson.reviewMistakes")}
             </h1>
           </div>
 
           {summary && summary.mistakes > 0 && (
             <span
-              className="qmu-mono shrink-0 rounded-full px-3 py-1 text-xs font-semibold"
-              style={{
-                backgroundColor: "var(--qmu-brand-soft)",
-                color: "var(--qmu-brand-ink)",
-                border: "1.5px solid var(--qmu-brand-line)",
-              }}
+              className="qmu-mono shrink-0 rounded-full px-3 py-1 text-xs font-semibold bg-qmu-brand-soft text-qmu-brand-ink border-[1.5px] border-qmu-brand-line"
             >
               {done}/{summary.mistakes}
             </span>
@@ -225,8 +215,7 @@ export default function MiniLessonReviewPage() {
 
         {summary && summary.mistakes > 0 && (
           <div
-            className="mt-3 h-2.5 rounded-full overflow-hidden"
-            style={{ backgroundColor: "var(--qmu-surface-3)" }}
+            className="mt-3 h-2.5 rounded-full overflow-hidden bg-qmu-surface-3"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={summary.mistakes}
@@ -234,11 +223,8 @@ export default function MiniLessonReviewPage() {
             aria-label={t("mreview.progressAria")}
           >
             <div
-              className="h-full rounded-full transition-[width] duration-300"
-              style={{
-                width: `${(done / summary.mistakes) * 100}%`,
-                backgroundColor: "var(--qmu-brand)",
-              }}
+              className="h-full rounded-full transition-[width] duration-300 bg-qmu-brand"
+              style={{ width: `${(done / summary.mistakes) * 100}%` }}
             />
           </div>
         )}
@@ -248,12 +234,7 @@ export default function MiniLessonReviewPage() {
     {error && (
       <div
         role="alert"
-        className="mx-3 md:mx-0 shrink-0 rounded-2xl px-4 py-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2"
-        style={{
-          backgroundColor: "var(--qmu-danger-soft)",
-          border: "2px solid var(--qmu-danger-line)",
-          color: "var(--qmu-danger)",
-        }}
+        className="mx-3 md:mx-0 shrink-0 rounded-2xl px-4 py-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2 bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
       >
         <span>{error}</span>
         <button
@@ -271,12 +252,7 @@ export default function MiniLessonReviewPage() {
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-6 md:overflow-visible md:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
-              style={{
-                backgroundColor: "var(--qmu-warm-soft)",
-                color: "var(--qmu-warm)",
-                border: "1.5px solid var(--qmu-warm-line)",
-              }}
+              className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-qmu-warm-soft text-qmu-warm border-[1.5px] border-qmu-warm-line"
             >
               {t("mreview.mistakeOf", { n: current.position, total: summary?.mistakes ?? current.position })}
               {current.attempt > 1 ? ` · ${t("mreview.attemptN", { n: current.attempt })}` : ""}
@@ -303,11 +279,7 @@ export default function MiniLessonReviewPage() {
           </div>
 
           <div
-            className="rounded-2xl p-4 sm:p-6"
-            style={{
-              backgroundColor: "var(--qmu-surface-2)",
-              border: "2px solid var(--qmu-border)",
-            }}
+            className="rounded-2xl p-4 sm:p-6 bg-qmu-surface-2 border-2 border-qmu-border"
           >
             <TaskStatement task={task} />
           </div>
@@ -327,12 +299,7 @@ export default function MiniLessonReviewPage() {
           {/* The solution stays with the task, so the footer panel keeps to one compact block on phones. */}
           {result && !result.correct && (
             <div
-              className="space-y-3 rounded-2xl p-4"
-              style={{
-                backgroundColor: "var(--qmu-danger-soft)",
-                border: "2px solid var(--qmu-danger-line)",
-                color: "var(--qmu-fg)",
-              }}
+              className="space-y-3 rounded-2xl p-4 bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-fg"
             >
               {result.solution_filename && (
                 <Image
@@ -341,11 +308,10 @@ export default function MiniLessonReviewPage() {
                   width={1280}
                   height={720}
                   unoptimized
-                  className="qm-image-backdrop max-h-80 w-auto max-w-full rounded-xl border object-contain"
-                  style={{ borderColor: "var(--qmu-danger-line)" }}
+                  className="qm-image-backdrop max-h-80 w-auto max-w-full rounded-xl border object-contain border-qmu-danger-line"
                 />
               )}
-              <p className="text-sm font-semibold" style={{ color: "var(--qmu-danger)" }}>
+              <p className="text-sm font-semibold text-qmu-danger">
                 {result.has_next_twin ? t("mreview.seeSolution") : t("mreview.addedToWeak")}
               </p>
             </div>
@@ -371,7 +337,7 @@ export default function MiniLessonReviewPage() {
     ) : (
       review && (
         <section className="qmu-card mx-3 md:mx-0 min-h-0 overflow-y-auto p-6 sm:p-8 text-center space-y-4 md:overflow-visible">
-          <p className="text-base font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+          <p className="text-base font-semibold text-qmu-fg-2">
             {t("mreview.nothing")}
           </p>
           <button

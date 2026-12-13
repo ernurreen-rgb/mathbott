@@ -17,7 +17,7 @@ function Review() {
     return (
       <div className="qmu-page flex min-h-screen items-center justify-center p-4">
         <div className="qmu-card w-full max-w-sm p-7 text-center space-y-4">
-          <p className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+          <p className="text-sm font-bold text-qmu-muted">
             {t("review.badLink")}
           </p>
           <Link href="/quiz/history" className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm">
@@ -39,10 +39,9 @@ export default function ReviewPage() {
         <div className="qmu-page flex min-h-screen items-center justify-center p-4">
           <div role="status" aria-label={t("common.loading")} className="flex flex-col items-center gap-3">
             <div
-              className="h-11 w-11 animate-spin rounded-full border-4"
-              style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+              className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
             />
-            <span className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+            <span className="text-sm font-bold text-qmu-muted">
               {t("common.loading")}
             </span>
           </div>

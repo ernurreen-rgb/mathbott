@@ -34,7 +34,7 @@ export default function StudentWrittenAnswerFields({
       {slots.map((slot, index) => (
         <div key={`written-answer-${index}`} className="space-y-1.5">
           {labels[index] && (
-            <div className="qmu-display text-sm font-bold" style={{ color: "var(--qmu-fg-2)" }}>
+            <div className="qmu-display text-sm font-bold text-qmu-fg-2">
               {labels[index].prefix} <MathRender inline latex={labels[index].text} />
             </div>
           )}

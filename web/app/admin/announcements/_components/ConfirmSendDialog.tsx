@@ -53,14 +53,14 @@ export default function ConfirmSendDialog({
         aria-modal="true"
         aria-labelledby="announcement-confirm-title"
         aria-describedby="announcement-confirm-text"
-        className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border-2 border-qmu-border bg-qmu-surface p-6 shadow-2xl"
       >
-        <h2 id="announcement-confirm-title" className="text-xl font-bold text-gray-900">
+        <h2 id="announcement-confirm-title" className="qmu-display text-xl font-bold text-qmu-fg">
           Барлық оқушыларға жіберу керек пе?
         </h2>
-        <div id="announcement-confirm-text" className="mt-3 space-y-2 text-sm text-gray-700">
+        <div id="announcement-confirm-text" className="mt-3 space-y-2 text-sm text-qmu-fg-2">
           <p>
-            «<span className="font-semibold">{title}</span>» барлық оқушының модульдер картасында баннер болып
+            «<span className="font-bold text-qmu-fg">{title}</span>» барлық оқушының модульдер картасында баннер болып
             көрсетіледі.
           </p>
           {sendPush ? (
@@ -74,7 +74,7 @@ export default function ConfirmSendDialog({
           <p>Алдыңғы хабарландыру болса, бұл оны ауыстырады. Баннерді кейін «Аяқтау» арқылы жасыруға болады.</p>
         </div>
         {error ? (
-          <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <p className="mt-3 rounded-xl border border-qmu-danger-line bg-qmu-danger-soft p-3 text-sm text-qmu-danger" role="alert">
             {error}
           </p>
         ) : null}
@@ -84,7 +84,7 @@ export default function ConfirmSendDialog({
             type="button"
             onClick={onCancel}
             disabled={sending}
-            className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="qmu-btn-secondary px-4 py-2 text-sm disabled:opacity-50"
           >
             Бас тарту
           </button>
@@ -92,7 +92,7 @@ export default function ConfirmSendDialog({
             type="button"
             onClick={onConfirm}
             disabled={sending}
-            className="rounded-xl bg-purple-600 px-4 py-2 text-sm font-bold text-white hover:bg-purple-700 disabled:opacity-60"
+            className="qmu-btn-primary px-4 py-2 text-sm disabled:opacity-60"
           >
             {sending ? "Жіберілуде..." : "Иә, жіберу"}
           </button>

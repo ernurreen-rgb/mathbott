@@ -26,7 +26,7 @@ const DEBUG_UI = process.env.NEXT_PUBLIC_DEBUG_UI === "true";
 function ModuleCardSkeleton() {
   return (
     <div className="qmu-card overflow-hidden">
-      <div className="h-1.5 w-full" style={{ backgroundColor: "var(--qmu-surface-2)" }} />
+      <div className="h-1.5 w-full bg-qmu-surface-2" />
       <div className="p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2 flex-1">
@@ -35,7 +35,7 @@ function ModuleCardSkeleton() {
           </div>
           <SkeletonLoader variant="circle" width={36} height={36} className="shrink-0" />
         </div>
-        <div className="pt-3 flex items-center justify-between" style={{ borderTop: "1.5px solid var(--qmu-surface-2)" }}>
+        <div className="pt-3 flex items-center justify-between border-t-[1.5px] border-t-qmu-surface-2">
           <SkeletonLoader variant="rect" width={76} height={14} className="rounded-md" />
           <SkeletonLoader variant="rect" width={58} height={14} className="rounded-md" />
         </div>
@@ -132,8 +132,7 @@ export default function ModulesPage() {
     return (
       <div className="qmu-page flex min-h-screen items-center justify-center">
         <div
-          className="h-11 w-11 animate-spin rounded-full border-4"
-          style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+          className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
         />
       </div>
     );
@@ -161,24 +160,15 @@ export default function ModulesPage() {
 
       {/* Mobile brand header */}
       <header
-        className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3"
-        style={{
-          backgroundColor: "var(--qmu-surface)",
-          borderBottom: "2px solid var(--qmu-border)",
-        }}
+        className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-qmu-surface border-b-2 border-b-qmu-border"
       >
         <Link href="/modules" className="flex items-center gap-2.5">
           <span
-            className="qmu-display flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold"
-            style={{
-              backgroundColor: "var(--qmu-brand)",
-              color: "var(--qmu-brand-fg)",
-              boxShadow: "0 3px 0 var(--qmu-brand-edge)",
-            }}
+            className="qmu-display flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
           >
             QM
           </span>
-          <span className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+          <span className="qmu-display text-lg font-extrabold text-qmu-fg">
             QazMath
           </span>
         </Link>
@@ -207,12 +197,7 @@ export default function ModulesPage() {
             </div>
           ) : error ? (
             <div
-              className="flex flex-col items-start gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between"
-              style={{
-                backgroundColor: "var(--qmu-danger-soft)",
-                border: "2px solid var(--qmu-danger-line)",
-                color: "var(--qmu-danger)",
-              }}
+              className="flex flex-col items-start gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
             >
               <span className="font-bold">{error}</span>
               <button
@@ -225,8 +210,7 @@ export default function ModulesPage() {
             </div>
           ) : modules.length === 0 ? (
             <div
-              className="qmu-card px-6 py-16 text-center font-bold"
-              style={{ color: "var(--qmu-muted)" }}
+              className="qmu-card px-6 py-16 text-center font-bold text-qmu-muted"
             >
               {t("modules.empty")}
             </div>
@@ -236,54 +220,39 @@ export default function ModulesPage() {
               {heroEntry && (
                 <Link
                   href={`/modules/${heroEntry.mod.id}`}
-                  className={`${heroEntry.visual.themeClass} qmu-tactile group block rounded-3xl p-5 sm:p-6 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]`}
-                  style={{
-                    backgroundColor: "var(--qmu-mod-bg)",
-                    border: "2px solid var(--qmu-mod-line)",
-                    boxShadow: "0 5px 0 var(--qmu-mod-edge)",
-                  }}
+                  className={`${heroEntry.visual.themeClass} qmu-tactile group block rounded-3xl p-5 sm:p-6 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line bg-qmu-mod-bg border-2 border-qmu-mod-line`}
+                  style={{ boxShadow: "0 5px 0 var(--qmu-mod-edge)" }}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
                     <div className="min-w-0 flex-1">
                       <span
-                        className="qmu-display inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
-                        style={{
-                          backgroundColor: "var(--qmu-brand)",
-                          color: "var(--qmu-brand-fg)",
-                        }}
+                        className="qmu-display inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-qmu-brand text-qmu-brand-fg"
                       >
                         {t("modules.currentBadge")} · {heroEntry.pct}%
                       </span>
                       <h2
-                        className="qmu-display mt-2 text-xl sm:text-2xl font-extrabold leading-tight"
-                        style={{ color: "var(--qmu-fg)" }}
+                        className="qmu-display mt-2 text-xl sm:text-2xl font-extrabold leading-tight text-qmu-fg"
                       >
                         {heroEntry.mod.name}
                       </h2>
                       {heroEntry.mod.description?.trim() ? (
                         <p
-                          className="mt-1 text-sm font-semibold line-clamp-2"
-                          style={{ color: "var(--qmu-fg-2)" }}
+                          className="mt-1 text-sm font-semibold line-clamp-2 text-qmu-fg-2"
                         >
                           <MathText text={heroEntry.mod.description} />
                         </p>
                       ) : null}
                       <div className="mt-3 flex items-center gap-3 max-w-sm">
                         <div
-                          className="h-2 flex-1 overflow-hidden rounded-full"
-                          style={{ backgroundColor: "var(--qmu-surface)" }}
+                          className="h-2 flex-1 overflow-hidden rounded-full bg-qmu-surface"
                         >
                           <div
-                            className="qmu-fill-in h-full rounded-full"
-                            style={{
-                              width: `${heroEntry.pct}%`,
-                              backgroundColor: "var(--qmu-mod-accent)",
-                            }}
+                            className="qmu-fill-in h-full rounded-full bg-qmu-mod-accent"
+                            style={{ width: `${heroEntry.pct}%` }}
                           />
                         </div>
                         <span
-                          className="qmu-mono shrink-0 text-xs font-semibold"
-                          style={{ color: "var(--qmu-muted)" }}
+                          className="qmu-mono shrink-0 text-xs font-semibold text-qmu-muted"
                         >
                           {formatModuleMeta(heroEntry.mod)}
                         </span>
@@ -303,8 +272,7 @@ export default function ModulesPage() {
                 <section className="space-y-3.5">
                   {heroEntry && (
                     <h2
-                      className="qmu-display text-lg sm:text-xl font-extrabold"
-                      style={{ color: "var(--qmu-fg)" }}
+                      className="qmu-display text-lg sm:text-xl font-extrabold text-qmu-fg"
                     >
                       {t("modules.otherTitle")}
                     </h2>
@@ -315,15 +283,12 @@ export default function ModulesPage() {
                       <Link
                         key={mod.id}
                         href={`/modules/${mod.id}`}
-                        className={`${visual.themeClass} qmu-card-interactive group flex h-full flex-col overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]`}
+                        className={`${visual.themeClass} qmu-card-interactive group flex h-full flex-col overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line`}
                       >
                         {/* Clean color accent stripe */}
                         <div
                           aria-hidden="true"
-                          className="h-1.5 w-full shrink-0"
-                          style={{
-                            backgroundColor: done ? "var(--qmu-success-solid)" : "var(--qmu-mod-accent)",
-                          }}
+                          className={`h-1.5 w-full shrink-0 ${(done) ? "bg-qmu-success-solid" : "bg-qmu-mod-accent"}`}
                         />
 
                         {/* Module body */}
@@ -331,15 +296,13 @@ export default function ModulesPage() {
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">
                               <h3
-                                className="qmu-display text-base sm:text-lg font-extrabold leading-snug"
-                                style={{ color: "var(--qmu-fg)" }}
+                                className="qmu-display text-base sm:text-lg font-extrabold leading-snug text-qmu-fg"
                               >
                                 {mod.name}
                               </h3>
                               {mod.description?.trim() && (
                                 <p
-                                  className="mt-1 text-xs sm:text-sm font-semibold line-clamp-2"
-                                  style={{ color: "var(--qmu-muted)" }}
+                                  className="mt-1 text-xs sm:text-sm font-semibold line-clamp-2 text-qmu-muted"
                                 >
                                   <MathText text={mod.description} />
                                 </p>
@@ -357,15 +320,13 @@ export default function ModulesPage() {
                           </div>
 
                           <div
-                            className="pt-2.5 flex items-center justify-between gap-2 text-xs font-bold"
-                            style={{ borderTop: "1.5px solid var(--qmu-surface-2)" }}
+                            className="pt-2.5 flex items-center justify-between gap-2 text-xs font-bold border-t-[1.5px] border-t-qmu-surface-2"
                           >
-                            <span className="qmu-mono" style={{ color: "var(--qmu-muted)" }}>
+                            <span className="qmu-mono text-qmu-muted">
                               {formatModuleMeta(mod)}
                             </span>
                             <span
-                              className="qmu-display inline-flex items-center gap-1 shrink-0 font-extrabold"
-                              style={{ color: done ? "var(--qmu-success)" : "var(--qmu-mod-accent)" }}
+                              className={`qmu-display inline-flex items-center gap-1 shrink-0 font-extrabold ${(done) ? "text-qmu-success" : "text-qmu-mod-accent"}`}
                             >
                               {done ? (
                                 <>

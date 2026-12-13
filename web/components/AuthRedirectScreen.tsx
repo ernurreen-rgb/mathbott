@@ -29,20 +29,15 @@ export default function AuthRedirectScreen({
     <div className="qmu-page min-h-screen flex items-center justify-center px-4">
       <div className="text-center">
         <div
-          className="w-11 h-11 border-4 rounded-full animate-spin mx-auto mb-4"
-          style={{
-            borderColor: "var(--qmu-brand-line)",
-            borderTopColor: "var(--qmu-brand)",
-          }}
+          className="w-11 h-11 border-4 rounded-full animate-spin mx-auto mb-4 border-qmu-brand-line border-t-qmu-brand"
         />
-        <p className="font-bold" style={{ color: "var(--qmu-fg-2)" }}>
+        <p className="font-bold text-qmu-fg-2">
           {text}
         </p>
         {!loading && (
           <Link
             href={loginHref}
-            className="qmu-display mt-4 inline-block text-sm font-bold hover:underline"
-            style={{ color: "var(--qmu-brand-ink)" }}
+            className="qmu-display mt-4 inline-block text-sm font-bold hover:underline text-qmu-brand-ink"
           >
             {t("auth.goToLogin")}
           </Link>

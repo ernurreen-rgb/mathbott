@@ -162,14 +162,14 @@ export default function TrialTestWorksheetDialog({
           role="dialog"
           aria-modal="true"
           aria-labelledby="worksheet-title"
-          className="mx-auto max-w-3xl rounded-2xl bg-white p-5 text-gray-900 shadow-xl sm:p-7"
+          className="mx-auto max-w-3xl rounded-2xl border-2 border-qmu-border bg-qmu-surface p-5 text-qmu-fg shadow-2xl sm:p-7"
         >
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              <h2 id="worksheet-title" className="text-xl font-bold">
+              <h2 id="worksheet-title" className="qmu-display text-xl font-bold text-qmu-fg">
                 Тестті PDF-ке айналдыру
               </h2>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-1 text-sm text-qmu-muted">
                 «{test.title}» · {tasks.length} тапсырма · A4 · Оқушыға арналған (дұрыс жауаптар қосылмайды)
               </p>
             </div>
@@ -177,29 +177,29 @@ export default function TrialTestWorksheetDialog({
               type="button"
               onClick={onClose}
               aria-label="PDF терезесін жабу"
-              className="rounded-lg px-3 py-2 hover:bg-gray-100"
+              className="rounded-xl px-3 py-2 text-qmu-muted hover:bg-qmu-surface-2 hover:text-qmu-fg"
             >
               ✕
             </button>
           </div>
 
-          <label className="mb-5 block text-sm font-semibold">
+          <label className="mb-5 block text-sm font-bold text-qmu-fg-2">
             Жинақ атауы
             <input
               value={title}
               maxLength={120}
               disabled={busy}
               onChange={(event) => setTitle(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 font-normal"
+              className="mt-2 w-full rounded-xl border-2 border-qmu-border bg-qmu-surface px-3 py-2 font-normal text-qmu-fg focus:border-qmu-brand focus:outline-none"
             />
           </label>
 
           {loadingTasks ? (
-            <div className="py-12 text-center text-sm text-gray-500">
+            <div className="py-12 text-center text-sm text-qmu-muted">
               Тапсырмалар жүктелуде...
             </div>
           ) : tasks.length === 0 ? (
-            <div className="py-8 text-center text-sm text-gray-500">
+            <div className="py-8 text-center text-sm text-qmu-muted">
               Бұл тестте толтырылған тапсырмалар табылмады.
             </div>
           ) : (
@@ -207,15 +207,15 @@ export default function TrialTestWorksheetDialog({
               {tasks.map((task, index) => (
                 <li
                   key={`${task.id}-${index}`}
-                  className="flex items-start gap-3 rounded-xl border border-gray-200 p-3"
+                  className="flex items-start gap-3 rounded-xl border border-qmu-border bg-qmu-surface-2 p-3"
                 >
-                  <span className="font-bold">{index + 1}.</span>
+                  <span className="font-bold text-qmu-fg">{index + 1}.</span>
                   <div className="min-w-0 flex-1">
-                    <div className="line-clamp-3 text-sm">
+                    <div className="line-clamp-3 text-sm text-qmu-fg">
                       {task.text.trim() ? (
                         <TitledPreview text={task.text} />
                       ) : (
-                        <span className="italic text-gray-500">Суретті тапсырма</span>
+                        <span className="italic text-qmu-muted">Суретті тапсырма</span>
                       )}
                     </div>
                   </div>
@@ -225,7 +225,7 @@ export default function TrialTestWorksheetDialog({
                       disabled={busy || index === 0}
                       onClick={() => onMove(index, -1)}
                       aria-label={`${index + 1}-тапсырманы жоғары жылжыту`}
-                      className="rounded border px-2 py-1 disabled:opacity-30"
+                      className="rounded-lg border border-qmu-border bg-qmu-surface px-2 py-1 text-qmu-fg-2 hover:bg-qmu-surface-3 disabled:opacity-30"
                     >
                       ↑
                     </button>
@@ -234,7 +234,7 @@ export default function TrialTestWorksheetDialog({
                       disabled={busy || index === tasks.length - 1}
                       onClick={() => onMove(index, 1)}
                       aria-label={`${index + 1}-тапсырманы төмен жылжыту`}
-                      className="rounded border px-2 py-1 disabled:opacity-30"
+                      className="rounded-lg border border-qmu-border bg-qmu-surface px-2 py-1 text-qmu-fg-2 hover:bg-qmu-surface-3 disabled:opacity-30"
                     >
                       ↓
                     </button>
@@ -243,7 +243,7 @@ export default function TrialTestWorksheetDialog({
                       disabled={busy}
                       onClick={() => onRemove(index)}
                       aria-label={`${index + 1}-тапсырманы жинақтан алып тастау`}
-                      className="rounded border px-2 py-1 text-red-700 disabled:opacity-30"
+                      className="rounded-lg border border-qmu-danger-line bg-qmu-danger-soft px-2 py-1 text-qmu-danger hover:opacity-90 disabled:opacity-30"
                     >
                       ✕
                     </button>
@@ -254,20 +254,20 @@ export default function TrialTestWorksheetDialog({
           )}
 
           {error && (
-            <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+            <p role="alert" className="mt-4 rounded-xl border border-qmu-danger-line bg-qmu-danger-soft p-3 text-sm text-qmu-danger">
               {error}
             </p>
           )}
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p role="status" className="text-sm text-gray-600">
+            <p role="status" className="text-sm text-qmu-muted">
               {progress || 'Есептер осы ретпен бір PDF файлына жиналады.'}
             </p>
             <button
               type="button"
               onClick={() => void download()}
               disabled={busy || loadingTasks || !tasks.length}
-              className="rounded-xl bg-purple-600 px-5 py-3 font-bold text-white hover:bg-purple-700 disabled:opacity-50"
+              className="qmu-btn-primary px-5 py-2.5 text-sm disabled:opacity-50"
             >
               {busy ? 'PDF дайындалуда...' : 'PDF жүктеу'}
             </button>

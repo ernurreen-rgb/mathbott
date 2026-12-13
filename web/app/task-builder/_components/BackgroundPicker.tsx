@@ -61,12 +61,12 @@ export default function BackgroundPicker({
 
   return (
     <div className="min-w-0">
-      <p className="qmu-display text-xs font-bold text-[var(--qmu-fg-2)]">{label}</p>
+      <p className="qmu-display text-xs font-bold text-qmu-fg-2">{label}</p>
       {/* A preview of a slide, which is white in the exported file: light in both themes. */}
       <div
         data-theme="light"
         style={{ backgroundColor: "#ffffff" }}
-        className="relative mt-2 aspect-video overflow-hidden rounded-xl border-2 border-[var(--qmu-border)]"
+        className="relative mt-2 aspect-video overflow-hidden rounded-xl border-2 border-qmu-border"
       >
         {filename ? (
           // A 16:9 preview of the uploaded slide picture.
@@ -112,7 +112,7 @@ export default function BackgroundPicker({
             type="button"
             onClick={() => void remove()}
             disabled={busy || disabled}
-            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[var(--qmu-muted)] transition-colors hover:bg-[var(--qmu-danger-soft)] hover:text-[var(--qmu-danger)] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-qmu-muted transition-colors hover:bg-qmu-danger-soft hover:text-qmu-danger disabled:opacity-50"
           >
             <Icon name="trash" className="h-3.5 w-3.5" />
             {t("constructor.remove")}
@@ -130,7 +130,7 @@ export default function BackgroundPicker({
           }}
         />
       </div>
-      {error && <p role="alert" className="mt-1 text-xs font-semibold text-[var(--qmu-danger)]">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs font-semibold text-qmu-danger">{error}</p>}
     </div>
   );
 }

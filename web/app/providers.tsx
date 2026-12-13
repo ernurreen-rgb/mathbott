@@ -22,8 +22,13 @@ export function Providers({ locale, signedIn, children }: { locale: Locale; sign
           <DesktopNavProvider>
             <PresenceProvider>{children}</PresenceProvider>
           </DesktopNavProvider>
-          {/* react-hot-toast styles its cards inline (white); the dark theme needs !important. */}
-          <Toaster toastOptions={{ className: "dark:!bg-surface-muted dark:!text-fg" }} />
+          {/* react-hot-toast styles its cards inline (white); enforce Qarqyn surface in both themes. */}
+          <Toaster
+            toastOptions={{
+              className:
+                "!bg-qmu-surface !text-qmu-fg !border-2 !border-qmu-border !rounded-2xl !font-semibold !shadow-lg",
+            }}
+          />
         </I18nProvider>
       </ThemeProvider>
     </SessionProvider>

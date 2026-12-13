@@ -136,15 +136,15 @@ export default function StudentTaskPreview({
   };
 
   return (
-    <section className={`rounded-2xl border border-purple-200 bg-purple-50/70 p-4 ${className}`.trim()}>
+    <section className={`rounded-2xl border-2 border-qmu-brand-line bg-qmu-brand-soft/60 p-4 ${className}`.trim()}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-bold text-gray-900">Оқушы көрінісі</h3>
-          <p className="text-xs text-gray-600">Өзгерістер сақтамай-ақ бірден көрсетіледі</p>
+          <h3 className="qmu-display font-bold text-qmu-fg">Оқушы көрінісі</h3>
+          <p className="text-xs text-qmu-muted">Өзгерістер сақтамай-ақ бірден көрсетіледі</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-gray-300 bg-white p-1" aria-label="Қаріп өлшемі">
-            <span className="px-1.5 text-[11px] font-semibold text-purple-700">
+          <div className="flex items-center gap-1 rounded-xl border border-qmu-border bg-qmu-surface p-1" aria-label="Қаріп өлшемі">
+            <span className="px-1.5 text-[11px] font-bold text-qmu-brand-ink">
               {viewport === "mobile" ? "Тел:" : "Комп:"}
             </span>
             <button
@@ -152,7 +152,7 @@ export default function StudentTaskPreview({
               onClick={() => applyFontSizeForViewport(activeViewportFontSize - 1)}
               disabled={activeViewportFontSize <= MIN_TASK_FONT_SIZE}
               aria-label="Қаріп өлшемін кішірейту"
-              className="rounded-md px-2 py-1 text-xs font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+              className="rounded-lg px-2 py-1 text-xs font-bold text-qmu-fg-2 hover:bg-qmu-surface-2 disabled:opacity-40"
             >
               −
             </button>
@@ -177,7 +177,7 @@ export default function StudentTaskPreview({
                   setFontSizeDraft(String(activeViewportFontSize));
                 }
               }}
-              className="w-12 rounded-md border border-gray-200 px-2 py-1 text-center text-xs font-bold text-gray-900 focus:border-purple-500 focus:outline-none"
+              className="w-12 rounded-lg border border-qmu-border bg-qmu-surface px-2 py-1 text-center text-xs font-bold text-qmu-fg focus:border-qmu-brand focus:outline-none"
             />
             <select
               aria-label="Стандартты қаріп өлшемдері"
@@ -191,7 +191,7 @@ export default function StudentTaskPreview({
                   applyFontSizeForViewport(Number(e.target.value));
                 }
               }}
-              className="rounded-md border border-gray-200 bg-gray-50 px-1.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-100 focus:border-purple-500 focus:outline-none"
+              className="rounded-lg border border-qmu-border bg-qmu-surface-2 px-1.5 py-1 text-xs font-semibold text-qmu-fg-2 hover:bg-qmu-surface-3 focus:border-qmu-brand focus:outline-none"
             >
               {!WORD_FONT_SIZES.includes(activeViewportFontSize as (typeof WORD_FONT_SIZES)[number]) && (
                 <option value="">{activeViewportFontSize} px</option>
@@ -207,12 +207,12 @@ export default function StudentTaskPreview({
               onClick={() => applyFontSizeForViewport(activeViewportFontSize + 1)}
               disabled={activeViewportFontSize >= MAX_TASK_FONT_SIZE}
               aria-label="Қаріп өлшемін үлкейту"
-              className="rounded-md px-2 py-1 text-xs font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+              className="rounded-lg px-2 py-1 text-xs font-bold text-qmu-fg-2 hover:bg-qmu-surface-2 disabled:opacity-40"
             >
               +
             </button>
           </div>
-          <div className="flex rounded-lg border border-gray-300 bg-white p-1" aria-label="Алдын ала қарау өлшемі">
+          <div className="flex rounded-xl border border-qmu-border bg-qmu-surface p-1 gap-0.5" aria-label="Алдын ала қарау өлшемі">
             {[
               { value: "mobile", label: "Телефон" },
               { value: "desktop", label: "Компьютер" },
@@ -222,10 +222,10 @@ export default function StudentTaskPreview({
                 type="button"
                 onClick={() => setViewport(option.value as PreviewViewport)}
                 aria-pressed={viewport === option.value}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                   viewport === option.value
-                    ? "bg-purple-600 text-white"
-                    : "text-gray-600 hover:bg-gray-100"
+                    ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "text-qmu-fg-2 hover:bg-qmu-surface-2"
                 }`}
               >
                 {option.label}
@@ -240,23 +240,23 @@ export default function StudentTaskPreview({
         data-viewport={viewport}
         className={`mx-auto transition-[max-width] ${viewport === "mobile" ? "max-w-[390px]" : "max-w-4xl"}`}
       >
-        <div className="overflow-hidden rounded-[1.5rem] border border-white/80 bg-white shadow-lg">
-          <div className="h-1.5 bg-gradient-to-r from-purple-600 via-fuchsia-500 to-blue-500" />
+        <div className="overflow-hidden rounded-3xl border-2 border-qmu-border bg-qmu-surface shadow-qmu-card">
+          <div className="h-1.5 bg-qmu-brand" />
           <div className={viewport === "mobile" ? "space-y-5 p-4" : "space-y-6 p-6"}>
             <TaskStatement task={previewTask} imageSrc={imageSrc} viewport={viewport} />
 
             <StudentAnswerField task={previewTask} value={answer} onChange={updateAnswer} />
 
-            <div className="border-t border-gray-100 pt-4">
+            <div className="border-t border-qmu-border pt-4">
               {feedback && (
                 <div
                   role="status"
-                  className={`mb-3 rounded-lg border px-3 py-2 text-sm font-semibold ${
+                  className={`mb-3 rounded-xl border px-3 py-2 text-sm font-bold ${
                     feedback.kind === "correct"
-                      ? "border-green-200 bg-green-50 text-green-700"
+                      ? "border-qmu-success-line bg-qmu-success-soft text-qmu-success"
                       : feedback.kind === "incorrect"
-                        ? "border-red-200 bg-red-50 text-red-700"
-                        : "border-amber-200 bg-amber-50 text-amber-700"
+                        ? "border-qmu-danger-line bg-qmu-danger-soft text-qmu-danger"
+                        : "border-qmu-gold-line bg-qmu-gold-soft text-qmu-gold"
                   }`}
                 >
                   {feedback.message}
@@ -267,7 +267,7 @@ export default function StudentTaskPreview({
                 type="button"
                 onClick={checkAnswer}
                 disabled={!answerComplete || checking}
-                className="rounded-lg bg-purple-600 px-5 py-2.5 font-bold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                className="qmu-btn-primary px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {checking ? "Тексерілуде..." : "Жауапты тексеру"}
               </button>

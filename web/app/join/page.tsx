@@ -145,8 +145,7 @@ function JoinForm() {
               <li
                 key={item}
                 aria-current={active ? "step" : undefined}
-                className="qmu-display flex items-center gap-2"
-                style={{ color: active ? "var(--qmu-brand-ink)" : "var(--qmu-muted)" }}
+                className={`qmu-display flex items-center gap-2 ${(active) ? "text-qmu-brand-ink" : "text-qmu-muted"}`}
               >
                 <span
                   className="qmu-mono flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold"
@@ -173,12 +172,11 @@ function JoinForm() {
           id="join-title"
           ref={titleRef}
           tabIndex={-1}
-          className="qmu-display text-2xl font-extrabold tracking-tight outline-none sm:text-3xl"
-          style={{ color: "var(--qmu-fg)" }}
+          className="qmu-display text-2xl font-extrabold tracking-tight outline-none sm:text-3xl text-qmu-fg"
         >
           {step === "identity" ? t("join.title") : t("join.chooseAvatarTitle")}
         </h1>
-        <p className="mt-1 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+        <p className="mt-1 text-sm font-semibold text-qmu-muted">
           {step === "identity" ? t("join.identityHint") : t("join.avatarHint")}
         </p>
       </div>
@@ -190,8 +188,7 @@ function JoinForm() {
               <div>
                 <label
                   htmlFor="quiz-pin"
-                  className="qmu-display mb-1.5 block text-center text-xs font-extrabold uppercase tracking-wider"
-                  style={{ color: "var(--qmu-muted)" }}
+                  className="qmu-display mb-1.5 block text-center text-xs font-extrabold uppercase tracking-wider text-qmu-muted"
                 >
                   {t("join.pinLabel")}
                 </label>
@@ -204,19 +201,13 @@ function JoinForm() {
                   placeholder="000000"
                   value={pinCode}
                   onChange={(e) => setPinCode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
-                  className="qmu-mono w-full rounded-2xl px-4 py-3 text-center text-3xl font-bold tracking-[0.25em] transition-colors focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)]"
-                  style={{
-                    backgroundColor: "var(--qmu-surface-2)",
-                    border: "2px solid var(--qmu-border)",
-                    color: "var(--qmu-brand-ink)",
-                  }}
+                  className="qmu-mono w-full rounded-2xl px-4 py-3 text-center text-3xl font-bold tracking-[0.25em] transition-colors focus:outline-none focus:ring-4 focus:ring-qmu-brand-line bg-qmu-surface-2 border-2 border-qmu-border text-qmu-brand-ink"
                 />
               </div>
               <div>
                 <label
                   htmlFor="quiz-nickname"
-                  className="qmu-display mb-1.5 block text-xs font-extrabold uppercase tracking-wider"
-                  style={{ color: "var(--qmu-muted)" }}
+                  className="qmu-display mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-qmu-muted"
                 >
                   {t("join.nicknameLabel")}
                 </label>
@@ -230,27 +221,18 @@ function JoinForm() {
                   placeholder={t("join.nicknamePlaceholder")}
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
-                  className="w-full rounded-2xl px-4 py-3 text-base font-bold transition-colors focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)]"
-                  style={{
-                    backgroundColor: "var(--qmu-surface-2)",
-                    border: "2px solid var(--qmu-border)",
-                    color: "var(--qmu-fg)",
-                  }}
+                  className="w-full rounded-2xl px-4 py-3 text-base font-bold transition-colors focus:outline-none focus:ring-4 focus:ring-qmu-brand-line bg-qmu-surface-2 border-2 border-qmu-border text-qmu-fg"
                 />
               </div>
             </div>
           ) : (
             <div className="space-y-4">
               <div
-                className="flex items-center gap-3 rounded-2xl p-3"
-                style={{
-                  backgroundColor: "var(--qmu-brand-soft)",
-                  border: "2px solid var(--qmu-brand-line)",
-                }}
+                className="flex items-center gap-3 rounded-2xl p-3 bg-qmu-brand-soft border-2 border-qmu-brand-line"
               >
                 <QuizAvatar avatarColor={selectedAvatar} nickname={nickname} size="lg" />
                 <div className="min-w-0">
-                  <p className="qmu-display break-words text-base font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                  <p className="qmu-display break-words text-base font-extrabold text-qmu-fg">
                     {nickname}
                   </p>
                 </div>
@@ -267,11 +249,7 @@ function JoinForm() {
         </div>
 
         <div
-          className="shrink-0 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7"
-          style={{
-            backgroundColor: "var(--qmu-surface)",
-            borderTop: "1.5px solid var(--qmu-surface-2)",
-          }}
+          className="shrink-0 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7 bg-qmu-surface border-t-[1.5px] border-t-qmu-surface-2"
         >
           <div className="flex gap-3">
             {step === "avatar" && (
@@ -292,7 +270,7 @@ function JoinForm() {
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-static-white border-t-transparent" />
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                   {t("join.joining")}
                 </span>
               ) : step === "identity" ? (
@@ -312,8 +290,7 @@ function JoinForm() {
             <div className="mt-4 text-center">
               <Link
                 href="/quizzes"
-                className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline"
-                style={{ color: "var(--qmu-muted)" }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline text-qmu-muted"
               >
                 <Icon name="arrowLeft" size={14} />
                 <span>{t("join.backToCatalog")}</span>
@@ -332,7 +309,7 @@ export default function JoinQuizPage() {
     <div className="qmu-page flex h-[100dvh] flex-col items-center justify-center p-3 sm:p-4">
       <Suspense
         fallback={
-          <div className="qmu-card w-full max-w-lg p-8 text-center font-bold" style={{ color: "var(--qmu-muted)" }}>
+          <div className="qmu-card w-full max-w-lg p-8 text-center font-bold text-qmu-muted">
             {t("common.loading")}
           </div>
         }

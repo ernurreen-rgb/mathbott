@@ -85,21 +85,12 @@ export default function LessonTaskFooter({
   if (verdict === null) {
     return (
       <div
-        className="qmu-lesson-footer shrink-0 px-4 pt-3 md:rounded-b-3xl md:px-6 md:pt-4"
-        style={{
-          backgroundColor: "var(--qmu-surface)",
-          borderTop: "2px solid var(--qmu-border)",
-        }}
+        className="qmu-lesson-footer shrink-0 px-4 pt-3 md:rounded-b-3xl md:px-6 md:pt-4 bg-qmu-surface border-t-2 border-t-qmu-border"
       >
         {errorText && (
           <p
             role="alert"
-            className="mb-2.5 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold"
-            style={{
-              backgroundColor: "var(--qmu-warm-soft)",
-              color: "var(--qmu-warm)",
-              border: "1.5px solid var(--qmu-warm-line)",
-            }}
+            className="mb-2.5 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold bg-qmu-warm-soft text-qmu-warm border-[1.5px] border-qmu-warm-line"
           >
             <Icon name="alert" className="shrink-0" />
             <span>{errorText}</span>
@@ -114,7 +105,7 @@ export default function LessonTaskFooter({
             <button
               type="button"
               onClick={onPrev}
-              className="qmu-btn-secondary order-2 lg:order-1 px-3.5 py-2.5 text-sm inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+              className="qmu-btn-secondary order-2 lg:order-1 px-3.5 py-2.5 text-sm inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             >
               <Icon name="arrowLeft" size={16} /> {t("footer.prev")}
             </button>
@@ -131,8 +122,7 @@ export default function LessonTaskFooter({
             <button
               type="button"
               onClick={onReport}
-              className="order-3 lg:order-2 ml-auto lg:ml-0 min-h-10 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors hover:bg-[var(--qmu-warm-soft)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-              style={{ color: "var(--qmu-warm)" }}
+              className="order-3 lg:order-2 ml-auto lg:ml-0 min-h-10 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors hover:bg-qmu-warm-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line text-qmu-warm"
             >
               <Icon name="report" size={16} /> {t("footer.report")}
             </button>
@@ -143,7 +133,7 @@ export default function LessonTaskFooter({
               type="button"
               onClick={onCheck}
               disabled={checkDisabled || checking}
-              className="qmu-btn-primary order-1 lg:order-3 w-full lg:w-auto lg:min-w-[160px] px-6 py-3 text-base inline-flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+              className="qmu-btn-primary order-1 lg:order-3 w-full lg:w-auto lg:min-w-[160px] px-6 py-3 text-base inline-flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             >
               {checking ? t("review.checking") : t("review.check")}
             </button>
@@ -168,11 +158,8 @@ export default function LessonTaskFooter({
     <div
       role="status"
       aria-live="polite"
-      className="qmu-lesson-footer shrink-0 px-4 pt-3.5 md:rounded-b-3xl md:px-6 md:pt-4 animate-slide-up motion-reduce:animate-none"
-      style={{
-        backgroundColor: wrong ? "var(--qmu-danger-soft)" : "var(--qmu-success-soft)",
-        borderTop: `2px solid ${wrong ? "var(--qmu-danger-line)" : "var(--qmu-success-line)"}`,
-      }}
+      className={`qmu-lesson-footer shrink-0 px-4 pt-3.5 md:rounded-b-3xl md:px-6 md:pt-4 animate-slide-up motion-reduce:animate-none ${(wrong) ? "bg-qmu-danger-soft" : "bg-qmu-success-soft"}`}
+      style={{ borderTop: `2px solid ${wrong ? "var(--qmu-danger-line)" : "var(--qmu-success-line)"}` }}
     >
       <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -180,11 +167,8 @@ export default function LessonTaskFooter({
             <span
               className={`flex h-11 w-11 items-center justify-center rounded-2xl text-static-white ${
                 wrong ? "qmu-verdict-shake" : "animate-pop-in motion-reduce:animate-none"
-              }`}
-              style={{
-                backgroundColor: wrong ? "var(--qmu-danger-solid)" : "var(--qmu-success-solid)",
-                boxShadow: `0 3px 0 ${wrong ? "var(--qmu-danger-edge)" : "var(--qmu-success-edge)"}`,
-              }}
+              } ${(wrong) ? "bg-qmu-danger-solid" : "bg-qmu-success-solid"}`}
+              style={{ boxShadow: `0 3px 0 ${wrong ? "var(--qmu-danger-edge)" : "var(--qmu-success-edge)"}` }}
             >
               <Icon name={wrong ? "close" : "check"} variant="outline" className="h-6 w-6" />
             </span>
@@ -199,14 +183,13 @@ export default function LessonTaskFooter({
 
           <div className="min-w-0 flex-1">
             <div
-              className="qmu-display text-lg font-extrabold leading-tight pt-0.5"
-              style={{ color: wrong ? "var(--qmu-danger)" : "var(--qmu-success)" }}
+              className={`qmu-display text-lg font-extrabold leading-tight pt-0.5 ${(wrong) ? "text-qmu-danger" : "text-qmu-success"}`}
             >
               {title}
             </div>
             {wrong && (correctMath.length > 0 || shownText) && (
-              <div className="mt-1 text-sm font-semibold" style={{ color: "var(--qmu-fg)" }}>
-                <span className="font-bold" style={{ color: "var(--qmu-danger)" }}>
+              <div className="mt-1 text-sm font-semibold text-qmu-fg">
+                <span className="font-bold text-qmu-danger">
                   {t("quizPlay.correctAnswerLabel")}
                 </span>{" "}
                 {correctMath.length > 0 ? (
@@ -223,7 +206,7 @@ export default function LessonTaskFooter({
               </div>
             )}
             {detail && (
-              <div className="mt-0.5 text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+              <div className="mt-0.5 text-sm font-semibold text-qmu-fg-2">
                 {detail}
               </div>
             )}
@@ -235,8 +218,7 @@ export default function LessonTaskFooter({
               onClick={onReport}
               aria-label={t("footer.report")}
               title={t("footer.report")}
-              className="sm:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-[var(--qmu-surface)]"
-              style={{ color: "var(--qmu-warm)" }}
+              className="sm:hidden flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-qmu-surface text-qmu-warm"
             >
               <Icon name="report" size={18} />
             </button>
@@ -250,8 +232,7 @@ export default function LessonTaskFooter({
               onClick={onReport}
               aria-label={t("footer.report")}
               title={t("footer.report")}
-              className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-colors hover:bg-[var(--qmu-surface)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-              style={{ color: "var(--qmu-warm)" }}
+              className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-colors hover:bg-qmu-surface focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line text-qmu-warm"
             >
               <Icon name="report" size={18} />
             </button>
@@ -262,7 +243,7 @@ export default function LessonTaskFooter({
               onClick={onPrev}
               aria-label={t("footer.prevTask")}
               title={t("footer.prevTask")}
-              className="qmu-btn-secondary flex h-12 w-12 shrink-0 items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+              className="qmu-btn-secondary flex h-12 w-12 shrink-0 items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             >
               <Icon name="arrowLeft" size={18} />
             </button>
@@ -273,7 +254,7 @@ export default function LessonTaskFooter({
               onClick={onNext}
               className={`${
                 wrong ? "qmu-btn-danger" : "qmu-btn-success"
-              } h-12 flex-1 sm:flex-none sm:min-w-[164px] px-6 text-base inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]`}
+              } h-12 flex-1 sm:flex-none sm:min-w-[164px] px-6 text-base inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line`}
             >
               {nextLabel} <Icon name="arrowRight" size={18} />
             </button>

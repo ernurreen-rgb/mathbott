@@ -27,40 +27,27 @@ export default function AnnouncementBanner({
     <section
       aria-labelledby={titleId}
       data-announcement-id={announcement.id}
-      className="mb-6 flex items-start gap-3.5 rounded-3xl p-4 sm:gap-4 sm:p-5"
-      style={{
-        backgroundColor: "var(--qmu-brand-soft)",
-        border: "2px solid var(--qmu-brand-line)",
-        boxShadow: "0 4px 0 var(--qmu-brand-line)",
-      }}
+      className="mb-6 flex items-start gap-3.5 rounded-3xl p-4 sm:gap-4 sm:p-5 bg-qmu-brand-soft border-2 border-qmu-brand-line shadow-qmu-brand-lg"
     >
       <div
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
-        style={{
-          backgroundColor: "var(--qmu-brand)",
-          color: "var(--qmu-brand-fg)",
-          boxShadow: "0 3px 0 var(--qmu-brand-edge)",
-        }}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
       >
         <Icon name="bell" size={22} />
       </div>
       <div className="min-w-0 flex-1">
         <p
-          className="qmu-display text-[11px] font-extrabold uppercase tracking-wider"
-          style={{ color: "var(--qmu-brand-ink)" }}
+          className="qmu-display text-[11px] font-extrabold uppercase tracking-wider text-qmu-brand-ink"
         >
           {t("modules.announcement.label")}
         </p>
         <h2
           id={titleId}
-          className="qmu-display mt-0.5 break-words text-lg font-extrabold"
-          style={{ color: "var(--qmu-fg)" }}
+          className="qmu-display mt-0.5 break-words text-lg font-extrabold text-qmu-fg"
         >
           {announcement.title}
         </h2>
         <p
-          className="mt-1 whitespace-pre-line break-words text-sm font-semibold"
-          style={{ color: "var(--qmu-fg-2)" }}
+          className="mt-1 whitespace-pre-line break-words text-sm font-semibold text-qmu-fg-2"
         >
           {announcement.body}
         </p>
@@ -79,8 +66,7 @@ export default function AnnouncementBanner({
           onClick={onClose}
           aria-label={t("modules.announcement.close")}
           title={t("modules.announcement.close")}
-          className="-mr-1 -mt-1 shrink-0 rounded-xl p-2 transition-colors hover:bg-[var(--qmu-surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qmu-brand)]"
-          style={{ color: "var(--qmu-muted)" }}
+          className="-mr-1 -mt-1 shrink-0 rounded-xl p-2 transition-colors hover:bg-qmu-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-qmu-brand text-qmu-muted"
         >
           <Icon name="close" size={20} />
         </button>

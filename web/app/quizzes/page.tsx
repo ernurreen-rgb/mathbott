@@ -74,7 +74,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className="qmu-display shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-extrabold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+      className="qmu-display shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-extrabold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
       style={
         active
           ? {
@@ -109,11 +109,7 @@ function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex shrink-0 gap-1 rounded-2xl p-1"
-      style={{
-        backgroundColor: "var(--qmu-surface-2)",
-        border: "2px solid var(--qmu-border)",
-      }}
+      className="inline-flex shrink-0 gap-1 rounded-2xl p-1 bg-qmu-surface-2 border-2 border-qmu-border"
     >
       {options.map((option) => {
         const selected = value === option.value;
@@ -123,7 +119,7 @@ function Segmented<T extends string>({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
-            className="qmu-display rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+            className="qmu-display rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             style={
               selected
                 ? {
@@ -391,7 +387,7 @@ function QuizzesCatalog() {
         type="button"
         onClick={onClick}
         aria-pressed={active}
-        className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold transition-colors hover:bg-[var(--qmu-surface-2)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+        className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold transition-colors hover:bg-qmu-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
         style={
           active
             ? {
@@ -405,8 +401,7 @@ function QuizzesCatalog() {
       >
         <span className="min-w-0 break-words">{label}</span>
         <span
-          className="qmu-mono shrink-0 text-xs tabular-nums"
-          style={{ color: active ? "var(--qmu-brand-ink)" : "var(--qmu-muted)" }}
+          className={`qmu-mono shrink-0 text-xs tabular-nums ${(active) ? "text-qmu-brand-ink" : "text-qmu-muted"}`}
         >
           {number.format(count)}
         </span>
@@ -422,15 +417,13 @@ function QuizzesCatalog() {
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
           <h1
-            className="qmu-display mr-auto text-2xl sm:text-3xl font-extrabold tracking-tight"
-            style={{ color: "var(--qmu-fg)" }}
+            className="qmu-display mr-auto text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg"
           >
             {t("nav.quizzes")}
           </h1>
           <Link
             href="/quiz/history"
-            className="qmu-display inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors hover:bg-[var(--qmu-surface-2)]"
-            style={{ color: "var(--qmu-muted)" }}
+            className="qmu-display inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors hover:bg-qmu-surface-2 text-qmu-muted"
           >
             <Icon name="clock" className="h-4 w-4" />
             {t("history.title")}
@@ -441,7 +434,7 @@ function QuizzesCatalog() {
               href="/join"
               className="qmu-btn-secondary inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm"
             >
-              <Icon name="logIn" className="h-4 w-4" style={{ color: "var(--qmu-brand-ink)" }} />
+              <Icon name="logIn" className="h-4 w-4 text-qmu-brand-ink" />
               {t("history.joinByPin")}
             </Link>
             <Link
@@ -464,8 +457,7 @@ function QuizzesCatalog() {
           <div className="relative">
             <Icon
               name="search"
-              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2"
-              style={{ color: "var(--qmu-muted)" }}
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-qmu-muted"
             />
             <input
               ref={searchRef}
@@ -475,13 +467,7 @@ function QuizzesCatalog() {
               onChange={(event) => setSearchText(event.target.value)}
               placeholder={t("catalog.searchPlaceholder")}
               aria-label={t("catalog.searchAria")}
-              className="h-12 w-full rounded-2xl pl-12 pr-11 text-base font-semibold transition-shadow focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)] [&::-webkit-search-cancel-button]:hidden"
-              style={{
-                backgroundColor: "var(--qmu-surface)",
-                border: "2px solid var(--qmu-border)",
-                color: "var(--qmu-fg)",
-                boxShadow: "0 3px 0 var(--qmu-card-edge)",
-              }}
+              className="h-12 w-full rounded-2xl pl-12 pr-11 text-base font-semibold transition-shadow focus:outline-none focus:ring-4 focus:ring-qmu-brand-line [&::-webkit-search-cancel-button]:hidden bg-qmu-surface border-2 border-qmu-border text-qmu-fg shadow-qmu-sm"
             />
             {searchText ? (
               <button
@@ -491,19 +477,13 @@ function QuizzesCatalog() {
                   searchRef.current?.focus();
                 }}
                 aria-label={t("catalog.clearSearch")}
-                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full hover:bg-[var(--qmu-surface-2)]"
-                style={{ color: "var(--qmu-muted)" }}
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full hover:bg-qmu-surface-2 text-qmu-muted"
               >
                 <Icon name="close" className="h-4 w-4" />
               </button>
             ) : (
               <kbd
-                className="qmu-mono pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md px-1.5 py-0.5 text-xs font-semibold md:block"
-                style={{
-                  border: "1.5px solid var(--qmu-border)",
-                  color: "var(--qmu-muted)",
-                  backgroundColor: "var(--qmu-surface-2)",
-                }}
+                className="qmu-mono pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md px-1.5 py-0.5 text-xs font-semibold md:block border-[1.5px] border-qmu-border text-qmu-muted bg-qmu-surface-2"
               >
                 /
               </kbd>
@@ -539,9 +519,9 @@ function QuizzesCatalog() {
           {grades.length > 0 && (
             <>
               {session && (
-                <span className="mx-1 hidden h-6 w-0.5 shrink-0 sm:block" style={{ backgroundColor: "var(--qmu-border)" }} />
+                <span className="mx-1 hidden h-6 w-0.5 shrink-0 sm:block bg-qmu-border" />
               )}
-              <span className="shrink-0 text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+              <span className="shrink-0 text-sm font-bold text-qmu-muted">
                 {t("catalog.grade")}
               </span>
               <Chip active={!filters.grade} onClick={() => setFilters({ grade: undefined })}>
@@ -595,8 +575,7 @@ function QuizzesCatalog() {
               className="qmu-card sticky top-[84px] hidden max-h-[calc(100vh-108px)] w-60 shrink-0 flex-col p-2.5 lg:flex"
             >
               <h2
-                className="qmu-display px-3 pb-1.5 pt-1.5 text-[11px] font-extrabold uppercase tracking-wider"
-                style={{ color: "var(--qmu-muted)" }}
+                className="qmu-display px-3 pb-1.5 pt-1.5 text-[11px] font-extrabold uppercase tracking-wider text-qmu-muted"
               >
                 {t("catalog.topics")}
               </h2>
@@ -607,12 +586,7 @@ function QuizzesCatalog() {
                   onChange={(event) => setTopicFilter(event.target.value)}
                   placeholder={t("catalog.findTopic")}
                   aria-label={t("catalog.findTopic")}
-                  className="mx-1 mb-2 mt-1 rounded-xl px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)]"
-                  style={{
-                    backgroundColor: "var(--qmu-surface-2)",
-                    border: "1.5px solid var(--qmu-border)",
-                    color: "var(--qmu-fg)",
-                  }}
+                  className="mx-1 mb-2 mt-1 rounded-xl px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-qmu-brand-line bg-qmu-surface-2 border-[1.5px] border-qmu-border text-qmu-fg"
                 />
               )}
               <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
@@ -639,7 +613,7 @@ function QuizzesCatalog() {
                     "__untagged"
                   )}
                 {visibleTopics.length === 0 && topicFilter.trim() && (
-                  <li className="px-3 py-2 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                  <li className="px-3 py-2 text-sm font-semibold text-qmu-muted">
                     {t("catalog.topicNotFound")}
                   </li>
                 )}
@@ -649,8 +623,7 @@ function QuizzesCatalog() {
 
           <section className="min-w-0 flex-1" aria-busy={loading}>
             <div
-              className="mb-2.5 flex min-h-[32px] flex-wrap items-center gap-x-3 gap-y-1 px-1 text-sm font-semibold"
-              style={{ color: "var(--qmu-muted)" }}
+              className="mb-2.5 flex min-h-[32px] flex-wrap items-center gap-x-3 gap-y-1 px-1 text-sm font-semibold text-qmu-muted"
             >
               <span role="status">
                 {firstLoad
@@ -665,8 +638,7 @@ function QuizzesCatalog() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1 font-bold hover:underline"
-                  style={{ color: "var(--qmu-brand-ink)" }}
+                  className="inline-flex items-center gap-1 font-bold hover:underline text-qmu-brand-ink"
                 >
                   <Icon name="close" className="h-3.5 w-3.5" />
                   {t("catalog.clearFilters")}
@@ -679,8 +651,7 @@ function QuizzesCatalog() {
                     setOpenMenuId(null);
                     setSelected(new Set());
                   }}
-                  className="inline-flex items-center gap-1 font-bold hover:underline"
-                  style={{ color: "var(--qmu-brand-ink)" }}
+                  className="inline-flex items-center gap-1 font-bold hover:underline text-qmu-brand-ink"
                 >
                   <Icon name="checkCircle" className="h-3.5 w-3.5" />
                   {t("catalog.selectSeveral")}
@@ -710,7 +681,7 @@ function QuizzesCatalog() {
             </div>
 
             {firstLoad ? (
-              <ul className="qmu-card divide-y overflow-hidden" style={{ borderColor: "var(--qmu-border)" }} aria-hidden>
+              <ul className="qmu-card divide-y overflow-hidden border-qmu-border" aria-hidden>
                 {Array.from({ length: 6 }, (_, i) => (
                   <li
                     key={i}
@@ -728,12 +699,7 @@ function QuizzesCatalog() {
             ) : error ? (
               <div
                 role="alert"
-                className="rounded-3xl p-8 text-center space-y-4"
-                style={{
-                  backgroundColor: "var(--qmu-danger-soft)",
-                  border: "2px solid var(--qmu-danger-line)",
-                  color: "var(--qmu-danger)",
-                }}
+                className="rounded-3xl p-8 text-center space-y-4 bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
               >
                 <p className="font-bold">{error}</p>
                 <button type="button" onClick={() => void load()} className="qmu-btn-primary px-5 py-2.5 text-sm">
@@ -743,21 +709,16 @@ function QuizzesCatalog() {
             ) : items.length === 0 ? (
               <div className="qmu-card px-5 py-14 text-center space-y-3">
                 <div
-                  className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
-                  style={{
-                    backgroundColor: "var(--qmu-brand-soft)",
-                    border: "2px solid var(--qmu-brand-line)",
-                    color: "var(--qmu-brand-ink)",
-                  }}
+                  className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-brand-soft border-2 border-qmu-brand-line text-qmu-brand-ink"
                 >
                   <Icon name={hasFilters ? "search" : "layers"} className="h-7 w-7" />
                 </div>
                 {hasFilters ? (
                   <>
-                    <h2 className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                    <h2 className="qmu-display text-lg font-extrabold text-qmu-fg">
                       {t("catalog.nothingFound")}
                     </h2>
-                    <p className="mx-auto max-w-sm text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                    <p className="mx-auto max-w-sm text-sm font-semibold text-qmu-muted">
                       {t("catalog.nothingFoundHint")}
                     </p>
                     <div className="pt-2">
@@ -768,10 +729,10 @@ function QuizzesCatalog() {
                   </>
                 ) : (
                   <>
-                    <h2 className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                    <h2 className="qmu-display text-lg font-extrabold text-qmu-fg">
                       {filters.scope === "mine" ? t("catalog.noneMine") : t("catalog.none")}
                     </h2>
-                    <p className="mx-auto max-w-sm text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                    <p className="mx-auto max-w-sm text-sm font-semibold text-qmu-muted">
                       {t("catalog.createHint")}
                     </p>
                     <div className="pt-2">
@@ -784,8 +745,7 @@ function QuizzesCatalog() {
               </div>
             ) : (
               <ul
-                className={`qmu-card divide-y overflow-hidden transition-opacity ${loading ? "opacity-60" : ""}`}
-                style={{ borderColor: "var(--qmu-border)" }}
+                className={`qmu-card divide-y overflow-hidden transition-opacity ${loading ? "opacity-60" : ""} border-qmu-border`}
               >
                 {items.map((quiz) => (
                   <QuizRow
@@ -814,7 +774,7 @@ function QuizzesCatalog() {
 
             {!error && lastPage > 1 && items.length > 0 && (
               <nav aria-label={t("catalog.pagesAria")} className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <span className="qmu-mono text-xs sm:text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <span className="qmu-mono text-xs sm:text-sm font-semibold text-qmu-muted">
                   {number.format((filters.page - 1) * PAGE_SIZE + 1)}–{number.format(Math.min(filters.page * PAGE_SIZE, total))} /{" "}
                   {number.format(total)}
                 </span>
@@ -830,7 +790,7 @@ function QuizzesCatalog() {
                   </button>
                   {pageWindow(filters.page, lastPage).map((page, index) =>
                     page === "gap" ? (
-                      <span key={`gap-${index}`} className="px-1 font-bold" style={{ color: "var(--qmu-muted)" }}>
+                      <span key={`gap-${index}`} className="px-1 font-bold text-qmu-muted">
                         …
                       </span>
                     ) : (

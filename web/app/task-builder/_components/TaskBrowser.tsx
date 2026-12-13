@@ -25,7 +25,7 @@ const TYPES: Array<{ value: ConstructorQuestionType; label: MessageKey }> = [
 ];
 
 const selectClass =
-  "w-full rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface)] px-3 py-2 text-sm font-semibold text-[var(--qmu-fg)] focus:border-[var(--qmu-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--qmu-brand-line)]";
+  "w-full rounded-2xl border-2 border-qmu-border bg-qmu-surface px-3 py-2 text-sm font-semibold text-qmu-fg focus:border-qmu-brand focus:outline-none focus:ring-2 focus:ring-qmu-brand-line";
 
 /** The bank: filters and a page of tasks, each with a button that adds it to the collection. */
 export default function TaskBrowser({
@@ -237,12 +237,12 @@ export default function TaskBrowser({
 
   return (
     <section aria-labelledby="bank-heading" className="min-w-0">
-      <h2 id="bank-heading" className="qmu-display text-lg font-extrabold text-[var(--qmu-fg)]">
+      <h2 id="bank-heading" className="qmu-display text-lg font-extrabold text-qmu-fg">
         {t("constructor.bank")}
       </h2>
       <div className="mt-3 space-y-2.5">
         <div className="relative">
-          <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--qmu-muted)]" />
+          <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-qmu-muted" />
           <input
             type="search"
             value={searchText}
@@ -250,7 +250,7 @@ export default function TaskBrowser({
             onChange={(event) => setSearchText(event.target.value)}
             placeholder={t("constructor.searchPlaceholder")}
             aria-label={t("constructor.searchAria")}
-            className="w-full rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface)] py-2.5 pl-10 pr-3 text-sm text-[var(--qmu-fg)] placeholder:text-[var(--qmu-muted)] focus:border-[var(--qmu-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--qmu-brand-line)]"
+            className="w-full rounded-2xl border-2 border-qmu-border bg-qmu-surface py-2.5 pl-10 pr-3 text-sm text-qmu-fg placeholder:text-qmu-muted focus:border-qmu-brand focus:outline-none focus:ring-2 focus:ring-qmu-brand-line"
           />
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -293,7 +293,7 @@ export default function TaskBrowser({
           <div
             role="group"
             aria-label={t("constructor.level")}
-            className="flex rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] p-1"
+            className="flex rounded-2xl border-2 border-qmu-border bg-qmu-surface-2 p-1"
           >
             {(["", ...LEVELS] as const).map((level) => (
               <button
@@ -301,10 +301,10 @@ export default function TaskBrowser({
                 type="button"
                 aria-pressed={difficulty === level}
                 onClick={() => setDifficulty(level)}
-                className={`qmu-display flex-1 rounded-xl px-2 py-1 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qmu-brand)] ${
+                className={`qmu-display flex-1 rounded-xl px-2 py-1 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-qmu-brand ${
                   difficulty === level
-                    ? "bg-[var(--qmu-brand)] text-white"
-                    : "text-[var(--qmu-muted)] hover:text-[var(--qmu-fg)]"
+                    ? "bg-qmu-brand text-white"
+                    : "text-qmu-muted hover:text-qmu-fg"
                 }`}
               >
                 {level || t("constructor.allLevels")}
@@ -318,7 +318,7 @@ export default function TaskBrowser({
               <div
                 role="group"
                 aria-label={t("constructor.sourceMatchAria")}
-                className="inline-flex rounded-full border border-[var(--qmu-warm-line)] bg-[var(--qmu-warm-soft)] p-0.5"
+                className="inline-flex rounded-full border border-qmu-warm-line bg-qmu-warm-soft p-0.5"
               >
                 {(["all", "any"] as const).map((mode) => (
                   <button
@@ -327,10 +327,10 @@ export default function TaskBrowser({
                     aria-pressed={sourceMatch === mode}
                     onClick={() => setSourceMatch(mode)}
                     title={t(mode === "all" ? "constructor.sourceMatchAllHint" : "constructor.sourceMatchAnyHint")}
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qmu-warm)] ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-qmu-warm ${
                       sourceMatch === mode
-                        ? "bg-[var(--qmu-warm-solid)] text-white"
-                        : "text-[var(--qmu-warm)] hover:opacity-80"
+                        ? "bg-qmu-warm-solid text-white"
+                        : "text-qmu-warm hover:opacity-80"
                     }`}
                   >
                     {t(mode === "all" ? "constructor.sourceMatchAll" : "constructor.sourceMatchAny")}
@@ -341,14 +341,14 @@ export default function TaskBrowser({
             {selectedSources.map((name) => (
               <span
                 key={`src-chip-${name}`}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--qmu-warm-line)] bg-[var(--qmu-warm-soft)] py-1 pl-2.5 pr-1.5 text-xs font-bold text-[var(--qmu-warm)]"
+                className="inline-flex items-center gap-1 rounded-full border border-qmu-warm-line bg-qmu-warm-soft py-1 pl-2.5 pr-1.5 text-xs font-bold text-qmu-warm"
               >
                 <span>{name}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedSources((prev) => prev.filter((item) => item !== name))}
                   aria-label={t("constructor.removeSourceAria", { source: name })}
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--qmu-warm)] hover:bg-[var(--qmu-warm-line)]"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-qmu-warm hover:bg-qmu-warm-line"
                 >
                   <Icon name="close" className="h-3 w-3" />
                 </button>
@@ -357,14 +357,14 @@ export default function TaskBrowser({
             {selectedTopics.map((name) => (
               <span
                 key={`inc-${name}`}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] py-1 pl-2.5 pr-1.5 text-xs font-bold text-[var(--qmu-brand-ink)]"
+                className="inline-flex items-center gap-1 rounded-full border border-qmu-brand-line bg-qmu-brand-soft py-1 pl-2.5 pr-1.5 text-xs font-bold text-qmu-brand-ink"
               >
                 <span>{name}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedTopics((prev) => prev.filter((item) => item !== name))}
                   aria-label={t("constructor.removeTopicAria", { topic: name })}
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--qmu-brand-ink)] hover:bg-[var(--qmu-brand-line)]"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-qmu-brand-ink hover:bg-qmu-brand-line"
                 >
                   <Icon name="close" className="h-3 w-3" />
                 </button>
@@ -373,14 +373,14 @@ export default function TaskBrowser({
             {excludedTopics.map((name) => (
               <span
                 key={`exc-${name}`}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--qmu-danger-line)] bg-[var(--qmu-danger-soft)] py-1 pl-2.5 pr-1.5 text-xs font-bold text-[var(--qmu-danger)]"
+                className="inline-flex items-center gap-1 rounded-full border border-qmu-danger-line bg-qmu-danger-soft py-1 pl-2.5 pr-1.5 text-xs font-bold text-qmu-danger"
               >
                 <span className="line-through">{name}</span>
                 <button
                   type="button"
                   onClick={() => setExcludedTopics((prev) => prev.filter((item) => item !== name))}
                   aria-label={t("constructor.unexcludeTopicAria", { topic: name })}
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--qmu-danger)] hover:bg-[var(--qmu-danger-line)]"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-qmu-danger hover:bg-qmu-danger-line"
                 >
                   <Icon name="close" className="h-3 w-3" />
                 </button>
@@ -391,7 +391,7 @@ export default function TaskBrowser({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p role="status" className="text-sm font-semibold text-[var(--qmu-muted)]">
+        <p role="status" className="text-sm font-semibold text-qmu-muted">
           {total === null ? (loading ? t("constructor.preparingShort") : "") : t("constructor.found", { count: total })}
         </p>
         {visibleSummary.visibleCount > 0 && (
@@ -402,7 +402,7 @@ export default function TaskBrowser({
                 disabled={selectingAll !== null || loading || (!hasMoreMatching && visibleSummary.canAddCount === 0)}
                 title={!hasMoreMatching && visibleSummary.canAddCount === 0 ? t("constructor.full", { max: maxTasks }) : undefined}
                 onClick={() => void handleSelectAll()}
-                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] px-3 py-1.5 text-xs font-bold text-[var(--qmu-brand-ink)] transition-colors hover:border-[var(--qmu-brand)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-qmu-brand-line bg-qmu-brand-soft px-3 py-1.5 text-xs font-bold text-qmu-brand-ink transition-colors hover:border-qmu-brand disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name={selectingAll ? "loader" : "check"} className={`h-3.5 w-3.5 ${selectingAll ? "animate-spin" : ""}`} />
                 {selectingAll
@@ -437,7 +437,7 @@ export default function TaskBrowser({
       {error && (
         <p
           role="alert"
-          className="mt-2 rounded-2xl border-2 border-[var(--qmu-danger-line)] bg-[var(--qmu-danger-soft)] p-3 text-sm font-semibold text-[var(--qmu-danger)]"
+          className="mt-2 rounded-2xl border-2 border-qmu-danger-line bg-qmu-danger-soft p-3 text-sm font-semibold text-qmu-danger"
         >
           {t("constructor.loadError")}{" "}
           <button type="button" onClick={() => void load(items.length)} className="font-extrabold underline">
@@ -468,20 +468,17 @@ export default function TaskBrowser({
                 if (selection && selection.toString().trim().length > 0) return;
                 onToggle(task);
               }}
-              style={{
-                boxShadow: added ? "0 3px 0 var(--qmu-brand-line)" : "0 3px 0 var(--qmu-card-edge)",
-              }}
               className={`rounded-3xl border-2 p-4 sm:p-5 transition-colors ${
                 added
-                  ? "cursor-pointer border-[var(--qmu-brand)] bg-[var(--qmu-brand-soft)]"
+                  ? "cursor-pointer border-qmu-brand bg-qmu-brand-soft"
                   : canToggle
-                    ? "cursor-pointer border-[var(--qmu-border)] bg-[var(--qmu-surface)] hover:border-[var(--qmu-border-strong)]"
-                    : "border-[var(--qmu-border)] bg-[var(--qmu-surface)]"
-              }`}
+                    ? "cursor-pointer border-qmu-border bg-qmu-surface hover:border-qmu-border-strong"
+                    : "border-qmu-border bg-qmu-surface"
+              } ${(added) ? "shadow-qmu-brand" : "shadow-qmu-sm"}`}
             >
-              <div className="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-[var(--qmu-muted)]">
+              <div className="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-qmu-muted">
                 <span className="qmu-mono font-bold">#{task.id}</span>
-                <span className="qmu-mono rounded-lg border border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] px-2 py-0.5 font-extrabold text-[var(--qmu-fg-2)]">
+                <span className="qmu-mono rounded-lg border border-qmu-border bg-qmu-surface-2 px-2 py-0.5 font-extrabold text-qmu-fg-2">
                   {task.difficulty}
                 </span>
                 {(task.sources || []).map((name) => {
@@ -500,8 +497,8 @@ export default function TaskBrowser({
                       aria-label={t("constructor.filterBySourceAria", { source: name })}
                       className={`rounded-lg border px-2 py-0.5 font-bold transition-colors ${
                         active
-                          ? "border-[var(--qmu-warm-solid)] bg-[var(--qmu-warm-solid)] text-white"
-                          : "border-[var(--qmu-warm-line)] bg-[var(--qmu-warm-soft)] text-[var(--qmu-warm)] hover:border-[var(--qmu-warm-solid)]"
+                          ? "border-qmu-warm-solid bg-qmu-warm-solid text-white"
+                          : "border-qmu-warm-line bg-qmu-warm-soft text-qmu-warm hover:border-qmu-warm-solid"
                       }`}
                     >
                       {name}
@@ -526,8 +523,8 @@ export default function TaskBrowser({
                       aria-pressed={active}
                       className={`rounded-lg border px-2 py-0.5 font-bold transition-colors ${
                         active
-                          ? "border-[var(--qmu-brand)] bg-[var(--qmu-brand)] text-white"
-                          : "border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] text-[var(--qmu-brand-ink)] hover:border-[var(--qmu-brand)]"
+                          ? "border-qmu-brand bg-qmu-brand text-white"
+                          : "border-qmu-brand-line bg-qmu-brand-soft text-qmu-brand-ink hover:border-qmu-brand"
                       }`}
                     >
                       {name}
@@ -556,7 +553,7 @@ export default function TaskBrowser({
                 <div
                   data-twins-panel
                   onClick={(event) => event.stopPropagation()}
-                  className="mt-3 cursor-default border-t border-[var(--qmu-border)] pt-2.5"
+                  className="mt-3 cursor-default border-t border-qmu-border pt-2.5"
                 >
                   <button
                     type="button"
@@ -565,7 +562,7 @@ export default function TaskBrowser({
                       event.stopPropagation();
                       toggleTwins(task.id);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold text-[var(--qmu-brand-ink)] transition-colors hover:bg-[var(--qmu-brand-soft)]"
+                    className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold text-qmu-brand-ink transition-colors hover:bg-qmu-brand-soft"
                   >
                     <Icon
                       name="chevronDown"
@@ -573,20 +570,20 @@ export default function TaskBrowser({
                     />
                     <span>{t("constructor.twinsCount", { count: twinCount })}</span>
                     {selectedTwinsCount > 0 && (
-                      <span className="rounded-full border border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--qmu-brand-ink)]">
+                      <span className="rounded-full border border-qmu-brand-line bg-qmu-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-qmu-brand-ink">
                         {t("constructor.twinsSelectedCount", { count: selectedTwinsCount })}
                       </span>
                     )}
                   </button>
                   {twinsOpen && (
-                    <div className="mt-2 space-y-2 rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] p-2.5">
+                    <div className="mt-2 space-y-2 rounded-2xl border-2 border-qmu-border bg-qmu-surface-2 p-2.5">
                       {twinsLoading && !loadedTwins ? (
-                        <p className="flex items-center gap-2 px-1 py-1.5 text-xs font-semibold text-[var(--qmu-muted)]">
+                        <p className="flex items-center gap-2 px-1 py-1.5 text-xs font-semibold text-qmu-muted">
                           <Icon name="loader" className="h-3.5 w-3.5 animate-spin" />
                           {t("constructor.twinsLoading")}
                         </p>
                       ) : twinsError ? (
-                        <p role="alert" className="px-1 py-1 text-xs font-semibold text-[var(--qmu-danger)]">
+                        <p role="alert" className="px-1 py-1 text-xs font-semibold text-qmu-danger">
                           {t("constructor.loadError")}{" "}
                           <button
                             type="button"
@@ -597,7 +594,7 @@ export default function TaskBrowser({
                           </button>
                         </p>
                       ) : loadedTwins && loadedTwins.length === 0 ? (
-                        <p className="px-1 py-1 text-xs font-semibold text-[var(--qmu-muted)]">{t("constructor.twinsEmpty")}</p>
+                        <p className="px-1 py-1 text-xs font-semibold text-qmu-muted">{t("constructor.twinsEmpty")}</p>
                       ) : loadedTwins ? (
                         loadedTwins.map((twin, twinIndex) => {
                           const twinAdded = selectedIds.has(twin.id);
@@ -615,26 +612,26 @@ export default function TaskBrowser({
                               }}
                               className={`rounded-2xl border-2 p-3 transition-colors ${
                                 twinAdded
-                                  ? "cursor-pointer border-[var(--qmu-brand)] bg-[var(--qmu-brand-soft)]"
+                                  ? "cursor-pointer border-qmu-brand bg-qmu-brand-soft"
                                   : twinCanToggle
-                                    ? "cursor-pointer border-[var(--qmu-border)] bg-[var(--qmu-surface)] hover:border-[var(--qmu-border-strong)]"
-                                    : "border-[var(--qmu-border)] bg-[var(--qmu-surface)]"
+                                    ? "cursor-pointer border-qmu-border bg-qmu-surface hover:border-qmu-border-strong"
+                                    : "border-qmu-border bg-qmu-surface"
                               }`}
                             >
-                              <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--qmu-muted)]">
+                              <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-qmu-muted">
                                 <span className="qmu-mono font-bold">#{twin.id}</span>
-                                <span className="qmu-mono rounded-md border border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] px-1.5 py-0.5 font-extrabold text-[var(--qmu-fg-2)]">
+                                <span className="qmu-mono rounded-md border border-qmu-border bg-qmu-surface-2 px-1.5 py-0.5 font-extrabold text-qmu-fg-2">
                                   {twin.difficulty}
                                 </span>
                                 {(twin.sources || []).map((name) => (
                                   <span
                                     key={`twin-src-${name}`}
-                                    className="rounded-md border border-[var(--qmu-warm-line)] bg-[var(--qmu-warm-soft)] px-1.5 py-0.5 font-bold text-[var(--qmu-warm)]"
+                                    className="rounded-md border border-qmu-warm-line bg-qmu-warm-soft px-1.5 py-0.5 font-bold text-qmu-warm"
                                   >
                                     {name}
                                   </span>
                                 ))}
-                                <span className="rounded-md border border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] px-1.5 py-0.5 font-bold text-[var(--qmu-brand-ink)]">
+                                <span className="rounded-md border border-qmu-brand-line bg-qmu-brand-soft px-1.5 py-0.5 font-bold text-qmu-brand-ink">
                                   {t("constructor.twinLabel", { n: twinIndex + 1 })}
                                 </span>
                                 <button
@@ -668,7 +665,7 @@ export default function TaskBrowser({
         })}
       </ul>
       {total === 0 && !loading && (
-        <p className="mt-4 rounded-3xl border-2 border-dashed border-[var(--qmu-border-strong)] bg-[var(--qmu-surface)] p-6 text-center text-sm font-semibold text-[var(--qmu-muted)]">
+        <p className="mt-4 rounded-3xl border-2 border-dashed border-qmu-border-strong bg-qmu-surface p-6 text-center text-sm font-semibold text-qmu-muted">
           {t("constructor.noTasks")}
         </p>
       )}

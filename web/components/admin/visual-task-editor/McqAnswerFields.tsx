@@ -32,7 +32,7 @@ export default function McqAnswerFields({ qt, isEditing, taskData, editingField,
     <>
       {isMcqQuestionType(qt) && (
         <div className="grid grid-cols-1 gap-2">
-          {isEditing && <p id={instructionsId} className="mb-1 text-xs text-gray-500">
+          {isEditing && <p id={instructionsId} className="mb-1 text-xs text-qmu-muted">
             Дұрыс жауапты бір рет басып белгілеңіз. Мәтінін өңдеу үшін екі рет басыңыз (F2).
             {" "}{correctLimit === 1 ? "Тек бір дұрыс жауап таңдаңыз." : `1–${correctLimit} дұрыс жауап таңдауға болады.`}
           </p>}
@@ -55,12 +55,12 @@ export default function McqAnswerFields({ qt, isEditing, taskData, editingField,
             return (
               <div key={label}>
                 {isEditingOption ? (
-                  <div className="border-2 border-purple-500 rounded-lg p-3 bg-white">
+                  <div className="border-2 border-qmu-brand rounded-xl p-3 bg-qmu-surface">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="font-bold text-gray-900">{label}</span>
+                      <span className="font-bold text-qmu-fg">{label}</span>
                       <button type="button" onClick={() => setEditingField(null)}
                         aria-label={`${label} нұсқасын өңдеуді аяқтау`}
-                        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">
+                        className="rounded-lg border border-qmu-border bg-qmu-surface px-2.5 py-1 text-xs font-semibold text-qmu-fg-2 hover:bg-qmu-surface-2">
                         Дайын
                       </button>
                     </div>
@@ -77,7 +77,7 @@ export default function McqAnswerFields({ qt, isEditing, taskData, editingField,
                         }
                         updateTempTask({ options: newOptions });
                       }}
-                      className="w-full border border-gray-300 rounded px-2 py-1 mb-2"
+                      className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 mb-2"
                       placeholder="Жауап нұсқасы"
                       autoFocus
                     />
@@ -108,20 +108,20 @@ export default function McqAnswerFields({ qt, isEditing, taskData, editingField,
                       firstClick.current = null;
                       setEditingField(`option-${label}`);
                     }}
-                    className={`text-left border-2 rounded-lg p-3 transition-colors w-full ${isCorrect
-                      ? "bg-purple-600 border-purple-700 text-white"
+                    className={`text-left border-2 rounded-xl p-3 transition-colors w-full ${isCorrect
+                      ? "bg-qmu-brand border-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
                       : isEditing
-                        ? "border-gray-200 hover:border-purple-300 hover:bg-purple-50 cursor-pointer"
-                        : "border-gray-200"
+                        ? "border-qmu-border bg-qmu-surface hover:border-qmu-brand-line hover:bg-qmu-brand-soft cursor-pointer"
+                        : "border-qmu-border bg-qmu-surface"
                       }`}
                   >
-                    <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1 ${isCorrect ? "text-white" : "text-gray-700"}`}>
-                      <span className={`font-bold shrink-0 ${isCorrect ? "text-white" : "text-gray-900"}`}>
+                    <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1 ${isCorrect ? "text-qmu-brand-fg" : "text-qmu-fg-2"}`}>
+                      <span className={`font-bold shrink-0 ${isCorrect ? "text-qmu-brand-fg" : "text-qmu-fg"}`}>
                         {label}
                       </span>
                       <div className="min-w-0 break-words whitespace-normal">
                         {optionText ? (
-                          <MathRender latex={optionText} inline className={isCorrect ? "text-white" : "text-gray-700"} />
+                          <MathRender latex={optionText} inline className={isCorrect ? "text-qmu-brand-fg" : "text-qmu-fg-2"} />
                         ) : (
                           isEditing ? "Мәтінін енгізу үшін екі рет басыңыз" : ""
                         )}

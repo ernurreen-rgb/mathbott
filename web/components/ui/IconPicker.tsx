@@ -15,9 +15,9 @@ export default function IconPicker({ value, onChange, label = "Белгіше" }
 }) {
   return (
     <span className="flex items-center gap-3">
-      <Icon name={resolveIconName(value, "book")} size={24} className="text-indigo-600" />
+      <Icon name={resolveIconName(value, "book")} size={24} className="text-qmu-brand-ink" />
       <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}
-        className="min-w-0 flex-1 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
+        className="min-w-0 flex-1 rounded-xl border border-qmu-border bg-qmu-surface px-3 py-2 text-sm text-qmu-fg focus:border-qmu-brand focus:outline-none">
         <option value="">Әдепкі белгіше</option>
         {value && !options.some((option) => option.name === value) && <option value={value}>Қазіргі белгіше</option>}
         {options.map((option) => <option key={option.name} value={option.name}>{option.label}</option>)}

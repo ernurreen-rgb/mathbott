@@ -15,7 +15,7 @@ export function SkeletonLoader({
   height,
   lines = 1,
 }: SkeletonLoaderProps) {
-  const baseClasses = "animate-pulse bg-gray-200 rounded";
+  const baseClasses = "animate-pulse bg-qmu-surface-2 rounded-xl";
   
   if (variant === "circle") {
     return (
@@ -45,9 +45,9 @@ export function SkeletonLoader({
   if (variant === "card") {
     return (
       <div className={`${baseClasses} p-4 ${className}`} style={{ width: width || "100%" }}>
-        <div className="h-4 bg-gray-300 rounded w-3/4 mb-2"></div>
-        <div className="h-4 bg-gray-300 rounded w-1/2 mb-2"></div>
-        <div className="h-4 bg-gray-300 rounded w-5/6"></div>
+        <div className="h-4 bg-qmu-surface-3 rounded w-3/4 mb-2"></div>
+        <div className="h-4 bg-qmu-surface-3 rounded w-1/2 mb-2"></div>
+        <div className="h-4 bg-qmu-surface-3 rounded w-5/6"></div>
       </div>
     );
   }

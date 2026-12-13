@@ -1,17 +1,7 @@
 import type { Config } from "tailwindcss";
-import plugin from "tailwindcss/plugin";
 
-import { semanticColors, themedUtilityColors, themeVariables } from "./lib/theme/palette";
-
-// Colours switch with data-theme on <html> (see lib/theme/palette.ts and lib/theme/preference.ts).
-// `dark:` variants are for the few places the palette aliases cannot express.
-const themeTokens = plugin(({ addBase }) => {
-  addBase({
-    ':root, [data-theme="light"]': { colorScheme: "light", ...themeVariables("light") },
-    '[data-theme="dark"]': { colorScheme: "dark", ...themeVariables("dark") },
-  });
-});
-
+// Single unified design system: Qarqyn (--qmu-* tokens defined in app/qarqyn.css).
+// Theme switches via data-theme="light" | "dark" on <html> (see lib/theme/preference.ts).
 const config: Config = {
   darkMode: ["selector", '[data-theme="dark"]'],
   content: [
@@ -21,31 +11,74 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      ...themedUtilityColors(),
       colors: {
-        ...semanticColors(),
-      },
-      backgroundImage: {
-        'gradient-math': 'linear-gradient(180deg, rgb(var(--qm-page-from)) 0%, rgb(var(--qm-page-to)) 100%)',
-      },
-      animation: {
-        'gradient': 'gradient 15s ease infinite',
-      },
-      keyframes: {
-        gradient: {
-          '0%, 100%': {
-            'background-size': '200% 200%',
-            'background-position': 'left center'
-          },
-          '50%': {
-            'background-size': '200% 200%',
-            'background-position': 'right center'
-          },
+        qmu: {
+          page: "var(--qmu-page)",
+          surface: "var(--qmu-surface)",
+          "surface-2": "var(--qmu-surface-2)",
+          "surface-3": "var(--qmu-surface-3)",
+          border: "var(--qmu-border)",
+          "border-strong": "var(--qmu-border-strong)",
+          "card-edge": "var(--qmu-card-edge)",
+          fg: "var(--qmu-fg)",
+          "fg-2": "var(--qmu-fg-2)",
+          muted: "var(--qmu-muted)",
+          brand: "var(--qmu-brand)",
+          "brand-hover": "var(--qmu-brand-hover)",
+          "brand-edge": "var(--qmu-brand-edge)",
+          "brand-ink": "var(--qmu-brand-ink)",
+          "brand-fg": "var(--qmu-brand-fg)",
+          "brand-soft": "var(--qmu-brand-soft)",
+          "brand-line": "var(--qmu-brand-line)",
+          warm: "var(--qmu-warm)",
+          "warm-solid": "var(--qmu-warm-solid)",
+          "warm-hover": "var(--qmu-warm-hover)",
+          "warm-edge": "var(--qmu-warm-edge)",
+          "warm-soft": "var(--qmu-warm-soft)",
+          "warm-line": "var(--qmu-warm-line)",
+          gold: "var(--qmu-gold)",
+          "gold-solid": "var(--qmu-gold-solid)",
+          "gold-soft": "var(--qmu-gold-soft)",
+          "gold-line": "var(--qmu-gold-line)",
+          success: "var(--qmu-success)",
+          "success-solid": "var(--qmu-success-solid)",
+          "success-hover": "var(--qmu-success-hover)",
+          "success-edge": "var(--qmu-success-edge)",
+          "success-soft": "var(--qmu-success-soft)",
+          "success-line": "var(--qmu-success-line)",
+          danger: "var(--qmu-danger)",
+          "danger-solid": "var(--qmu-danger-solid)",
+          "danger-hover": "var(--qmu-danger-hover)",
+          "danger-edge": "var(--qmu-danger-edge)",
+          "danger-soft": "var(--qmu-danger-soft)",
+          "danger-line": "var(--qmu-danger-line)",
+          "mod-bg": "var(--qmu-mod-bg)",
+          "mod-accent": "var(--qmu-mod-accent)",
+          "mod-line": "var(--qmu-mod-line)",
+          "mod-edge": "var(--qmu-mod-edge)",
+          "ring-track": "var(--qmu-ring-track)",
         },
+      },
+      boxShadow: {
+        "qmu-card": "0 4px 0 var(--qmu-card-edge)",
+        "qmu-sm": "0 3px 0 var(--qmu-card-edge)",
+        "qmu-brand": "0 3px 0 var(--qmu-brand-line)",
+        "qmu-brand-lg": "0 4px 0 var(--qmu-brand-line)",
+        "qmu-brand-edge": "0 3px 0 var(--qmu-brand-edge)",
+        "qmu-brand-edge-lg": "0 4px 0 var(--qmu-brand-edge)",
+        "qmu-success": "0 3px 0 var(--qmu-success-line)",
+        "qmu-danger": "0 3px 0 var(--qmu-danger-line)",
+        "qmu-warm": "0 3px 0 var(--qmu-warm-line)",
+        "qmu-gold": "0 3px 0 var(--qmu-gold-line)",
+        "qmu-gold-lg": "0 4px 0 var(--qmu-gold-line)",
+      },
+      fontFamily: {
+        display: ['var(--font-qmu-display)', '"Rubik"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        body: ['var(--font-qmu-body)', '"Nunito"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        mono: ['var(--font-qmu-mono)', '"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
     },
   },
-  plugins: [themeTokens],
+  plugins: [],
 };
 export default config;
-

@@ -28,7 +28,7 @@ export default function ConstructorCollectionPage() {
           author={session.user.name || session.user.email}
         />
       ) : (
-        <p className="qmu-display px-4 pt-16 text-center text-lg font-bold text-[var(--qmu-muted)]">404</p>
+        <p className="qmu-display px-4 pt-16 text-center text-lg font-bold text-qmu-muted">404</p>
       )}
     </div>
   );

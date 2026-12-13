@@ -5,8 +5,8 @@
 // script from themeInitScript() (app/layout.tsx), and afterwards by ThemeProvider whenever the
 // choice, the system setting or the session changes. Both use the rules below.
 
-/** Colour of the browser UI (theme-color meta): the brand purple, or the dark page top. */
-export const THEME_COLOR = { light: "#7c3aed", dark: "#15121d" } as const;
+/** Colour of the browser UI (theme-color meta): Qarqyn brand cobalt, or the dark slate canvas. */
+export const THEME_COLOR = { light: "#2563eb", dark: "#0f1420" } as const;
 
 export type ThemePreference = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";

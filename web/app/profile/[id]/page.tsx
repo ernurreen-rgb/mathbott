@@ -113,16 +113,11 @@ export default function PublicProfilePage() {
           <div className="mx-auto w-full max-w-3xl">
             <div className="qmu-card p-10 text-center space-y-4">
               <div
-                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: "var(--qmu-surface-2)",
-                  color: "var(--qmu-muted)",
-                  border: "2px solid var(--qmu-border)",
-                }}
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-surface-2 text-qmu-muted border-2 border-qmu-border"
               >
                 <Icon name="info" className="w-7 h-7" />
               </div>
-              <div className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+              <div className="qmu-display text-lg font-extrabold text-qmu-fg">
                 {error || t("publicProfile.notFound")}
               </div>
               <Link href="/modules" className="qmu-btn-primary inline-flex items-center px-6 py-3 text-sm">
@@ -147,20 +142,13 @@ export default function PublicProfilePage() {
           <section className="qmu-card p-5 sm:p-7">
             <div className="flex items-center gap-4 sm:gap-5">
               <div
-                className="qmu-display flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full text-2xl sm:text-3xl font-extrabold"
-                style={{
-                  backgroundColor: "var(--qmu-brand-soft)",
-                  color: "var(--qmu-brand-ink)",
-                  border: "3px solid var(--qmu-brand)",
-                  boxShadow: "0 4px 0 var(--qmu-brand-line)",
-                }}
+                className="qmu-display flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full text-2xl sm:text-3xl font-extrabold bg-qmu-brand-soft text-qmu-brand-ink border-[3px] border-qmu-brand shadow-qmu-brand-lg"
               >
                 {initial || <Icon name="user" className="h-8 w-8" />}
               </div>
               <div className="min-w-0 flex-1">
                 <h1
-                  className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight break-words"
-                  style={{ color: "var(--qmu-fg)" }}
+                  className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight break-words text-qmu-fg"
                 >
                   {userData?.nickname || t("profile.user")}
                 </h1>

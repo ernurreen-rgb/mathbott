@@ -594,23 +594,16 @@ export default function LessonPage() {
         <DesktopNav />
         <main className="md:ml-64 min-h-screen flex items-center justify-center px-4 py-8">
           <div
-            className="qmu-card w-full max-w-md p-6 sm:p-7 text-center space-y-5"
-            style={{ borderColor: "var(--qmu-danger-line)" }}
+            className="qmu-card w-full max-w-md p-6 sm:p-7 text-center space-y-5 border-qmu-danger-line"
           >
             <div
-              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
-              style={{
-                backgroundColor: "var(--qmu-danger-soft)",
-                color: "var(--qmu-danger)",
-                border: "2px solid var(--qmu-danger-line)",
-              }}
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-danger-soft text-qmu-danger border-2 border-qmu-danger-line"
             >
               <Icon name="alert" size={28} />
             </div>
             <div
               role="alert"
-              className="qmu-display text-base font-extrabold"
-              style={{ color: "var(--qmu-danger)" }}
+              className="qmu-display text-base font-extrabold text-qmu-danger"
             >
               {error || t("lesson.loadFailed")}
             </div>
@@ -649,20 +642,15 @@ export default function LessonPage() {
         <main className="md:ml-64 flex min-h-[80vh] items-center justify-center px-4 sm:px-6 lg:px-8 py-8">
           <div className="qmu-card w-full max-w-lg p-6 sm:p-8 text-center">
             <div
-              className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl"
-              style={{
-                backgroundColor: "var(--qmu-warm-soft)",
-                color: "var(--qmu-warm)",
-                border: "2px solid var(--qmu-warm-line)",
-                boxShadow: "0 4px 0 var(--qmu-warm-line)",
-              }}
+              className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-qmu-warm-soft text-qmu-warm border-2 border-qmu-warm-line"
+              style={{ boxShadow: "0 4px 0 var(--qmu-warm-line)" }}
             >
               <Icon name="lock" className="h-8 w-8" />
             </div>
-            <h1 className="qmu-display text-2xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+            <h1 className="qmu-display text-2xl font-extrabold text-qmu-fg">
               {t("lesson.lockedTitle")}
             </h1>
-            <p className="mt-3 text-sm sm:text-base font-semibold leading-relaxed" style={{ color: "var(--qmu-fg-2)" }}>
+            <p className="mt-3 text-sm sm:text-base font-semibold leading-relaxed text-qmu-fg-2">
               {t("lesson.lockedBody", { name: previousName, count: lock.pending })}
             </p>
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -698,36 +686,28 @@ export default function LessonPage() {
       {showCongrats && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 backdrop-blur-sm px-4">
           <div
-            className="qmu-card qmu-modal-in w-full max-w-sm p-7 text-center"
-            style={{
-              backgroundColor: "var(--qmu-surface)",
-              boxShadow: "0 8px 0 var(--qmu-card-edge), 0 24px 60px rgba(0, 0, 0, 0.28)",
-            }}
+            className="qmu-card qmu-modal-in w-full max-w-sm p-7 text-center bg-qmu-surface"
+            style={{ boxShadow: "0 8px 0 var(--qmu-card-edge), 0 24px 60px rgba(0, 0, 0, 0.28)" }}
           >
             <div className="relative mx-auto mb-4 h-20 w-20">
               {/* A whole lesson gets two waves, wider than a mini-lesson's single burst. */}
               <ConfettiBurst pieces={LESSON_CONFETTI} />
               <div
-                className="relative flex h-20 w-20 items-center justify-center rounded-3xl animate-pop-in motion-reduce:animate-none"
-                style={{
-                  backgroundColor: "var(--qmu-gold-soft)",
-                  color: "var(--qmu-gold)",
-                  border: "2px solid var(--qmu-gold-line)",
-                  boxShadow: "0 5px 0 var(--qmu-gold-line)",
-                }}
+                className="relative flex h-20 w-20 items-center justify-center rounded-3xl animate-pop-in motion-reduce:animate-none bg-qmu-gold-soft text-qmu-gold border-2 border-qmu-gold-line"
+                style={{ boxShadow: "0 5px 0 var(--qmu-gold-line)" }}
               >
                 <Icon name="sparkles" className="h-10 w-10" />
               </div>
             </div>
-            <div className="qmu-display text-2xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+            <div className="qmu-display text-2xl font-extrabold text-qmu-fg">
               {t("lesson.congrats")}
             </div>
-            <div className="mt-1 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+            <div className="mt-1 text-sm font-semibold text-qmu-muted">
               {t("lesson.finished")}
             </div>
             {congratsReviewMiniId ? (
               <div className="mt-5 space-y-2.5">
-                <p className="text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+                <p className="text-sm font-semibold text-qmu-fg-2">
                   {t("lesson.reviewHint")}
                   {lesson.next_lesson?.locked && ` ${t("lesson.nextOpensAfterReview")}`}
                 </p>
@@ -747,10 +727,9 @@ export default function LessonPage() {
                 </button>
               </div>
             ) : (
-              <div className="mt-5 flex items-center justify-center gap-2.5" style={{ color: "var(--qmu-fg-2)" }}>
+              <div className="mt-5 flex items-center justify-center gap-2.5 text-qmu-fg-2">
                 <div
-                  className="w-4 h-4 rounded-full border-2 animate-spin"
-                  style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+                  className="w-4 h-4 rounded-full border-2 animate-spin border-qmu-brand-line border-t-qmu-brand"
                 />
                 <span className="text-sm font-bold">{t("lesson.backToSection")}...</span>
               </div>
@@ -771,13 +750,7 @@ export default function LessonPage() {
                 onClick={() => router.push(sectionHref)}
                 aria-label={t("common.back")}
                 title={t("common.back")}
-                className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-                style={{
-                  backgroundColor: "var(--qmu-surface)",
-                  color: "var(--qmu-fg)",
-                  border: "2px solid var(--qmu-border)",
-                  boxShadow: "0 3px 0 var(--qmu-card-edge)",
-                }}
+                className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line bg-qmu-surface text-qmu-fg border-2 border-qmu-border shadow-qmu-sm"
               >
                 <Icon name="arrowLeft" size={18} />
               </button>
@@ -812,23 +785,15 @@ export default function LessonPage() {
                             pendingReview ? t("lesson.miniPendingAria", { n: ml.mini_index, count: pendingReview }) : undefined
                           }
                           aria-current={active ? "step" : undefined}
-                          className="qmu-display qmu-tactile relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-                          style={{
-                            backgroundColor: stepBg,
-                            color: stepColor,
-                            border: completed || active ? "2px solid transparent" : "2px solid var(--qmu-border-strong)",
-                            boxShadow: `0 3px 0 ${stepEdge}`,
-                          }}
+                          className={`qmu-display qmu-tactile relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line ${(completed || active) ? "border-2 border-transparent" : "border-2 border-qmu-border-strong"}`}
+                          style={{ backgroundColor: stepBg, color: stepColor, boxShadow: `0 3px 0 ${stepEdge}` }}
                         >
                           {ml.mini_index}
                           {pendingReview > 0 && (
                             <span
                               aria-hidden="true"
-                              className="qmu-mono absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1 rounded-full text-[11px] font-bold leading-5 text-center text-static-white"
-                              style={{
-                                backgroundColor: "var(--qmu-warm-solid)",
-                                boxShadow: "0 2px 0 var(--qmu-warm-edge)",
-                              }}
+                              className="qmu-mono absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1 rounded-full text-[11px] font-bold leading-5 text-center text-static-white bg-qmu-warm-solid"
+                              style={{ boxShadow: "0 2px 0 var(--qmu-warm-edge)" }}
                             >
                               {pendingReview}
                             </span>
@@ -836,16 +801,12 @@ export default function LessonPage() {
                         </button>
                         {idx < arr.length - 1 && (
                           <div
-                            className="flex-1 h-2.5 mx-1.5 sm:mx-2 rounded-full overflow-hidden"
-                            style={{ backgroundColor: "var(--qmu-surface-3)" }}
+                            className="flex-1 h-2.5 mx-1.5 sm:mx-2 rounded-full overflow-hidden bg-qmu-surface-3"
                             aria-hidden="true"
                           >
                             <div
-                              className="h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
-                              style={{
-                                width: `${clamp01(ml.progress?.progress ?? 0) * 100}%`,
-                                backgroundColor: completed ? "var(--qmu-success-solid)" : "var(--qmu-brand)",
-                              }}
+                              className={`h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none ${(completed) ? "bg-qmu-success-solid" : "bg-qmu-brand"}`}
+                              style={{ width: `${clamp01(ml.progress?.progress ?? 0) * 100}%` }}
                             />
                           </div>
                         )}
@@ -860,13 +821,7 @@ export default function LessonPage() {
                 aria-pressed={soundOn}
                 aria-label={soundOn ? t("lesson.soundOffAria") : t("lesson.soundOnAria")}
                 title={soundOn ? t("lesson.soundOff") : t("lesson.soundOn")}
-                className="qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-                style={{
-                  backgroundColor: "var(--qmu-surface)",
-                  color: soundOn ? "var(--qmu-brand-ink)" : "var(--qmu-muted)",
-                  border: "2px solid var(--qmu-border)",
-                  boxShadow: "0 3px 0 var(--qmu-card-edge)",
-                }}
+                className={`qmu-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line bg-qmu-surface border-2 border-qmu-border shadow-qmu-sm ${(soundOn) ? "text-qmu-brand-ink" : "text-qmu-muted"}`}
               >
                 <Icon name={soundOn ? "volume" : "volumeOff"} className="h-5 w-5" />
               </button>
@@ -883,15 +838,10 @@ export default function LessonPage() {
                   (selectedMini.review?.mistakes ?? 0) > 0 &&
                   selectedMini.review!.pending === 0 && (
                     <div
-                      className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold"
-                      style={{
-                        backgroundColor: "var(--qmu-success-soft)",
-                        border: "1.5px solid var(--qmu-success-line)",
-                        color: "var(--qmu-fg-2)",
-                      }}
+                      className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold bg-qmu-success-soft border-[1.5px] border-qmu-success-line text-qmu-fg-2"
                     >
                       <span className="inline-flex items-center gap-1.5">
-                        <Icon name="checkCircle" style={{ color: "var(--qmu-success)" }} />
+                        <Icon name="checkCircle" className="text-qmu-success" />
                         <span>
                           {t("lesson.reviewedSummary", { resolved: selectedMini.review!.resolved })}
                           {selectedMini.review!.weak ? t("lesson.reviewedWeak", { weak: selectedMini.review!.weak }) : ""}.
@@ -900,8 +850,7 @@ export default function LessonPage() {
                       <button
                         type="button"
                         onClick={() => openReview(selectedMini.id)}
-                        className="qmu-display font-bold hover:underline"
-                        style={{ color: "var(--qmu-brand-ink)" }}
+                        className="qmu-display font-bold hover:underline text-qmu-brand-ink"
                       >
                         {t("lesson.viewResult")}
                       </button>
@@ -909,26 +858,20 @@ export default function LessonPage() {
                   )}
 
                 {orderedMiniTasks.length === 0 ? (
-                  <div className="py-10 text-center font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                  <div className="py-10 text-center font-semibold text-qmu-muted">
                     {t("lesson.noTasks")}
                   </div>
                 ) : !activeTask ? (
                   <div className="space-y-3">
                     {summaryRefreshError && !selectedMini.progress?.completed && (
                       <div
-                        className="rounded-2xl px-4 py-3 text-sm font-semibold flex flex-wrap items-center justify-between gap-2"
-                        style={{
-                          backgroundColor: "var(--qmu-warm-soft)",
-                          border: "2px solid var(--qmu-warm-line)",
-                          color: "var(--qmu-warm)",
-                        }}
+                        className="rounded-2xl px-4 py-3 text-sm font-semibold flex flex-wrap items-center justify-between gap-2 bg-qmu-warm-soft border-2 border-qmu-warm-line text-qmu-warm"
                       >
                         <span>{summaryRefreshError}</span>
                         <button
                           type="button"
                           onClick={() => void fetchLesson({ silent: true })}
-                          className="qmu-display font-extrabold underline"
-                          style={{ color: "var(--qmu-brand-ink)" }}
+                          className="qmu-display font-extrabold underline text-qmu-brand-ink"
                         >
                           {t("common.retry")}
                         </button>
@@ -951,23 +894,13 @@ export default function LessonPage() {
                     {/* Task counter + retry badge */}
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
-                        style={{
-                          backgroundColor: "var(--qmu-brand-soft)",
-                          color: "var(--qmu-brand-ink)",
-                          border: "1.5px solid var(--qmu-brand-line)",
-                        }}
+                        className="qmu-mono inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-qmu-brand-soft text-qmu-brand-ink border-[1.5px] border-qmu-brand-line"
                       >
                         {t("lesson.taskOf", { n: currentTaskIndex + 1, total: orderedMiniTasks.length })}
                       </span>
                       {retryTaskIds.has(activeTask.id) && activeTask.status !== "completed" && (
                         <span
-                          className="qmu-display inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold"
-                          style={{
-                            backgroundColor: "var(--qmu-warm-soft)",
-                            color: "var(--qmu-warm)",
-                            border: "1.5px solid var(--qmu-warm-line)",
-                          }}
+                          className="qmu-display inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold bg-qmu-warm-soft text-qmu-warm border-[1.5px] border-qmu-warm-line"
                         >
                           <Icon name="target" size={14} /> {t("lesson.fixMistake")}
                         </span>
@@ -976,11 +909,7 @@ export default function LessonPage() {
 
                     {/* Problem Statement Card */}
                     <div
-                      className="rounded-2xl p-4 sm:p-6"
-                      style={{
-                        backgroundColor: "var(--qmu-surface-2)",
-                        border: "2px solid var(--qmu-border)",
-                      }}
+                      className="rounded-2xl p-4 sm:p-6 bg-qmu-surface-2 border-2 border-qmu-border"
                     >
                       <TaskStatement task={activeTask} />
                     </div>
@@ -1012,7 +941,7 @@ export default function LessonPage() {
               )}
             </div>
           ) : (
-            <div className="qmu-card p-6 text-center font-semibold" style={{ color: "var(--qmu-muted)" }}>
+            <div className="qmu-card p-6 text-center font-semibold text-qmu-muted">
               {t("lesson.pickMini")}
             </div>
           )}

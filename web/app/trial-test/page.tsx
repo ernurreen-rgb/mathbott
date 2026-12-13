@@ -32,15 +32,14 @@ const FOLDER_WORLDS = [
 function TrialCardSkeleton() {
   return (
     <div className="qmu-card overflow-hidden">
-      <div className="h-1.5 w-full" style={{ backgroundColor: "var(--qmu-surface-2)" }} />
+      <div className="h-1.5 w-full bg-qmu-surface-2" />
       <div className="p-5 space-y-4">
         <div className="space-y-2">
           <SkeletonLoader variant="rect" width="76%" height={20} className="rounded-lg" />
           <SkeletonLoader variant="rect" width="52%" height={14} className="rounded-md" />
         </div>
         <div
-          className="pt-3 flex items-center justify-between"
-          style={{ borderTop: "1.5px solid var(--qmu-surface-2)" }}
+          className="pt-3 flex items-center justify-between border-t-[1.5px] border-t-qmu-surface-2"
         >
           <SkeletonLoader variant="rect" width={72} height={14} className="rounded-md" />
           <SkeletonLoader variant="rect" width={92} height={32} className="rounded-xl" />
@@ -153,15 +152,14 @@ function TrialTestListPageContent() {
           {/* Header Section */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h1
-              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight"
-              style={{ color: "var(--qmu-fg)" }}
+              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg"
             >
               {t("trial.title")}
             </h1>
             {selectedFolder === null && (
               <Link
                 href="/trial-test/history"
-                className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
               >
                 <span>{t("trial.history")}</span>
                 <Icon name="arrowRight" size={16} />
@@ -176,20 +174,18 @@ function TrialTestListPageContent() {
                 <button
                   type="button"
                   onClick={() => navigateFolder(currentFolder?.parent_id ?? null)}
-                  className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                  className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
                 >
                   <Icon name="arrowLeft" size={16} />
                   <span>{t("common.back")}</span>
                 </button>
                 <nav
                   aria-label={t("trial.breadcrumbAria")}
-                  className="flex flex-wrap items-center gap-1.5 text-sm font-semibold break-words"
-                  style={{ color: "var(--qmu-muted)" }}
+                  className="flex flex-wrap items-center gap-1.5 text-sm font-semibold break-words text-qmu-muted"
                 >
                   <button
                     type="button"
-                    className="font-bold hover:underline focus:outline-none focus-visible:underline"
-                    style={{ color: "var(--qmu-brand-ink)" }}
+                    className="font-bold hover:underline focus:outline-none focus-visible:underline text-qmu-brand-ink"
                     onClick={() => navigateFolder(null)}
                   >
                     {t("trial.allTests")}
@@ -198,14 +194,13 @@ function TrialTestListPageContent() {
                     <span key={folder.id} className="inline-flex min-w-0 items-center gap-1.5">
                       <span aria-hidden="true">/</span>
                       {index === ancestors.length - 1 ? (
-                        <span aria-current="page" className="font-bold" style={{ color: "var(--qmu-fg)" }}>
+                        <span aria-current="page" className="font-bold text-qmu-fg">
                           {folder.name}
                         </span>
                       ) : (
                         <button
                           type="button"
-                          className="font-bold hover:underline focus:outline-none focus-visible:underline"
-                          style={{ color: "var(--qmu-brand-ink)" }}
+                          className="font-bold hover:underline focus:outline-none focus-visible:underline text-qmu-brand-ink"
                           onClick={() => navigateFolder(folder.id)}
                         >
                           {folder.name}
@@ -231,12 +226,7 @@ function TrialTestListPageContent() {
           ) : error ? (
             <div
               role="alert"
-              className="flex flex-col items-start gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between"
-              style={{
-                backgroundColor: "var(--qmu-danger-soft)",
-                border: "2px solid var(--qmu-danger-line)",
-                color: "var(--qmu-danger)",
-              }}
+              className="flex flex-col items-start gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
             >
               <span className="text-sm font-bold">{error}</span>
               <button
@@ -248,7 +238,7 @@ function TrialTestListPageContent() {
               </button>
             </div>
           ) : selectedFolder !== null && !currentFolder ? (
-            <div className="qmu-card px-6 py-14 text-center font-bold" style={{ color: "var(--qmu-muted)" }}>
+            <div className="qmu-card px-6 py-14 text-center font-bold text-qmu-muted">
               {t("trial.folderNotFound")}
             </div>
           ) : (
@@ -279,39 +269,34 @@ function TrialTestListPageContent() {
                           onClick={() => navigateFolder(folder.id)}
                           className={
                             selectedFolder === null
-                              ? `${worldClass} qmu-card-interactive group flex h-full w-full flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]`
-                              : "group flex min-h-[56px] w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--qmu-surface-2)] focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--qmu-brand-line)] sm:px-5"
+                              ? `${worldClass} qmu-card-interactive group flex h-full w-full flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line`
+                              : "group flex min-h-[56px] w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-qmu-surface-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-qmu-brand-line sm:px-5"
                           }
                         >
                           {selectedFolder === null ? (
                             <>
                               <div
                                 aria-hidden="true"
-                                className="h-1.5 w-full shrink-0"
-                                style={{ backgroundColor: "var(--qmu-mod-accent)" }}
+                                className="h-1.5 w-full shrink-0 bg-qmu-mod-accent"
                               />
                               <div className="flex flex-1 w-full flex-col justify-between gap-5 p-5">
                                 <h2
-                                  className="qmu-display line-clamp-2 break-words text-base sm:text-lg font-extrabold leading-snug"
-                                  style={{ color: "var(--qmu-fg)" }}
+                                  className="qmu-display line-clamp-2 break-words text-base sm:text-lg font-extrabold leading-snug text-qmu-fg"
                                 >
                                   {folder.name}
                                 </h2>
                                 <div
-                                  className="flex items-center justify-between gap-2 pt-3"
-                                  style={{ borderTop: "1.5px solid var(--qmu-surface-2)" }}
+                                  className="flex items-center justify-between gap-2 pt-3 border-t-[1.5px] border-t-qmu-surface-2"
                                 >
                                   <span
-                                    className="qmu-mono text-xs font-semibold whitespace-nowrap"
-                                    style={{ color: "var(--qmu-muted)" }}
+                                    className="qmu-mono text-xs font-semibold whitespace-nowrap text-qmu-muted"
                                   >
                                     {t("trial.testsCount", { count: folder.test_count })}
                                   </span>
                                   <Icon
                                     name="arrowRight"
                                     size={16}
-                                    className="shrink-0 transition-transform group-hover:translate-x-0.5"
-                                    style={{ color: "var(--qmu-mod-accent)" }}
+                                    className="shrink-0 transition-transform group-hover:translate-x-0.5 text-qmu-mod-accent"
                                   />
                                 </div>
                               </div>
@@ -319,35 +304,24 @@ function TrialTestListPageContent() {
                           ) : (
                             <>
                               <span
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                                style={{
-                                  backgroundColor: "var(--qmu-brand-soft)",
-                                  color: "var(--qmu-brand-ink)",
-                                  border: "1.5px solid var(--qmu-brand-line)",
-                                }}
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-qmu-brand-soft text-qmu-brand-ink border-[1.5px] border-qmu-brand-line"
                               >
                                 <Icon name="folder" size={18} />
                               </span>
                               <h2
-                                className="qmu-display min-w-0 flex-1 break-words text-sm sm:text-base font-extrabold leading-snug"
-                                style={{ color: "var(--qmu-fg)" }}
+                                className="qmu-display min-w-0 flex-1 break-words text-sm sm:text-base font-extrabold leading-snug text-qmu-fg"
                               >
                                 {folder.name}
                               </h2>
                               <span
-                                className="qmu-mono shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                style={{
-                                  backgroundColor: "var(--qmu-surface-2)",
-                                  color: "var(--qmu-muted)",
-                                }}
+                                className="qmu-mono shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold bg-qmu-surface-2 text-qmu-muted"
                               >
                                 {t("trial.testsCount", { count: folder.test_count })}
                               </span>
                               <Icon
                                 name="chevronRight"
                                 size={18}
-                                className="shrink-0 transition-transform group-hover:translate-x-0.5"
-                                style={{ color: "var(--qmu-muted)" }}
+                                className="shrink-0 transition-transform group-hover:translate-x-0.5 text-qmu-muted"
                               />
                             </>
                           )}
@@ -366,27 +340,22 @@ function TrialTestListPageContent() {
                       <Link
                         key={test.id}
                         href={`/trial-test/${test.id}`}
-                        className="qmu-card-interactive group flex h-full flex-col overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                        className="qmu-card-interactive group flex h-full flex-col overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
                       >
                         <div
                           aria-hidden="true"
-                          className="h-1.5 w-full shrink-0"
-                          style={{
-                            backgroundColor: hasDraft ? "var(--qmu-warm-solid)" : "var(--qmu-brand)",
-                          }}
+                          className={`h-1.5 w-full shrink-0 ${(hasDraft) ? "bg-qmu-warm-solid" : "bg-qmu-brand"}`}
                         />
                         <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                           <div className="min-w-0">
                             <h3
-                              className="qmu-display text-base sm:text-lg font-extrabold leading-snug break-words"
-                              style={{ color: "var(--qmu-fg)" }}
+                              className="qmu-display text-base sm:text-lg font-extrabold leading-snug break-words text-qmu-fg"
                             >
                               {test.title}
                             </h3>
                             {test.description?.trim() && (
                               <p
-                                className="mt-1.5 line-clamp-2 text-xs sm:text-sm font-semibold leading-relaxed"
-                                style={{ color: "var(--qmu-muted)" }}
+                                className="mt-1.5 line-clamp-2 text-xs sm:text-sm font-semibold leading-relaxed text-qmu-muted"
                               >
                                 <MathText text={test.description} />
                               </p>
@@ -394,12 +363,10 @@ function TrialTestListPageContent() {
                           </div>
 
                           <div
-                            className="flex items-center justify-between gap-3 pt-3"
-                            style={{ borderTop: "1.5px solid var(--qmu-surface-2)" }}
+                            className="flex items-center justify-between gap-3 pt-3 border-t-[1.5px] border-t-qmu-surface-2"
                           >
                             <span
-                              className="qmu-mono text-xs font-semibold"
-                              style={{ color: "var(--qmu-muted)" }}
+                              className="qmu-mono text-xs font-semibold text-qmu-muted"
                             >
                               {t("trial.tasksCount", { count: test.task_count || 0 })}
                             </span>
@@ -431,7 +398,7 @@ function TrialTestListPageContent() {
               )}
 
               {folders.length === 0 && currentFolderTests.length === 0 && (
-                <div className="qmu-card px-6 py-14 text-center font-bold" style={{ color: "var(--qmu-muted)" }}>
+                <div className="qmu-card px-6 py-14 text-center font-bold text-qmu-muted">
                   {t("trial.empty")}
                 </div>
               )}
@@ -450,8 +417,7 @@ export default function TrialTestListPage() {
       fallback={
         <div className="qmu-page flex min-h-screen items-center justify-center">
           <div
-            className="h-11 w-11 animate-spin rounded-full border-4"
-            style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+            className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
           />
         </div>
       }

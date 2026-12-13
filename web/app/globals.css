@@ -15,31 +15,14 @@
 }
 
 /*
- * Theme colours are CSS variables from lib/theme/palette.ts, which tailwind.config.ts emits for
- * :root / [data-theme="light"] and [data-theme="dark"]. The inline script in app/layout.tsx sets
- * data-theme on <html> before the first paint (lib/theme/preference.ts).
+ * All pages share the unified Qarqyn (--qmu-*) tokens defined in app/qarqyn.css and registered in
+ * tailwind.config.ts. The inline script in app/layout.tsx sets data-theme on <html> before the
+ * first paint (lib/theme/preference.ts).
  */
-:root,
-[data-theme="light"] {
-  --qm-body-fg: 23 23 23;
-  --qm-math-focus: 147 51 234;
-}
-
-[data-theme="dark"] {
-  --qm-body-fg: var(--qm-fg);
-  --qm-math-focus: 192 132 252;
-  /* Chart neutrals of the admin statistics (app/admin/statistics/_components/palette.ts). */
-  --qm-viz-track: rgb(var(--qm-surface-muted));
-  --qm-viz-grid: rgb(var(--qm-line));
-  --qm-viz-axis: rgb(var(--qm-line-strong));
-  --qm-viz-ink: rgb(var(--qm-fg));
-  --qm-viz-muted: rgb(var(--qm-fg-subtle));
-}
-
 body {
-  color: rgb(var(--qm-body-fg));
-  background: rgb(var(--qm-page));
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  color: var(--qmu-fg);
+  background: var(--qmu-page);
+  font-family: var(--font-qmu-body), "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 math-field.math-field-input {
@@ -47,57 +30,75 @@ math-field.math-field-input {
   width: 100%;
   min-height: 42px;
   padding: 8px 12px;
-  border: 1px solid rgb(var(--qm-line-strong));
-  border-radius: 0.5rem;
-  background: rgb(var(--qm-surface));
+  border: 1.5px solid var(--qmu-border);
+  border-radius: 0.75rem;
+  background: var(--qmu-surface);
+  color: var(--qmu-fg);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
 math-field.math-field-input:focus-within {
-  border-color: rgb(var(--qm-math-focus));
-  box-shadow: 0 0 0 1px rgb(var(--qm-math-focus));
+  border-color: var(--qmu-brand);
+  box-shadow: 0 0 0 3px var(--qmu-brand-line);
 }
 
 math-field.student-math-answer-input {
   min-height: 56px;
   padding: 12px 14px;
-  border-color: rgb(var(--qm-line-violet-200));
-  border-radius: 0.75rem;
+  border: 2px solid var(--qmu-border-strong);
+  border-radius: 1rem;
+  background-color: var(--qmu-surface);
+  color: var(--qmu-fg);
+  box-shadow: 0 3px 0 var(--qmu-card-edge);
   font-size: 1.25rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
 math-field.student-math-answer-input--compact {
   min-height: 44px;
   padding: 8px;
-  border-color: rgb(var(--qm-line-violet-200));
+  border: 2px solid var(--qmu-border-strong);
+  border-radius: 1rem;
+  background-color: var(--qmu-surface);
+  color: var(--qmu-fg);
+  box-shadow: 0 3px 0 var(--qmu-card-edge);
   text-align: center;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
-math-field.student-math-answer-input[read-only] {
-  background: rgb(var(--qm-surface-muted));
-  color: rgb(var(--qm-fg-subtle));
+math-field.student-math-answer-input:focus-within,
+math-field.student-math-answer-input--compact:focus-within {
+  border-color: var(--qmu-brand);
+  box-shadow: 0 0 0 3px var(--qmu-brand-line);
 }
 
-/* The answer field's text, caret, selection and placeholder in the dark theme (MathLive variables). */
+math-field.student-math-answer-input[read-only],
+math-field.student-math-answer-input--compact[read-only] {
+  background: var(--qmu-surface-2);
+  color: var(--qmu-fg-2);
+  box-shadow: none;
+}
+
+/* MathLive text, caret, selection, placeholder and toggle buttons in dark mode. */
 [data-theme="dark"] math-field {
-  color: rgb(var(--qm-fg));
-  --caret-color: #e9d5ff;
-  --selection-background-color: rgb(124 58 237 / 0.45);
-  --selection-color: rgb(var(--qm-fg));
-  --contains-highlight-background-color: rgb(124 58 237 / 0.2);
-  --placeholder-color: rgb(var(--qm-fg-faint));
-  --smart-fence-color: rgb(var(--qm-fg-subtle));
-  --primary-color: #c4b5fd;
+  color: var(--qmu-fg);
+  --caret-color: #93c5fd;
+  --selection-background-color: rgba(37, 99, 235, 0.42);
+  --selection-color: var(--qmu-fg);
+  --contains-highlight-background-color: rgba(59, 130, 246, 0.22);
+  --placeholder-color: var(--qmu-muted);
+  --smart-fence-color: var(--qmu-muted);
+  --primary-color: #60a5fa;
 }
 
-/* MathLive draws its keyboard and menu buttons mid-blue, and #333 on hover. */
 [data-theme="dark"] math-field::part(virtual-keyboard-toggle),
 [data-theme="dark"] math-field::part(menu-toggle) {
-  color: #c4b5fd;
+  color: #60a5fa;
 }
 
 [data-theme="dark"] math-field::part(virtual-keyboard-toggle):hover,
 [data-theme="dark"] math-field::part(menu-toggle):hover {
-  color: rgb(var(--qm-fg));
+  color: var(--qmu-fg);
 }
 
 /*
@@ -113,19 +114,6 @@ math-field.student-math-answer-input[read-only] {
 /* Students get no MathLive menu (functions, LaTeX tools); see MathFieldInput. */
 math-field[data-math-keyboard-preset="student"]::part(menu-toggle) {
   display: none;
-}
-
-@layer utilities {
-  /* Legacy admin utilities (kept for /admin/** and /task-builder). */
-  .glass {
-    background: rgb(var(--qm-surface) / 0.7);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-
-  .shadow-glow-pink {
-    box-shadow: 0 0 20px rgba(236, 72, 153, 0.3);
-  }
 }
 
 @media (min-width: 768px) {

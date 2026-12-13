@@ -53,12 +53,12 @@ export default function SettingsPage() {
           <div className="space-y-4">
             <Link
               href="/profile"
-              className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+              className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             >
               <Icon name="arrowLeft" size={16} />
               <span>{t("settings.backToProfile")}</span>
             </Link>
-            <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight" style={{ color: "var(--qmu-fg)" }}>
+            <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg">
               {t("settings.title")}
             </h1>
           </div>
@@ -71,20 +71,15 @@ export default function SettingsPage() {
               className="qmu-card flex flex-wrap items-center gap-4 p-5"
             >
               <span
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: "var(--qmu-brand-soft)",
-                  color: "var(--qmu-brand-ink)",
-                  border: "2px solid var(--qmu-brand-line)",
-                }}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-qmu-brand-soft text-qmu-brand-ink border-2 border-qmu-brand-line"
               >
                 <Icon name="globe" className="h-6 w-6" />
               </span>
               <div className="min-w-0 flex-1 basis-48">
-                <h2 id="language-title" className="qmu-display text-base sm:text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                <h2 id="language-title" className="qmu-display text-base sm:text-lg font-extrabold text-qmu-fg">
                   {t("language.title")}
                 </h2>
-                <p className="text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <p className="text-sm font-semibold text-qmu-muted">
                   {t("language.hint")}
                 </p>
               </div>
@@ -96,20 +91,15 @@ export default function SettingsPage() {
               className="qmu-card flex flex-wrap items-center gap-4 p-5"
             >
               <span
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: "var(--qmu-brand-soft)",
-                  color: "var(--qmu-brand-ink)",
-                  border: "2px solid var(--qmu-brand-line)",
-                }}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-qmu-brand-soft text-qmu-brand-ink border-2 border-qmu-brand-line"
               >
                 <Icon name="moon" className="h-6 w-6" />
               </span>
               <div className="min-w-0 flex-1 basis-48">
-                <h2 id="theme-title" className="qmu-display text-base sm:text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                <h2 id="theme-title" className="qmu-display text-base sm:text-lg font-extrabold text-qmu-fg">
                   {t("theme.title")}
                 </h2>
-                <p className="text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <p className="text-sm font-semibold text-qmu-muted">
                   {t("theme.hint")}
                 </p>
               </div>
@@ -120,13 +110,8 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/" })}
-                className="qmu-display qmu-tactile w-full rounded-2xl py-3.5 px-6 text-base font-extrabold inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-danger-line)]"
-                style={{
-                  backgroundColor: "var(--qmu-danger-soft)",
-                  color: "var(--qmu-danger)",
-                  border: "2px solid var(--qmu-danger-line)",
-                  boxShadow: "0 4px 0 var(--qmu-danger-line)",
-                }}
+                className="qmu-display qmu-tactile w-full rounded-2xl py-3.5 px-6 text-base font-extrabold inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-danger-line bg-qmu-danger-soft text-qmu-danger border-2 border-qmu-danger-line"
+                style={{ boxShadow: "0 4px 0 var(--qmu-danger-line)" }}
               >
                 <Icon name="logOut" className="w-5 h-5" />
                 <span>{t("profile.signOut")}</span>

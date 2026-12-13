@@ -69,67 +69,53 @@ export default function MiniLessonSummary({
       </span>
 
       <h2
-        className="qmu-display mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight"
-        style={{ color: "var(--qmu-fg)" }}
+        className="qmu-display mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg"
       >
         {t("summary.miniDone", { n: miniIndex })}
       </h2>
       {flawless && (
-        <p className="qmu-display mt-1.5 text-sm font-extrabold" style={{ color: "var(--qmu-gold)" }}>
+        <p className="qmu-display mt-1.5 text-sm font-extrabold text-qmu-gold">
           {t("summary.flawless")}
         </p>
       )}
 
       <dl className="mt-6 grid w-full max-w-sm grid-cols-2 gap-3.5">
         <div
-          className="rounded-2xl p-4"
-          style={{
-            backgroundColor: "var(--qmu-surface-2)",
-            border: "2px solid var(--qmu-border)",
-          }}
+          className="rounded-2xl p-4 bg-qmu-surface-2 border-2 border-qmu-border"
         >
           <dt
-            className="qmu-display text-[11px] font-extrabold uppercase tracking-wider"
-            style={{ color: "var(--qmu-muted)" }}
+            className="qmu-display text-[11px] font-extrabold uppercase tracking-wider text-qmu-muted"
           >
             {t("summary.tasks")}
           </dt>
           <dd
-            className="qmu-mono mt-1.5 text-2xl font-bold"
-            style={{ color: "var(--qmu-fg)" }}
+            className="qmu-mono mt-1.5 text-2xl font-bold text-qmu-fg"
           >
             <CountUp value={totalTasks} durationMs={celebrate ? 700 : 0} />
           </dd>
         </div>
 
         <div
-          className="rounded-2xl p-4"
-          style={{
-            backgroundColor: "var(--qmu-surface-2)",
-            border: "2px solid var(--qmu-border)",
-          }}
+          className="rounded-2xl p-4 bg-qmu-surface-2 border-2 border-qmu-border"
         >
           <dt
-            className="qmu-display text-[11px] font-extrabold uppercase tracking-wider"
-            style={{ color: "var(--qmu-muted)" }}
+            className="qmu-display text-[11px] font-extrabold uppercase tracking-wider text-qmu-muted"
           >
             {t("summary.firstTry")}
           </dt>
           <dd
-            className="qmu-mono mt-1.5 text-2xl font-bold"
-            style={{ color: "var(--qmu-success)" }}
+            className="qmu-mono mt-1.5 text-2xl font-bold text-qmu-success"
           >
             {firstTry === null ? "—" : <CountUp value={firstTry} format={(n) => `${n}/${totalTasks}`} durationMs={celebrate ? 700 : 0} />}
           </dd>
           {share !== null && (
             <div
-              className="mt-2.5 h-2 overflow-hidden rounded-full"
-              style={{ backgroundColor: "var(--qmu-surface)" }}
+              className="mt-2.5 h-2 overflow-hidden rounded-full bg-qmu-surface"
               aria-hidden="true"
             >
               <div
-                className={`${celebrate ? "qmu-fill-in " : ""}h-full rounded-full`}
-                style={{ width: `${share}%`, backgroundColor: "var(--qmu-success-solid)" }}
+                className={`${celebrate ? "qmu-fill-in " : ""}h-full rounded-full bg-qmu-success-solid`}
+                style={{ width: `${share}%` }}
               />
             </div>
           )}
@@ -137,7 +123,7 @@ export default function MiniLessonSummary({
       </dl>
 
       {pendingReview > 0 && (
-        <p className="mt-4 max-w-sm text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+        <p className="mt-4 max-w-sm text-sm font-semibold text-qmu-fg-2">
           {t("summary.pendingReview", { count: pendingReview })}
         </p>
       )}
@@ -150,7 +136,7 @@ export default function MiniLessonSummary({
           type="button"
           onClick={primary.onClick}
           disabled={primary.disabled}
-          className="qmu-btn-primary h-12 w-full px-5 text-base inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+          className="qmu-btn-primary h-12 w-full px-5 text-base inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
         >
           {primary.label} <Icon name="arrowRight" size={18} />
         </button>
@@ -158,7 +144,7 @@ export default function MiniLessonSummary({
           <button
             type="button"
             onClick={onPrevTask}
-            className="qmu-btn-secondary h-11 flex-1 px-3 text-sm inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+            className="qmu-btn-secondary h-11 flex-1 px-3 text-sm inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
           >
             <Icon name="arrowLeft" size={16} /> {t("summary.lastTask")}
           </button>
@@ -166,7 +152,7 @@ export default function MiniLessonSummary({
             <button
               type="button"
               onClick={onBackToSection}
-              className="qmu-btn-secondary h-11 flex-1 px-3 text-sm inline-flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+              className="qmu-btn-secondary h-11 flex-1 px-3 text-sm inline-flex items-center justify-center focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             >
               {t("lesson.backToSection")}
             </button>

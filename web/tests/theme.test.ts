@@ -1,16 +1,8 @@
-import colors from "tailwindcss/colors";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import {
-  HUES,
-  NEUTRALS,
-  SEMANTIC_TOKENS,
-  contrast,
-  darkAliasColor,
-  hexToRgb,
-  themeVariables,
-  type SemanticToken,
-} from "@/lib/theme/palette";
+import { contrast } from "@/lib/theme/qarqyn";
 import {
   THEME_COLOR,
   THEME_COLOR_META_ID,
@@ -181,91 +173,40 @@ describe("the inline script before the first paint", () => {
   });
 });
 
-const palette = colors as unknown as Record<string, Record<string, string>>;
-const rgbText = (hex: string) => hexToRgb(hex).join(" ");
-const token = (name: SemanticToken, theme: 0 | 1) => SEMANTIC_TOKENS[name][theme];
+const QARQYN_CSS = fs.readFileSync(path.resolve(__dirname, "../app/qarqyn.css"), "utf8");
 
-describe("theme palette", () => {
-  it("keeps every light value equal to the Tailwind colour the class had before", () => {
-    const light = themeVariables("light");
-    let checked = 0;
-    for (const [name, value] of Object.entries(light)) {
-      const match = /^--qm-(bg|fg|line)-([a-z]+)-(\d+)$/.exec(name);
-      if (!match) continue;
-      expect(value, name).toBe(rgbText(palette[match[2]][match[3]]));
-      checked += 1;
-    }
-    expect(checked).toBeGreaterThan(200);
-    expect(light["--qm-bg-white"]).toBe("255 255 255");
-    expect(light["--qm-line-white"]).toBe("255 255 255");
+function parseQarqynTokens(selector: RegExp): Record<string, string> {
+  const match = QARQYN_CSS.match(selector);
+  if (!match) throw new Error(`Missing CSS block for ${selector}`);
+  const vars: Record<string, string> = {};
+  for (const [, name, value] of match[1].matchAll(/(--qmu-[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+    vars[name] = value.trim();
+  }
+  return vars;
+}
+
+const LIGHT = parseQarqynTokens(/:root,\s*\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/);
+const DARK = parseQarqynTokens(/\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/);
+
+describe("unified Qarqyn theme invariants", () => {
+  it("uses the Qarqyn brand cobalt and dark canvas colours for the browser UI", () => {
+    expect(THEME_COLOR.light).toBe(LIGHT["--qmu-brand"]);
+    expect(THEME_COLOR.dark).toBe(DARK["--qmu-page"]);
   });
 
-  it("defines every variable in both themes, and dark references point at real tokens", () => {
-    const light = themeVariables("light");
-    const dark = themeVariables("dark");
-    expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
-    for (const [name, value] of Object.entries(dark)) {
-      const reference = /^var\((--qm-[a-z-]+)\)$/.exec(value);
-      if (reference) expect(light, `${name} -> ${reference[1]}`).toHaveProperty([reference[1]]);
-      else expect(value, name).toMatch(/^\d{1,3} \d{1,3} \d{1,3}$/);
-    }
+  it("sets matching color-scheme declarations for light and dark themes", () => {
+    expect(QARQYN_CSS).toMatch(/:root,\s*\[data-theme="light"\][\s\S]*?color-scheme:\s*light;/);
+    expect(QARQYN_CSS).toMatch(/\[data-theme="dark"\][\s\S]*?color-scheme:\s*dark;/);
   });
 
-  it("uses the dark page colour for the browser UI", () => {
-    expect(THEME_COLOR.dark).toBe(token("page-from", 1));
-    expect(THEME_COLOR.light).toBe("#7c3aed");
-  });
-
-  it("meets WCAG AA for text on the surfaces of both themes", () => {
-    const surfaces: SemanticToken[] = ["surface", "surface-sunken", "page", "page-from", "page-to"];
-    for (const theme of [0, 1] as const) {
-      for (const text of ["fg", "fg-secondary", "fg-muted", "fg-subtle"] as const) {
-        for (const surface of surfaces) {
-          // Light gray-500 on the bottom of the page gradient is 4.4:1, as it was before the themes.
-          if (theme === 0 && text === "fg-subtle" && surface === "page-to") continue;
-          expect(contrast(token(text, theme), token(surface, theme)), `${text} on ${surface} (${theme})`).toBeGreaterThanOrEqual(4.5);
-        }
-      }
-      expect(contrast(token("fg-muted", theme), token("surface-muted", theme))).toBeGreaterThanOrEqual(4.5);
+  it("keeps state colours distinct and readable across both themes", () => {
+    for (const tokens of [LIGHT, DARK]) {
+      expect(tokens["--qmu-success"]).not.toBe(tokens["--qmu-danger"]);
+      expect(tokens["--qmu-success-soft"]).not.toBe(tokens["--qmu-danger-soft"]);
+      expect(contrast(tokens["--qmu-brand-fg"], tokens["--qmu-brand"])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(tokens["--qmu-brand"], tokens["--qmu-surface"])).toBeGreaterThanOrEqual(3);
     }
-    // Placeholders and hints are readable in the dark theme (gray-400 on white never was).
-    expect(contrast(token("fg-faint", 1), token("surface", 1))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("keeps state colours readable and distinct in the dark theme", () => {
-    for (const state of ["success", "danger", "warning", "info", "brand"] as const) {
-      for (const theme of [0, 1] as const) {
-        const background = state === "brand" ? token("brand-soft", theme) : token(`${state}-soft`, theme);
-        expect(contrast(token(state, theme), background), `${state} (${theme})`).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(token(state, theme), token("surface", theme)), `${state} on surface (${theme})`).toBeGreaterThanOrEqual(4.5);
-      }
-    }
-    // Right and wrong never look alike: the green and red tints stay far apart.
-    expect(contrast(token("success", 1), token("danger", 1))).toBeGreaterThan(1.3);
-    expect(token("success-soft", 1)).not.toBe(token("danger-soft", 1));
-  });
-
-  it("keeps tinted text readable on its own tinted background in the dark theme", () => {
-    for (const hue of HUES) {
-      for (const text of ["600", "700", "800", "900"]) {
-        for (const background of ["50", "100"]) {
-          const ratio = contrast(darkAliasColor("fg", hue, text)!, darkAliasColor("bg", hue, background)!);
-          expect(ratio, `text-${hue}-${text} on bg-${hue}-${background}`).toBeGreaterThanOrEqual(4.5);
-        }
-      }
-    }
-    for (const neutral of NEUTRALS) {
-      expect(contrast(darkAliasColor("fg", neutral, "500")!, darkAliasColor("bg", neutral, "100")!)).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
-  it("keeps controls visible: white on the brand button, input borders and the focus ring", () => {
-    expect(contrast("#ffffff", token("brand-solid", 0))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#ffffff", token("brand-solid", 1))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token("line-strong", 1), token("surface", 1))).toBeGreaterThanOrEqual(3);
-    for (const theme of [0, 1] as const) {
-      expect(contrast(token("focus", theme), token("surface", theme))).toBeGreaterThanOrEqual(3);
-    }
-    expect(contrast(darkAliasColor("line", "purple", "300")!, token("surface", 1))).toBeGreaterThanOrEqual(1.5);
+    // In dark mode, green and red stay clearly separated in luminance as well as hue.
+    expect(contrast(DARK["--qmu-success"], DARK["--qmu-danger"])).toBeGreaterThan(1.3);
   });
 });

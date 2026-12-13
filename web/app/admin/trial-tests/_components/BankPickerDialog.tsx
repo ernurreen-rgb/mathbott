@@ -67,14 +67,14 @@ export default function BankPickerDialog({
   return <CmsDialog open={Boolean(showBankPicker && selectedTestId && activeSlot)} title={`Банктен таңдау · ${activeSlot || ""}-ұяшық`} error={error} onClose={close}>
     <div className={local.bankFilters}>
       <label className={styles.field}>Іздеу<input type="search" value={bankSearch} onChange={(e) => setBankSearch(e.target.value)} placeholder="Мәтін немесе тақырып" disabled={busy} /></label>
-      <label className={styles.field}>Күрделілігі<select className="min-h-[38px] rounded border border-slate-300 bg-white px-3 text-sm" value={bankDifficulty} onChange={(e) => setBankDifficulty(e.target.value as BankDifficulty | "")} disabled={busy}><option value="">Барлығы</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></label>
+      <label className={styles.field}>Күрделілігі<select className="min-h-[38px] rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 text-sm focus:border-qmu-brand focus:outline-none" value={bankDifficulty} onChange={(e) => setBankDifficulty(e.target.value as BankDifficulty | "")} disabled={busy}><option value="">Барлығы</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></label>
       <button type="button" className={styles.secondaryButton} onClick={() => void fetchBank()} disabled={bankLoading || busy}>Іздеу</button>
     </div>
     <div className={local.bankSelection}>
       <span className={styles.count}>Таңдалды: {selectedBankTaskIds.length} · Барлығы: {bankTotal}</span>
       <div className={styles.actions}><button type="button" className={styles.textButton} onClick={() => void onSelectAllBankTasks()} disabled={busy || bankLoading || !bankTotal}>{bankSelectAllLoading ? "Таңдалуда..." : "Барлығын таңдау"}</button><button type="button" className={styles.textButton} onClick={() => setSelectedBankTaskIds([])} disabled={busy || !selectedBankTaskIds.length}>Таңдауды тазалау</button></div>
     </div>
-    <p className="mb-2 text-xs leading-relaxed text-slate-500">Тестке қосылған есептер қайта таңдалмайды. Бірнеше есеп таңдалса, ағымдағы орыннан бастап бос ұяшықтарға қосылады.</p>
+    <p className="mb-2 text-xs leading-relaxed text-qmu-muted">Тестке қосылған есептер қайта таңдалмайды. Бірнеше есеп таңдалса, ағымдағы орыннан бастап бос ұяшықтарға қосылады.</p>
     {bankLoading ? <CmsSkeleton kind="tasks" label="Банк тапсырмалары жүктелуде..." /> : <div className={local.bankList}>
       {bankItems.map((task) => {
         const assigned = assignedBankTaskIds.has(task.id);
@@ -117,7 +117,7 @@ export default function BankPickerDialog({
               #{task.id} · {task.difficulty} · {trialQuestionTypeLabel(task.question_type)}{assigned ? " · Тестке қосылған" : ""}
             </div>
             <div
-              className={`text-slate-800 ${getTaskTextScaleClass(normalizeTaskTextScale(task.text_scale))}`}
+              className={`text-qmu-fg ${getTaskTextScaleClass(normalizeTaskTextScale(task.text_scale))}`}
               style={getTaskTextScaleStyle(task.text_scale)}
             >
               {(() => {

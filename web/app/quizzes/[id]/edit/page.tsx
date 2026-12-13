@@ -134,8 +134,8 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
     return (
       <div className="qmu-page min-h-screen flex items-center justify-center p-4">
         <div className="text-center">
-          <div className="w-10 h-10 border-4 border-[var(--qmu-brand)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="qmu-display text-sm font-bold text-[var(--qmu-muted)]">{t("edit.loading")}</p>
+          <div className="w-10 h-10 border-4 border-qmu-brand border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="qmu-display text-sm font-bold text-qmu-muted">{t("edit.loading")}</p>
         </div>
       </div>
     );
@@ -147,10 +147,10 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
         <DesktopNav currentPage="quizzes" />
         <MobileNav currentPage="quizzes" />
         <div className="qmu-card text-center p-8 max-w-sm w-full">
-          <h2 className="qmu-display text-xl font-extrabold text-[var(--qmu-fg)] mb-2">
+          <h2 className="qmu-display text-xl font-extrabold text-qmu-fg mb-2">
             {t("edit.loadFailed")}
           </h2>
-          <p role="alert" className="text-sm font-semibold text-[var(--qmu-muted)] mb-5">
+          <p role="alert" className="text-sm font-semibold text-qmu-muted mb-5">
             {error || t("edit.badLink")}
           </p>
           <div className="flex flex-col gap-3">
@@ -180,13 +180,13 @@ export default function EditQuizPage({ params }: EditQuizPageProps) {
         <DesktopNav currentPage="quizzes" />
         <MobileNav currentPage="quizzes" />
         <div className="qmu-card text-center p-8 max-w-md w-full">
-          <div className="w-14 h-14 bg-[var(--qmu-warm-soft)] border-2 border-[var(--qmu-warm-line)] text-[var(--qmu-warm)] rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+          <div className="w-14 h-14 bg-qmu-warm-soft border-2 border-qmu-warm-line text-qmu-warm rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
             <Icon name="lock" />
           </div>
-          <h2 className="qmu-display text-xl font-extrabold text-[var(--qmu-fg)] mb-2">
+          <h2 className="qmu-display text-xl font-extrabold text-qmu-fg mb-2">
             {t("edit.noAccess")}
           </h2>
-          <p className="text-sm font-semibold text-[var(--qmu-muted)] mb-6">
+          <p className="text-sm font-semibold text-qmu-muted mb-6">
             {quiz.is_public
               ? t("edit.otherAuthor")
               : t("edit.privateOnlyAuthor")}

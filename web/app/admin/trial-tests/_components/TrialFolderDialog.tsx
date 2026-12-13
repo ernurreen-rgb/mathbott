@@ -46,8 +46,8 @@ export default function TrialFolderDialog({ action, onClose }: { action: FolderA
         <label className={styles.field}>Папка атауы<input autoFocus required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></label>
         <label className={styles.field}>Реті<input type="number" required step={1} value={order} onChange={(e) => setOrder(Number(e.target.value))} /></label>
       </>}
-      {count > 0 && <label className="flex items-start gap-3 rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-        <input type="checkbox" required checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1" />
+      {count > 0 && <label className="flex items-start gap-3 rounded-xl border border-qmu-gold-line bg-qmu-gold-soft p-4 text-sm text-qmu-gold">
+        <input type="checkbox" required checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1 accent-qmu-brand" />
         <span>Қазіргі {count} тест жаңа «{name.trim() || "…"}» ішкі папкасына көшіріледі. Көшіруді растаймын.</span>
       </label>}
       <div className={styles.actions}><button type="submit" className={styles.primaryButton}>{saving ? "Сақталуда..." : "Сақтау"}</button><button type="button" className={styles.secondaryButton} onClick={onClose}>Бас тарту</button></div>

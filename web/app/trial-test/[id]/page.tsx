@@ -396,10 +396,9 @@ export default function TrialTestPage() {
       <div className="qmu-page flex min-h-screen items-center justify-center px-4">
         <div role="status" aria-label={t("trial.testLoading")} className="flex flex-col items-center gap-3">
           <div
-            className="h-11 w-11 animate-spin rounded-full border-4"
-            style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+            className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
           />
-          <span className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+          <span className="text-sm font-bold text-qmu-muted">
             {t("trial.testLoading")}
           </span>
         </div>
@@ -416,12 +415,7 @@ export default function TrialTestPage() {
           <div className="qmu-card w-full max-w-md p-6 text-center space-y-5">
             <div
               role="alert"
-              className="rounded-2xl px-4 py-3 text-sm font-bold"
-              style={{
-                backgroundColor: "var(--qmu-danger-soft)",
-                border: "2px solid var(--qmu-danger-line)",
-                color: "var(--qmu-danger)",
-              }}
+              className="rounded-2xl px-4 py-3 text-sm font-bold bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
             >
               {error || t("trial.testLoadFailed")}
             </div>
@@ -554,24 +548,15 @@ export default function TrialTestPage() {
           {submitError && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-bold"
-              style={{
-                backgroundColor: "var(--qmu-danger-soft)",
-                border: "2px solid var(--qmu-danger-line)",
-                color: "var(--qmu-danger)",
-              }}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-bold bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
             >
               <span>{submitError}</span>
               <button
                 type="button"
                 onClick={handleFinishTest}
                 disabled={submitting}
-                className="qmu-display qmu-tactile rounded-xl px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-50"
-                style={{
-                  backgroundColor: "var(--qmu-danger-solid)",
-                  color: "#ffffff",
-                  boxShadow: "0 3px 0 var(--qmu-danger-edge)",
-                }}
+                className="qmu-display qmu-tactile rounded-xl px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-50 bg-qmu-danger-solid"
+                style={{ color: "#ffffff", boxShadow: "0 3px 0 var(--qmu-danger-edge)" }}
               >
                 {submitting ? t("trial.submitting") : t("quizPlay.resend")}
               </button>

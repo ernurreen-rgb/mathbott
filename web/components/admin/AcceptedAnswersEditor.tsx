@@ -41,8 +41,8 @@ export default function AcceptedAnswersEditor({
     <div className={className}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-gray-700">Қосымша қабылданатын жауаптар</div>
-          <div className="mt-1 text-xs text-gray-500">
+          <div className="text-sm font-bold text-qmu-fg-2">Қосымша қабылданатын жауаптар</div>
+          <div className="mt-1 text-xs text-qmu-muted">
             Негізгі жауаптан басқа дұрыс деп саналатын жазбалар. Ең көбі 20.
           </div>
         </div>
@@ -50,7 +50,7 @@ export default function AcceptedAnswersEditor({
           type="button"
           disabled={disabled || answers.length >= 20}
           onClick={() => onChange([...answers, ""])}
-          className="shrink-0 rounded-lg border border-purple-300 bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-50"
+          className="shrink-0 rounded-xl border border-qmu-brand-line bg-qmu-brand-soft px-3 py-2 text-sm font-bold text-qmu-brand-ink hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Icon name="plus" /> Жауап
         </button>
@@ -64,7 +64,7 @@ export default function AcceptedAnswersEditor({
                 value={answer}
                 onChange={(next) => updateAnswer(index, next)}
                 readOnly={disabled}
-                className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2"
+                className="min-w-0 flex-1 rounded-xl border border-qmu-border bg-qmu-surface px-3 py-2 text-qmu-fg"
                 placeholder={`Балама жауап ${index + 1}`}
               />
               <button
@@ -72,7 +72,7 @@ export default function AcceptedAnswersEditor({
                 disabled={disabled}
                 onClick={() => onChange(answers.filter((_, answerIndex) => answerIndex !== index))}
                 aria-label={`Балама жауапты жою ${index + 1}`}
-                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-600 hover:bg-red-100 disabled:opacity-50"
+                className="rounded-xl border border-qmu-danger-line bg-qmu-danger-soft px-3 py-2 text-qmu-danger hover:opacity-90 disabled:opacity-50"
               >
                 <Icon name="close" />
               </button>

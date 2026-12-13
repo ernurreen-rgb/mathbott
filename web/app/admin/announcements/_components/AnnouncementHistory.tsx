@@ -5,11 +5,11 @@ import { formatShortDateTime } from "@/lib/date-format";
 import type { AdminAnnouncement } from "@/types";
 
 const PUSH_BADGE: Record<AdminAnnouncement["push"]["status"], string> = {
-  none: "bg-gray-100 text-gray-700",
-  disabled: "bg-gray-100 text-gray-700",
-  sending: "bg-blue-100 text-blue-700",
-  partial: "bg-amber-100 text-amber-800",
-  done: "bg-green-100 text-green-700",
+  none: "bg-qmu-surface-2 text-qmu-fg-2 border border-qmu-border",
+  disabled: "bg-qmu-surface-2 text-qmu-fg-2 border border-qmu-border",
+  sending: "bg-qmu-brand-soft text-qmu-brand-ink border border-qmu-brand-line",
+  partial: "bg-qmu-gold-soft text-qmu-gold border border-qmu-gold-line",
+  done: "bg-qmu-success-soft text-qmu-success border border-qmu-success-line",
 };
 
 function when(value: string | null, now: Date): string {
@@ -33,12 +33,12 @@ export default function AnnouncementHistory({
   onResume: (item: AdminAnnouncement) => void;
 }) {
   return (
-    <section className="glass rounded-2xl border border-white/30 p-4 sm:p-6" aria-labelledby="announcement-history-title">
-      <h2 id="announcement-history-title" className="text-xl font-semibold text-gray-900">
+    <section className="qmu-card p-5 sm:p-6" aria-labelledby="announcement-history-title">
+      <h2 id="announcement-history-title" className="qmu-display text-xl font-bold text-qmu-fg">
         Жіберілген хабарландырулар
       </h2>
       {items.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-gray-300 bg-white/60 p-6 text-center text-gray-600">
+        <div className="mt-4 rounded-xl border-2 border-dashed border-qmu-border bg-qmu-surface-2 p-6 text-center text-sm text-qmu-muted">
           Әзірге хабарландыру жоқ
         </div>
       ) : (
@@ -50,26 +50,28 @@ export default function AnnouncementHistory({
               <li
                 key={item.id}
                 data-announcement-id={item.id}
-                className="rounded-xl border border-gray-200 bg-white/70 p-4"
+                className="rounded-xl border border-qmu-border bg-qmu-surface-2 p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${
-                          item.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"
+                        className={`inline-flex rounded-lg px-2 py-0.5 text-xs font-bold border ${
+                          item.active
+                            ? "bg-qmu-success-soft text-qmu-success border-qmu-success-line"
+                            : "bg-qmu-surface text-qmu-muted border-qmu-border"
                         }`}
                       >
                         {item.active ? "Белсенді" : "Аяқталған"}
                       </span>
-                      <span className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${PUSH_BADGE[push.status]}`}>
+                      <span className={`inline-flex rounded-lg px-2 py-0.5 text-xs font-bold ${PUSH_BADGE[push.status]}`}>
                         {PUSH_STATUS_LABELS[push.status]}
                       </span>
                     </div>
-                    <h3 className="mt-2 break-words text-base font-bold text-gray-900">{item.title}</h3>
-                    <p className="mt-1 whitespace-pre-line break-words text-sm text-gray-700">{item.body}</p>
+                    <h3 className="mt-2 break-words text-base font-bold text-qmu-fg">{item.title}</h3>
+                    <p className="mt-1 whitespace-pre-line break-words text-sm text-qmu-fg-2">{item.body}</p>
                     {item.link_path ? (
-                      <p className="mt-1 break-all text-xs text-gray-500">Сілтеме: {item.link_path}</p>
+                      <p className="mt-1 break-all text-xs text-qmu-muted">Сілтеме: {item.link_path}</p>
                     ) : null}
                   </div>
                   {canManage ? (
@@ -79,7 +81,7 @@ export default function AnnouncementHistory({
                           type="button"
                           onClick={() => onResume(item)}
                           disabled={busyId !== null}
-                          className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-60"
+                          className="rounded-xl bg-qmu-warm-solid px-3 py-1.5 text-sm font-bold text-white hover:bg-qmu-warm-hover shadow-qmu-warm disabled:opacity-60"
                         >
                           {busyId === item.id ? "Жіберілуде..." : "Жіберуді жалғастыру"}
                         </button>
@@ -89,7 +91,7 @@ export default function AnnouncementHistory({
                           type="button"
                           onClick={() => onEnd(item)}
                           disabled={busyId !== null}
-                          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                          className="qmu-btn-secondary px-3 py-1.5 text-sm disabled:opacity-60"
                         >
                           Аяқтау
                         </button>
@@ -97,17 +99,17 @@ export default function AnnouncementHistory({
                     </div>
                   ) : null}
                 </div>
-                <dl className="mt-3 grid gap-x-4 gap-y-1 text-xs text-gray-600 sm:grid-cols-2 lg:grid-cols-4">
+                <dl className="mt-3 grid gap-x-4 gap-y-1 text-xs text-qmu-muted sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <dt className="inline">Жіберді: </dt>
-                    <dd className="inline break-all text-gray-800">
+                    <dd className="inline break-all text-qmu-fg-2 font-medium">
                       {when(item.created_at, now)}, {item.created_by_email || "—"}
                     </dd>
                   </div>
                   {item.ended_at ? (
                     <div>
                       <dt className="inline">Аяқталды: </dt>
-                      <dd className="inline break-all text-gray-800">
+                      <dd className="inline break-all text-qmu-fg-2 font-medium">
                         {when(item.ended_at, now)}
                         {item.ended_by_email ? `, ${item.ended_by_email}` : ""}
                       </dd>
@@ -116,14 +118,14 @@ export default function AnnouncementHistory({
                   {showCounts ? (
                     <div>
                       <dt className="inline">Push: </dt>
-                      <dd className="inline text-gray-800" data-testid="push-counts">
+                      <dd className="inline text-qmu-fg-2 font-medium" data-testid="push-counts">
                         жеткізілді {push.sent}, қате {push.failed}, ескірген жазылым өшірілді {push.removed}
                       </dd>
                     </div>
                   ) : null}
                   <div>
                     <dt className="inline">Баннерді жапқандар: </dt>
-                    <dd className="inline text-gray-800">{item.dismissed_count}</dd>
+                    <dd className="inline text-qmu-fg-2 font-medium">{item.dismissed_count}</dd>
                   </div>
                 </dl>
               </li>

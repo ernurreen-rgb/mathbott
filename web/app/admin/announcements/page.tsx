@@ -155,7 +155,7 @@ export default function AdminAnnouncementsPage() {
 
   if (status === "loading" || accessLoading || (allowed && loading)) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-20 md:pb-0">
         <DesktopNav />
         <MobileNav currentPage="admin" />
         <div className="container mx-auto px-4 pt-20 md:pt-8 md:ml-64">
@@ -168,8 +168,8 @@ export default function AdminAnnouncementsPage() {
 
   if (!allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Қолжетім жоқ</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">Қолжетім жоқ</div>
       </div>
     );
   }
@@ -178,27 +178,26 @@ export default function AdminAnnouncementsPage() {
   const canSend = Boolean(list?.can_send);
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5" />
+    <div className="qmu-page min-h-screen pb-20 md:pb-0">
       <DesktopNav />
       <MobileNav currentPage="admin" />
-      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Хабарландырулар</h1>
-              <p className="text-gray-600">Барлық оқушыға: модульдер картасындағы баннер және push хабарландыру</p>
+              <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg">Хабарландырулар</h1>
+              <p className="text-sm text-qmu-muted mt-1">Барлық оқушыға: модульдер картасындағы баннер және push хабарландыру</p>
             </div>
             <Link
               href="/admin"
-              className="self-start rounded-lg border border-white/40 bg-white/70 px-3 py-2 text-sm text-gray-700 hover:bg-white sm:self-auto"
+              className="qmu-btn-secondary self-start px-3.5 py-2 text-sm sm:self-auto"
             >
               Артқа
             </Link>
           </div>
 
           {loadError ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700" role="alert">
+            <div className="rounded-xl border border-qmu-danger-line bg-qmu-danger-soft p-4 text-sm text-qmu-danger" role="alert">
               {readableApiError(loadError)}
             </div>
           ) : null}
@@ -217,7 +216,7 @@ export default function AdminAnnouncementsPage() {
               onSubmit={openConfirm}
             />
           ) : list ? (
-            <div className="rounded-xl border border-gray-200 bg-white/70 p-4 text-sm text-gray-700">
+            <div className="qmu-card p-4 text-sm text-qmu-fg-2">
               Хабарландыру барлық оқушыға жететіндіктен, оны тек супер әкімші жібере алады.
             </div>
           ) : null}

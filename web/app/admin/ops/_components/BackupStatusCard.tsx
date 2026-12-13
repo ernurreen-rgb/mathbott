@@ -13,10 +13,10 @@ import { formatShortDateTime } from "@/lib/date-format";
 import type { BackupRun, BackupStatus } from "@/types";
 
 const RESULT_BADGE: Record<BackupRun["result"], string> = {
-  success: "bg-green-100 text-green-700 border-green-200",
-  failure: "bg-red-100 text-red-700 border-red-200",
-  running: "bg-blue-100 text-blue-700 border-blue-200",
-  cancelled: "bg-gray-100 text-gray-700 border-gray-200",
+  success: "bg-qmu-success-soft text-qmu-success border-qmu-success-line",
+  failure: "bg-qmu-danger-soft text-qmu-danger border-qmu-danger-line",
+  running: "bg-qmu-brand-soft text-qmu-brand-ink border-qmu-brand-line",
+  cancelled: "bg-qmu-surface-2 text-qmu-fg-2 border-qmu-border",
 };
 
 function when(value: string | null | undefined, now: Date): string {
@@ -47,13 +47,13 @@ export default function BackupStatusCard({
   const latestUrl = safeGithubUrl(latest?.html_url);
 
   return (
-    <section className="glass rounded-2xl border border-white/30 p-4" aria-labelledby="backup-status-title">
+    <section className="qmu-card p-5" aria-labelledby="backup-status-title">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="backup-status-title" className="text-xl font-semibold text-gray-900">
+          <h2 id="backup-status-title" className="qmu-display text-xl font-bold text-qmu-fg">
             Резервтік көшірме
           </h2>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-qmu-muted mt-0.5">
             Дерекқордың түнгі көшірмесі: GitHub Actions, күн сайын 02:30 (Алматы уақыты)
           </p>
         </div>
@@ -64,7 +64,7 @@ export default function BackupStatusCard({
                 href={driveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm text-gray-700 hover:bg-white"
+                className="qmu-btn-secondary px-3 py-1.5 text-sm"
                 title="Көшірмелер сақталатын қалта: QazMath backups"
               >
                 Google Drive-тағы қалта
@@ -75,7 +75,7 @@ export default function BackupStatusCard({
                 href={workflowUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm text-gray-700 hover:bg-white"
+                className="qmu-btn-secondary px-3 py-1.5 text-sm"
               >
                 Барлық іске қосулар
               </a>
@@ -85,26 +85,26 @@ export default function BackupStatusCard({
       </div>
 
       {loading && !status ? (
-        <div className="rounded-xl border border-gray-200 bg-white/60 p-4 text-sm text-gray-600" data-testid="backup-loading">
+        <div className="rounded-xl border border-qmu-border bg-qmu-surface-2 p-4 text-sm text-qmu-muted" data-testid="backup-loading">
           Көшірме күйі жүктелуде...
         </div>
       ) : null}
 
       {error && !status ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+        <div className="rounded-xl border border-qmu-danger-line bg-qmu-danger-soft p-4 text-sm text-qmu-danger" role="alert">
           Көшірме күйін жүктеу мүмкін болмады: {error}
         </div>
       ) : null}
 
       {status?.state === "unknown" ? (
-        <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800" role="status">
+        <div className="rounded-xl border border-qmu-gold-line bg-qmu-gold-soft p-4 text-sm text-qmu-gold" role="status">
           <Icon name="alert" /> Көшірме күйі белгісіз. {backupSourceErrorText(status.source_error)} Соңғы
           көшірмені GitHub-тан тікелей тексеріңіз.
         </div>
       ) : null}
 
       {warnings.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700" role="alert">
+        <div className="mb-4 rounded-xl border border-qmu-danger-line bg-qmu-danger-soft p-4 text-qmu-danger" role="alert">
           {warnings.map((text) => (
             <p key={text} className="flex items-start gap-2 font-semibold">
               <Icon name="alert" className="mt-0.5" /> <span>{text}</span>
@@ -116,19 +116,19 @@ export default function BackupStatusCard({
       {status && status.state !== "unknown" ? (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-white/30 bg-white/70 p-4">
-              <div className="text-xs uppercase tracking-wide text-gray-500">Соңғы іске қосу</div>
+            <div className="rounded-xl border border-qmu-border bg-qmu-surface-2 p-4">
+              <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">Соңғы іске қосу</div>
               {latest ? (
                 <>
                   <div className="mt-2">
                     <span
-                      className={`inline-flex rounded border px-2 py-1 text-lg font-bold ${RESULT_BADGE[latest.result]}`}
+                      className={`inline-flex rounded-lg border px-2.5 py-1 text-base font-bold ${RESULT_BADGE[latest.result]}`}
                       data-result={latest.result}
                     >
                       {BACKUP_RESULT_LABELS[latest.result]}
                     </span>
                   </div>
-                  <div className="mt-2 text-sm text-gray-700">
+                  <div className="mt-2 text-sm text-qmu-fg-2">
                     {when(latest.started_at, now)}
                     {backupEventLabel(latest.event) ? `, ${backupEventLabel(latest.event)}` : ""}
                   </div>
@@ -137,43 +137,43 @@ export default function BackupStatusCard({
                       href={latestUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-block text-sm font-medium text-blue-700 underline hover:text-blue-800"
+                      className="mt-2 inline-block text-sm font-semibold text-qmu-brand-ink underline hover:opacity-80"
                     >
                       GitHub-та ашу
                     </a>
                   ) : null}
                 </>
               ) : (
-                <div className="mt-2 text-2xl font-bold text-gray-900">—</div>
+                <div className="mt-2 text-2xl font-extrabold text-qmu-fg">—</div>
               )}
             </div>
 
-            <div className="rounded-xl border border-white/30 bg-white/70 p-4">
-              <div className="text-xs uppercase tracking-wide text-gray-500">Ұзақтығы</div>
-              <div className="mt-2 text-2xl font-bold text-gray-900">
+            <div className="rounded-xl border border-qmu-border bg-qmu-surface-2 p-4">
+              <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">Ұзақтығы</div>
+              <div className="mt-2 text-2xl font-extrabold text-qmu-fg">
                 {formatBackupDuration(latest?.duration_seconds)}
               </div>
               {latest?.result === "running" ? (
-                <div className="mt-2 text-sm text-gray-600">Әлі орындалып жатыр</div>
+                <div className="mt-2 text-sm text-qmu-muted">Әлі орындалып жатыр</div>
               ) : null}
             </div>
 
-            <div className="rounded-xl border border-white/30 bg-white/70 p-4">
-              <div className="text-xs uppercase tracking-wide text-gray-500">Соңғы сәтті көшірме</div>
+            <div className="rounded-xl border border-qmu-border bg-qmu-surface-2 p-4">
+              <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">Соңғы сәтті көшірме</div>
               <div
-                className={`mt-2 text-2xl font-bold ${
-                  status.warnings.includes("no_recent_success") ? "text-red-700" : "text-gray-900"
+                className={`mt-2 text-2xl font-extrabold ${
+                  status.warnings.includes("no_recent_success") ? "text-qmu-danger" : "text-qmu-fg"
                 }`}
               >
                 {lastSuccess ? when(lastSuccess.finished_at, now) : "Табылмады"}
               </div>
               {lastSuccess && status.hours_since_success !== null ? (
-                <div className="mt-2 text-sm text-gray-600">{formatHoursAgo(status.hours_since_success)}</div>
+                <div className="mt-2 text-sm text-qmu-muted">{formatHoursAgo(status.hours_since_success)}</div>
               ) : null}
             </div>
           </div>
 
-          <p className="mt-3 text-xs text-gray-500">
+          <p className="mt-3 text-xs text-qmu-muted">
             {status.source_error
               ? `GitHub-тан жаңарту мүмкін болмады: ${backupSourceErrorText(status.source_error)} Деректер ${when(
                   status.checked_at,

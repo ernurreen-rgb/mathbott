@@ -62,12 +62,12 @@ export default function ExportPage() {
 
       <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mx-auto w-full max-w-2xl space-y-5">
-          <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+          <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg">
             {t("export.title")}
           </h1>
 
           <div className="qmu-card p-6 space-y-5">
-            <p className="text-sm sm:text-base font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+            <p className="text-sm sm:text-base font-semibold text-qmu-fg-2">
               {t("export.intro")}
             </p>
 
@@ -95,16 +95,12 @@ export default function ExportPage() {
           </div>
 
           <div
-            className="rounded-3xl p-5 sm:p-6"
-            style={{
-              backgroundColor: "var(--qmu-brand-soft)",
-              border: "2px solid var(--qmu-brand-line)",
-            }}
+            className="rounded-3xl p-5 sm:p-6 bg-qmu-brand-soft border-2 border-qmu-brand-line"
           >
-            <h2 className="qmu-display font-extrabold text-base mb-2.5" style={{ color: "var(--qmu-fg)" }}>
+            <h2 className="qmu-display font-extrabold text-base mb-2.5 text-qmu-fg">
               {t("export.includes")}
             </h2>
-            <ul className="list-disc list-inside text-sm font-semibold space-y-1.5" style={{ color: "var(--qmu-fg-2)" }}>
+            <ul className="list-disc list-inside text-sm font-semibold space-y-1.5 text-qmu-fg-2">
               <li>{t("export.item.user")}</li>
               <li>{t("export.item.taskProgress")}</li>
               <li>{t("export.item.solutions")}</li>

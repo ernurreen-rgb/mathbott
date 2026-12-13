@@ -29,7 +29,7 @@ export default function TaskImageCrop({ tempImagePreview, taskData, removeImage,
           {isEditing ? (
             <div
               ref={imageWrapperRef}
-              className={`relative inline-block rounded-lg border border-gray-200 overflow-hidden dark:bg-static-white ${!inlineCropActive ? "cursor-pointer" : ""}`}
+              className={`relative inline-block rounded-xl border border-qmu-border overflow-hidden qm-image-backdrop ${!inlineCropActive ? "cursor-pointer" : ""}`}
               onClick={(e) => {
                 if (inlineCropActive) e.stopPropagation();
                 else {
@@ -59,7 +59,7 @@ export default function TaskImageCrop({ tempImagePreview, taskData, removeImage,
                     }}
                   />
                   <div
-                    className="absolute border-2 border-static-white pointer-events-none box-border"
+                    className="absolute border-2 border-white pointer-events-none box-border"
                     style={{
                       left: `${cropPercent.left}%`,
                       top: `${cropPercent.top}%`,
@@ -77,7 +77,7 @@ export default function TaskImageCrop({ tempImagePreview, taskData, removeImage,
                     return (
                       <div
                         key={h}
-                        className="absolute w-4 h-4 bg-white border-2 border-purple-600 rounded-full cursor-move -translate-x-1/2 -translate-y-1/2 z-10"
+                        className="absolute w-4 h-4 bg-white border-2 border-qmu-brand rounded-full cursor-move -translate-x-1/2 -translate-y-1/2 z-10"
                         style={{ left: `${left}%`, top: `${top}%` }}
                         onMouseDown={(e) => {
                           e.preventDefault();
@@ -94,7 +94,7 @@ export default function TaskImageCrop({ tempImagePreview, taskData, removeImage,
                         e.stopPropagation();
                         handleCancelInlineCrop();
                       }}
-                      className="px-3 py-1.5 bg-gray-500 hover:bg-gray-600 text-white text-sm font-medium rounded-lg"
+                      className="px-3 py-1.5 bg-qmu-surface border border-qmu-border hover:bg-qmu-surface-2 text-qmu-fg text-sm font-bold rounded-xl"
                     >
                       Болдырмау
                     </button>
@@ -105,7 +105,7 @@ export default function TaskImageCrop({ tempImagePreview, taskData, removeImage,
                         handleApplyInlineCrop();
                       }}
                       disabled={inlineCropApplying}
-                      className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg disabled:opacity-50"
+                      className="px-3 py-1.5 bg-qmu-success-solid hover:bg-qmu-success-hover text-white text-sm font-bold rounded-xl disabled:opacity-50"
                     >
                       {inlineCropApplying ? "…" : "Қолдану"}
                     </button>
@@ -120,7 +120,7 @@ export default function TaskImageCrop({ tempImagePreview, taskData, removeImage,
               width={1280}
               height={720}
               unoptimized
-              className="qm-image-backdrop max-h-64 w-auto rounded-lg border border-gray-200"
+              className="qm-image-backdrop max-h-64 w-auto rounded-xl border border-qmu-border"
             />
           )}
         </div>

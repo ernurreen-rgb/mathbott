@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { contrast } from "@/lib/theme/palette";
-import { resolveModuleVisual } from "@/lib/theme/qarqyn";
+import { contrast, resolveModuleVisual } from "@/lib/theme/qarqyn";
 
 const QARQYN_CSS = fs.readFileSync(path.resolve(__dirname, "../app/qarqyn.css"), "utf8");
+const GLOBALS_CSS = fs.readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
 
 function parseThemeBlock(selectorPattern: RegExp): Record<string, string> {
   const match = QARQYN_CSS.match(selectorPattern);
@@ -24,10 +24,17 @@ function ratio(fg: string, bg: string): number {
   return contrast(fg, bg);
 }
 
-describe("Qarqyn student theme tokens", () => {
-  it("never defines or overrides legacy --qm-* admin tokens", () => {
-    const withoutComments = QARQYN_CSS.replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(withoutComments).not.toMatch(/--qm-(?!u-)[a-z0-9-]*\s*:/i);
+describe("Qarqyn unified theme tokens", () => {
+  it("never defines legacy --qm-* tokens in qarqyn.css or globals.css", () => {
+    for (const css of [QARQYN_CSS, GLOBALS_CSS]) {
+      const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+      expect(withoutComments).not.toMatch(/--qm-(?!u-)[a-z0-9-]*\s*:/i);
+    }
+  });
+
+  it("defines every --qmu-* token in both light and dark themes", () => {
+    expect(Object.keys(DARK).sort()).toEqual(Object.keys(LIGHT).sort());
+    expect(Object.keys(LIGHT).length).toBeGreaterThan(50);
   });
 
   it("meets WCAG 2.1 AA (>= 4.5:1) for all core text/surface pairs in light and dark themes", () => {

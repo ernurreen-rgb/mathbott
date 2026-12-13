@@ -159,7 +159,7 @@ export default function TopicHierarchyDialog({ open, email, onClose, onUpdated }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -168,32 +168,32 @@ export default function TopicHierarchyDialog({ open, email, onClose, onUpdated }
         role="dialog"
         aria-modal="true"
         aria-labelledby="topic-hierarchy-title"
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-qmu-border bg-qmu-surface text-qmu-fg shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-qmu-border px-5 py-4">
           <div>
-            <h3 id="topic-hierarchy-title" className="text-lg font-bold text-slate-900">
+            <h3 id="topic-hierarchy-title" className="qmu-display text-lg font-bold text-qmu-fg">
               Тақырыптар ағашы
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-qmu-muted">
               Құрастырғышта негізгі бөлімдер бірінші көрсетіледі, ішкі тақырыптар солардың ішінде ашылады.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200"
+            className="qmu-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-sm"
           >
             <Icon name="close" className="h-4 w-4" />
             Жабу
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-qmu-border bg-qmu-surface-2 px-5 py-3">
           <div className="relative min-w-[220px] flex-1">
             <Icon
               name="search"
-              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-qmu-muted"
             />
             <input
               type="search"
@@ -201,10 +201,10 @@ export default function TopicHierarchyDialog({ open, email, onClose, onUpdated }
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Тақырып немесе бөлім атауы..."
               aria-label="Тақырыптарды іздеу"
-              className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-sm text-slate-800 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-200"
+              className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface py-1.5 pl-8 pr-3 text-sm text-qmu-fg placeholder:text-qmu-muted focus:border-qmu-brand focus:outline-none"
             />
           </div>
-          <div role="group" aria-label="Көрсету режимі" className="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-xs">
+          <div role="group" aria-label="Көрсету режимі" className="inline-flex rounded-xl border border-qmu-border bg-qmu-surface p-0.5 text-xs gap-0.5">
             {(
               [
                 { id: "all", label: `Барлығы (${topics.length})` },
@@ -217,8 +217,8 @@ export default function TopicHierarchyDialog({ open, email, onClose, onUpdated }
                 type="button"
                 aria-pressed={mode === item.id}
                 onClick={() => setMode(item.id)}
-                className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
-                  mode === item.id ? "bg-white text-purple-800 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                className={`rounded-lg px-2.5 py-1 font-bold transition-colors ${
+                  mode === item.id ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge" : "text-qmu-fg-2 hover:text-qmu-fg"
                 }`}
               >
                 {item.label}
@@ -228,18 +228,18 @@ export default function TopicHierarchyDialog({ open, email, onClose, onUpdated }
         </div>
 
         {error && (
-          <div role="alert" className="mx-5 mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div role="alert" className="mx-5 mt-3 rounded-xl border border-qmu-danger-line bg-qmu-danger-soft px-3 py-2 text-xs text-qmu-danger">
             {error}
           </div>
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">
           {loading ? (
-            <p className="py-10 text-center text-sm text-slate-500">Тақырыптар жүктелуде...</p>
+            <p className="py-10 text-center text-sm text-qmu-muted">Тақырыптар жүктелуде...</p>
           ) : filteredRows.length === 0 ? (
-            <p className="py-10 text-center text-sm text-slate-500">Сәйкес тақырып табылмады.</p>
+            <p className="py-10 text-center text-sm text-qmu-muted">Сәйкес тақырып табылмады.</p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-qmu-border">
               {filteredRows.map(({ topic, depth, path, childCount }) => {
                 const blockedIds = collectDescendantIds(topic.id, childrenByParent);
                 blockedIds.add(topic.id);
@@ -255,36 +255,36 @@ export default function TopicHierarchyDialog({ open, email, onClose, onUpdated }
                     <div className="min-w-0 flex-1" style={{ paddingLeft: `${indentPx}px` }}>
                       <div className="flex flex-wrap items-center gap-2">
                         {!isFiltered && depth > 0 && (
-                          <span aria-hidden="true" className="text-xs text-slate-300">
+                          <span aria-hidden="true" className="text-xs text-qmu-muted">
                             ↳
                           </span>
                         )}
                         <span
                           className={`truncate text-sm ${
-                            depth === 0 ? "font-semibold text-slate-900" : "text-slate-800"
+                            depth === 0 ? "font-bold text-qmu-fg" : "text-qmu-fg-2"
                           }`}
                         >
                           {topic.name}
                         </span>
-                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-500 tabular-nums">
+                        <span className="rounded-lg bg-qmu-surface-2 border border-qmu-border px-1.5 py-0.5 text-[11px] font-semibold text-qmu-muted tabular-nums">
                           {topic.task_count} есеп
                         </span>
                         {childCount > 0 && (
-                          <span className="rounded-md bg-purple-50 px-1.5 py-0.5 text-[11px] font-semibold text-purple-700">
+                          <span className="rounded-lg bg-qmu-brand-soft border border-qmu-brand-line px-1.5 py-0.5 text-[11px] font-bold text-qmu-brand-ink">
                             {childCount} ішкі
                           </span>
                         )}
                       </div>
                       {isFiltered && path.length > 0 && (
-                        <p className="mt-0.5 text-[11px] text-slate-400">{path.join(" › ")}</p>
+                        <p className="mt-0.5 text-[11px] text-qmu-muted">{path.join(" › ")}</p>
                       )}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
                       {isSaving ? (
-                        <span className="text-xs text-slate-400">Сақталуда…</span>
+                        <span className="text-xs text-qmu-muted">Сақталуда…</span>
                       ) : isSaved ? (
-                        <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-600">
+                        <span className="inline-flex items-center gap-0.5 text-xs font-bold text-qmu-success">
                           <Icon name="check" className="h-3.5 w-3.5" />
                         </span>
                       ) : null}
@@ -293,7 +293,7 @@ export default function TopicHierarchyDialog({ open, email, onClose, onUpdated }
                         value={topic.parent_id ? String(topic.parent_id) : ""}
                         disabled={savingId !== null}
                         onChange={(event) => void handleParentChange(topic, event.target.value)}
-                        className="w-56 max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-200 disabled:opacity-50"
+                        className="w-56 max-w-full rounded-xl border border-qmu-border bg-qmu-surface px-2.5 py-1.5 text-xs text-qmu-fg focus:border-qmu-brand focus:outline-none disabled:opacity-50"
                       >
                         <option value="">— Негізгі бөлім (жоғарғы деңгей) —</option>
                         <optgroup label="Негізгі бөлімдер">

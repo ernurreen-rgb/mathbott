@@ -49,24 +49,24 @@ export default function InlineTaskDialog({
               <fieldset disabled={busy} className="grid min-w-0 gap-4">
               <div className="grid gap-2"><span className={styles.field}>Тапсырма мәтіні</span><MathFieldInput readOnly={busy} ariaLabel="Тапсырма мәтіні" value={slotForm.text} onChange={(v) => setSlotForm((p) => ({ ...p, text: v }))} placeholder="Тапсырма мәтіні" /></div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <select aria-label="Сұрақ түрі" className="rounded-lg border border-gray-300 px-3 py-2 text-sm" value={slotForm.question_type} onChange={(e) => {
+                <select aria-label="Сұрақ түрі" className="rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm" value={slotForm.question_type} onChange={(e) => {
                   const questionType = e.target.value as QuestionType;
                   setSlotForm((p) => ({ ...p, question_type: questionType,
                       correctOptions: p.correctOptions.filter((label) => getMcqEditorLabels(questionType).includes(label)).slice(0, getMcqCorrectOptionLimit(questionType)), answer_mode: getTaskAnswerMode({ question_type: questionType }) }));
                 }}>
                   <option value="mcq">Көп таңдаулы (4 жауап)</option><option value="mcq6">Көп таңдаулы (6 жауап)</option><option value="context">Контекст</option><option value="input">Енгізу</option><option value="tf">Ш/Ж</option><option value="select">Сәйкестендіру</option>
                 </select>
-                <select aria-label="Күрделілігі" className="rounded-lg border border-gray-300 px-3 py-2 text-sm" value={slotForm.difficulty} onChange={(e) => setSlotForm((p) => ({ ...p, difficulty: e.target.value as BankDifficulty }))}>
+                <select aria-label="Күрделілігі" className="rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm" value={slotForm.difficulty} onChange={(e) => setSlotForm((p) => ({ ...p, difficulty: e.target.value as BankDifficulty }))}>
                   <option value="A">A</option><option value="B">B</option><option value="C">C</option>
                 </select>
-                <input className="rounded-lg border border-gray-300 px-3 py-2 text-sm" placeholder="Тақырыптар (үтір арқылы)" value={slotForm.topicsRaw} onChange={(e) => setSlotForm((p) => ({ ...p, topicsRaw: e.target.value }))} />
+                <input className="rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm" placeholder="Тақырыптар (үтір арқылы)" value={slotForm.topicsRaw} onChange={(e) => setSlotForm((p) => ({ ...p, topicsRaw: e.target.value }))} />
               </div>
 
               {supportsAnswerModeSwitch(slotForm.question_type) && (
                 <div>
-                  <label className="mb-1 block text-sm font-semibold text-gray-700">Оқушының жауап беру тәсілі</label>
+                  <label className="mb-1 block text-sm font-bold text-qmu-fg-2">Оқушының жауап беру тәсілі</label>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm"
                     value={slotForm.answer_mode}
                     onChange={(e) => setSlotForm((p) => ({ ...p, answer_mode: e.target.value as AnswerMode }))}
                   >
@@ -99,7 +99,7 @@ export default function InlineTaskDialog({
                 />
               )}
               {slotForm.question_type === "tf" && (
-                <select className="rounded-lg border border-gray-300 px-3 py-2 text-sm" value={slotForm.correctTf} onChange={(e) => setSlotForm((p) => ({ ...p, correctTf: e.target.value as "true" | "false" }))}>
+                <select className="rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm" value={slotForm.correctTf} onChange={(e) => setSlotForm((p) => ({ ...p, correctTf: e.target.value as "true" | "false" }))}>
                   <option value="true">Шын</option><option value="false">Жалған</option>
                 </select>
               )}
@@ -137,7 +137,7 @@ export default function InlineTaskDialog({
                       );
                     })}
                   </div>
-                  <div className="text-xs text-gray-500">{getMcqCorrectOptionLimit(slotForm.question_type) === 1 ? "Тек бір дұрыс жауап таңдаңыз." : "1-ден 3-ке дейін дұрыс жауап таңдауға болады."}</div>
+                  <div className="text-xs text-qmu-muted">{getMcqCorrectOptionLimit(slotForm.question_type) === 1 ? "Тек бір дұрыс жауап таңдаңыз." : "1-ден 3-ке дейін дұрыс жауап таңдауға болады."}</div>
                 </div>
               )}
               {slotForm.question_type === "select" && (
@@ -146,7 +146,7 @@ export default function InlineTaskDialog({
                     <MathFieldInput readOnly={busy} ariaLabel="1-қосымша сұрақ" value={slotForm.subQuestion1} onChange={(v) => setSlotForm((p) => ({ ...p, subQuestion1: v }))} placeholder="1-қосымша сұрақ" />
                     <select
                       aria-label="1-қосымша сұрақтың дұрыс жауабы"
-                      className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                      className="rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm"
                       value={slotForm.correctSub1}
                       onChange={(e) => setSlotForm((p) => ({ ...p, correctSub1: e.target.value as "A" | "B" | "C" | "D" }))}
                     >
@@ -159,7 +159,7 @@ export default function InlineTaskDialog({
                     <MathFieldInput readOnly={busy} ariaLabel="2-қосымша сұрақ" value={slotForm.subQuestion2} onChange={(v) => setSlotForm((p) => ({ ...p, subQuestion2: v }))} placeholder="2-қосымша сұрақ" />
                     <select
                       aria-label="2-қосымша сұрақтың дұрыс жауабы"
-                      className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                      className="rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg px-3 py-2 text-sm"
                       value={slotForm.correctSub2}
                       onChange={(e) => setSlotForm((p) => ({ ...p, correctSub2: e.target.value as "A" | "B" | "C" | "D" }))}
                     >

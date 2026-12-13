@@ -116,7 +116,7 @@ export default function StudentAnswerField({
                 onChange(choice.value);
                 onSubmit?.(choice.value);
               }}
-              className={`qmu-choice min-h-[58px] px-4 py-3.5 font-extrabold text-base flex items-center justify-center gap-2.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+              className={`qmu-choice min-h-[58px] px-4 py-3.5 font-extrabold text-base flex items-center justify-center gap-2.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line ${
                 checking || answered ? "cursor-default" : "cursor-pointer"
               }`}
             >
@@ -158,7 +158,7 @@ export default function StudentAnswerField({
     return (
       <div className="space-y-3">
         {!isSelect && count > 1 && (
-          <p className="text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+          <p className="text-sm font-semibold text-qmu-muted">
             {t("answer.writeN", { count })}
           </p>
         )}

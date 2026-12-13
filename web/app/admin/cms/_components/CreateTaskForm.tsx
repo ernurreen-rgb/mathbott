@@ -82,7 +82,7 @@ export default function CreateTaskForm({
           <select
             value={taskForm.bank_difficulty}
             onChange={(e) => setTaskForm({ ...taskForm, bank_difficulty: e.target.value as any })}
-            className="p-2 rounded border disabled:bg-gray-100 disabled:text-gray-500"
+            className="p-2 rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg disabled:bg-qmu-surface-2 disabled:text-qmu-muted"
             disabled={createUsesBank}
           >
             <option value="A">A (оңай)</option>
@@ -92,13 +92,13 @@ export default function CreateTaskForm({
           <input
             value={taskForm.bank_topics_raw}
             onChange={(e) => setTaskForm({ ...taskForm, bank_topics_raw: e.target.value })}
-            className="p-2 rounded border disabled:bg-gray-100 disabled:text-gray-500"
+            className="p-2 rounded-xl border border-qmu-border bg-qmu-surface text-qmu-fg disabled:bg-qmu-surface-2 disabled:text-qmu-muted"
             placeholder="Тақырыптар (үтір арқылы)"
             disabled={createUsesBank}
           />
         </div>
         {createUsesBank && (
-          <div className="text-xs text-gray-600 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+          <div className="text-xs text-qmu-gold bg-qmu-gold-soft border border-qmu-gold-line rounded-xl px-3 py-2">
             Бұл тек БАНК-тегі бар тапсырмаға сілтеме жасайды. Төмендегі мәтін/нұсқа өрістері еленбейді.
           </div>
         )}
@@ -122,9 +122,9 @@ export default function CreateTaskForm({
             })}
           </div>
           {taskForm.text.trim() && !createUsesBank && (
-            <div className="mt-3 rounded-md border border-gray-200 bg-white p-3">
+            <div className="mt-3 rounded-xl border border-qmu-border bg-qmu-surface p-3">
               <div
-                className={`text-gray-900 ${getTaskTextScaleClass(taskForm.text_scale)}`}
+                className={`text-qmu-fg ${getTaskTextScaleClass(taskForm.text_scale)}`}
               >
                 <MathRender latex={taskForm.text} />
               </div>
@@ -175,7 +175,7 @@ export default function CreateTaskForm({
             placeholder="Қатар"
           />
           {createUsesBank ? (
-            <div className="p-2 rounded border bg-gray-50 text-gray-600 text-sm">
+            <div className="p-2 rounded-xl border border-qmu-border bg-qmu-surface-2 text-qmu-muted text-sm">
               Жауап пен нұсқалар байланыстырылған БАНК тапсырмасынан алынады
             </div>
           ) : taskForm.question_type === "tf" ? (

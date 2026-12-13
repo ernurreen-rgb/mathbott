@@ -203,16 +203,11 @@ export default function ProfilePage() {
           ) : (
             <div className="qmu-card p-8 sm:p-10 text-center space-y-4">
               <div
-                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: "var(--qmu-danger-soft)",
-                  color: "var(--qmu-danger)",
-                  border: "2px solid var(--qmu-danger-line)",
-                }}
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-danger-soft text-qmu-danger border-2 border-qmu-danger-line"
               >
                 <Icon name="info" className="w-7 h-7" />
               </div>
-              <div role="alert" className="qmu-display text-base font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+              <div role="alert" className="qmu-display text-base font-extrabold text-qmu-fg">
                 {fetchError || t("profile.loadFailed")}
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -227,13 +222,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="qmu-tactile rounded-2xl px-6 py-2.5 text-sm font-bold"
-                  style={{
-                    backgroundColor: "var(--qmu-danger-soft)",
-                    color: "var(--qmu-danger)",
-                    border: "2px solid var(--qmu-danger-line)",
-                    boxShadow: "0 3px 0 var(--qmu-danger-line)",
-                  }}
+                  className="qmu-tactile rounded-2xl px-6 py-2.5 text-sm font-bold bg-qmu-danger-soft text-qmu-danger border-2 border-qmu-danger-line shadow-qmu-danger"
                 >
                   {t("profile.signOut")}
                 </button>

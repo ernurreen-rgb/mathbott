@@ -80,7 +80,7 @@ function LabelListField({
 }: LabelListFieldProps) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
+      <label className="block text-sm font-bold text-qmu-fg-2 mb-1">{label}</label>
       <div className="flex flex-wrap gap-2 mb-2">
         {items.map((item) => (
           <button key={item} type="button" onClick={() => onRemove(item)} className={pillClassName}>
@@ -100,16 +100,16 @@ function LabelListField({
             }
           }}
           placeholder={placeholder}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2"
+          className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg placeholder:text-qmu-muted rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
         />
-        <button aria-label={addAriaLabel} type="button" onClick={() => onAdd(inputValue)} className="bg-gray-200 hover:bg-gray-300 rounded-lg px-3">
+        <button aria-label={addAriaLabel} type="button" onClick={() => onAdd(inputValue)} className="border border-qmu-border bg-qmu-surface-2 hover:bg-qmu-surface-3 text-qmu-fg rounded-xl px-3">
           <Icon name="plus" />
         </button>
       </div>
       {suggestions.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-2">
           {suggestions.map((item) => (
-            <button key={item} type="button" onClick={() => onAdd(item)} className="text-xs bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded">
+            <button key={item} type="button" onClick={() => onAdd(item)} className="text-xs border border-qmu-border bg-qmu-surface-2 hover:bg-qmu-surface-3 text-qmu-fg-2 px-2.5 py-1 rounded-lg font-medium">
               {item}
             </button>
           ))}
@@ -150,35 +150,35 @@ export default function BankTaskForm({
   return (
     <>
       {tab === "active" && showForm && (
-        <div className={`mb-6 p-4 bg-white/70 rounded-2xl border border-white/40 space-y-3 ${className}`}>
-          <h2 className="text-xl font-bold text-gray-900">{editingTaskId ? `Өңдеу #${editingTaskId}` : "Жаңа тапсырма"}</h2>
+        <div className={`mb-6 p-5 bg-qmu-surface rounded-2xl border border-qmu-border space-y-4 ${className}`}>
+          <h2 className="qmu-display text-xl font-bold text-qmu-fg">{editingTaskId ? `Өңдеу #${editingTaskId}` : "Жаңа тапсырма"}</h2>
           {editingTaskId && (
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-qmu-muted">
               Нұсқа: v{form.currentVersion ?? "?"}
             </div>
           )}
           {versionConflict && (
-            <div role="alert" className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <div role="alert" className="space-y-2 rounded-xl border border-qmu-gold-line bg-qmu-gold-soft p-3.5 text-sm text-qmu-gold">
               <p>Тапсырманы басқа редактор өзгертті. Өзгерістеріңіз сақталмады.</p>
               <p>Жаңа нұсқаны жүктегенде осы пішіндегі сақталмаған өзгерістер алмастырылады.</p>
               <button
                 type="button"
                 onClick={() => void reloadTask()}
                 disabled={saving || reloading}
-                className="rounded-lg bg-amber-700 px-3 py-2 font-semibold text-white disabled:opacity-60"
+                className="rounded-xl bg-qmu-warm-solid hover:bg-qmu-warm-hover px-3.5 py-2 font-bold text-white disabled:opacity-60"
               >
                 {reloading ? "Жүктелуде..." : "Жаңа нұсқаны жүктеу"}
               </button>
             </div>
           )}
-          <form onSubmit={handleSubmitForm} className="space-y-3">
+          <form onSubmit={handleSubmitForm} className="space-y-4">
             <fieldset disabled={saving || reloading} className="contents">
             <div data-bank-task-text>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Тапсырма мәтіні</label>
+              <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Тапсырма мәтіні</label>
               <MathFieldInput
                 value={form.text}
                 onChange={(value) => setForm((prev) => ({ ...prev, text: value }))}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2"
                 ariaLabel="Тапсырма мәтіні"
                 openVirtualKeyboardOnFocus={false}
               />
@@ -186,7 +186,7 @@ export default function BankTaskForm({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Түрі</label>
+                <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Түрі</label>
                 <select
                   aria-label="Тапсырма түрі"
                   disabled={lockQuestionType}
@@ -202,7 +202,7 @@ export default function BankTaskForm({
                       answer_mode: getTaskAnswerMode({ question_type: questionType }),
                     }));
                   }}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                 >
                   {form.legacyOptionCount != null && <option value="" disabled>4 немесе 6 жауапты таңдаңыз</option>}
                   <option value="input">Енгізу</option>
@@ -214,11 +214,11 @@ export default function BankTaskForm({
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Күрделілік</label>
+                <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Күрделілік</label>
                 <select
                   value={form.difficulty}
                   onChange={(e) => setForm((prev) => ({ ...prev, difficulty: e.target.value as BankDifficulty }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                   aria-label="Есептің күрделілігі"
                 >
                   <option value="A">A (оңай)</option>
@@ -229,7 +229,7 @@ export default function BankTaskForm({
             </div>
             {supportsAnswerModeSwitch(form.question_type) && (
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Оқушының жауап беру тәсілі</label>
+                <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Оқушының жауап беру тәсілі</label>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {[
                     { value: "choices", label: "Нұсқаларды таңдайды" },
@@ -239,9 +239,9 @@ export default function BankTaskForm({
                       key={mode.value}
                       type="button"
                       onClick={() => setForm((prev) => ({ ...prev, answer_mode: mode.value as AnswerMode }))}
-                      className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold ${form.answer_mode === mode.value
-                        ? "border-purple-600 bg-purple-50 text-purple-800"
-                        : "border-gray-300 bg-white text-gray-700"
+                      className={`rounded-xl border-2 px-3 py-2 text-left text-sm font-bold transition-colors ${form.answer_mode === mode.value
+                        ? "border-qmu-brand bg-qmu-brand-soft text-qmu-brand-ink"
+                        : "border-qmu-border bg-qmu-surface text-qmu-fg-2 hover:bg-qmu-surface-2"
                         }`}
                     >
                       {mode.label}
@@ -254,7 +254,7 @@ export default function BankTaskForm({
               label="Тақырыптар"
               placeholder="Тақырып қосу"
               addAriaLabel="Тақырып қосу"
-              pillClassName="text-sm bg-purple-100 text-purple-700 px-2 py-1 rounded"
+              pillClassName="inline-flex items-center gap-1 text-sm font-semibold border border-qmu-brand-line bg-qmu-brand-soft text-qmu-brand-ink px-2.5 py-1 rounded-lg"
               items={form.topics}
               inputValue={formTopicInput}
               onInputChange={setFormTopicInput}
@@ -267,7 +267,7 @@ export default function BankTaskForm({
                 label="Дереккөздер (источник)"
                 placeholder="Дереккөз қосу (мыс. Рустюмова, ҰБТ есебі)"
                 addAriaLabel="Дереккөз қосу"
-                pillClassName="text-sm bg-amber-100 text-amber-800 px-2 py-1 rounded"
+                pillClassName="inline-flex items-center gap-1 text-sm font-semibold border border-qmu-gold-line bg-qmu-gold-soft text-qmu-gold px-2.5 py-1 rounded-lg"
                 items={form.sources}
                 inputValue={formSourceInput}
                 onInputChange={setFormSourceInput}
@@ -279,12 +279,12 @@ export default function BankTaskForm({
 
             {form.question_type === "input" && (
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Дұрыс жауап</label>
+                <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Дұрыс жауап</label>
                 <MathFieldInput
                   value={form.answer}
-                ariaLabel="Дұрыс жауап"
+                  ariaLabel="Дұрыс жауап"
                   onChange={(value) => setForm((prev) => ({ ...prev, answer: value }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2"
                 />
               </div>
             )}
@@ -301,13 +301,13 @@ export default function BankTaskForm({
                 <div data-bank-options className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {(isMcqQuestionType(form.question_type) ? getMcqEditorLabels(form.question_type) : MCQ_OPTION_LABELS.slice(0, 4)).map((label) => (
                     <div key={label}>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1">
+                      <label className="block text-sm font-bold text-qmu-fg-2 mb-1">
                         {label}
                       </label>
                       <MathFieldInput
                         value={getBankFormOptionValue(form, label)}
                         onChange={(value) => setForm((prev) => setBankFormOptionValue(prev, label, value))}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                        className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2"
                         ariaLabel={`${label} нұсқасының мәтіні`}
                       />
                     </div>
@@ -316,7 +316,7 @@ export default function BankTaskForm({
 
                 {isMcqQuestionType(form.question_type) && (
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Дұрыс жауап</label>
+                    <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Дұрыс жауап</label>
                     <div className="flex flex-wrap gap-2">
                       {getMcqEditorLabels(form.question_type).map((label) => {
                         const isSelected = form.correctOptions.includes(label);
@@ -342,9 +342,9 @@ export default function BankTaskForm({
                                 };
                               })
                             }
-                            className={`h-10 min-w-10 rounded-lg border px-3 text-sm font-bold ${isSelected
-                              ? "border-purple-700 bg-purple-600 text-white"
-                              : "border-gray-300 bg-white text-gray-800 hover:border-purple-300 hover:bg-purple-50"
+                            className={`h-10 min-w-10 rounded-xl border-2 px-3 text-sm font-bold transition-colors ${isSelected
+                              ? "border-qmu-brand bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                              : "border-qmu-border bg-qmu-surface text-qmu-fg hover:border-qmu-brand-line hover:bg-qmu-brand-soft"
                               }`}
                           >
                             {label}
@@ -352,7 +352,7 @@ export default function BankTaskForm({
                         );
                       })}
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">{getMcqCorrectOptionLimit(form.question_type) === 1 ? "Тек бір дұрыс жауап таңдаңыз." : "1-ден 3-ке дейін дұрыс жауап таңдауға болады."}</p>
+                    <p className="mt-1 text-xs text-qmu-muted">{getMcqCorrectOptionLimit(form.question_type) === 1 ? "Тек бір дұрыс жауап таңдаңыз." : "1-ден 3-ке дейін дұрыс жауап таңдауға болады."}</p>
                   </div>
                 )}
               </>
@@ -361,18 +361,18 @@ export default function BankTaskForm({
             {form.question_type === "select" && (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <MathFieldInput value={form.subQuestion1} onChange={(value) => setForm((prev) => ({ ...prev, subQuestion1: value }))} className="w-full border border-gray-300 rounded-lg px-3 py-2" />
-                  <MathFieldInput value={form.subQuestion2} onChange={(value) => setForm((prev) => ({ ...prev, subQuestion2: value }))} className="w-full border border-gray-300 rounded-lg px-3 py-2" />
+                  <MathFieldInput value={form.subQuestion1} onChange={(value) => setForm((prev) => ({ ...prev, subQuestion1: value }))} className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2" />
+                  <MathFieldInput value={form.subQuestion2} onChange={(value) => setForm((prev) => ({ ...prev, subQuestion2: value }))} className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2" />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <select value={form.correctSub1} onChange={(e) => setForm((prev) => ({ ...prev, correctSub1: e.target.value as BankFormState["correctSub1"] }))} className="w-full border border-gray-300 rounded-lg px-3 py-2">
+                  <select value={form.correctSub1} onChange={(e) => setForm((prev) => ({ ...prev, correctSub1: e.target.value as BankFormState["correctSub1"] }))} className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm">
                     <option value="A">Сәйкестендіру-1: A</option>
                     <option value="B">Сәйкестендіру-1: B</option>
                     <option value="C">Сәйкестендіру-1: C</option>
                     <option value="D">Сәйкестендіру-1: D</option>
                   </select>
-                  <select value={form.correctSub2} onChange={(e) => setForm((prev) => ({ ...prev, correctSub2: e.target.value as BankFormState["correctSub2"] }))} className="w-full border border-gray-300 rounded-lg px-3 py-2">
+                  <select value={form.correctSub2} onChange={(e) => setForm((prev) => ({ ...prev, correctSub2: e.target.value as BankFormState["correctSub2"] }))} className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm">
                     <option value="A">Сәйкестендіру-2: A</option>
                     <option value="B">Сәйкестендіру-2: B</option>
                     <option value="C">Сәйкестендіру-2: C</option>
@@ -384,8 +384,8 @@ export default function BankTaskForm({
 
             {form.question_type === "tf" && (
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Дұрыс жауап</label>
-                <select value={form.correctTf} onChange={(e) => setForm((prev) => ({ ...prev, correctTf: e.target.value as "true" | "false" }))} className="w-full border border-gray-300 rounded-lg px-3 py-2">
+                <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Дұрыс жауап</label>
+                <select value={form.correctTf} onChange={(e) => setForm((prev) => ({ ...prev, correctTf: e.target.value as "true" | "false" }))} className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm">
                   <option value="true">Ш/Ж: Шын</option>
                   <option value="false">Ш/Ж: Жалған</option>
                 </select>
@@ -393,13 +393,13 @@ export default function BankTaskForm({
             )}
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Сурет</label>
-              <input type="file" accept="image/*" onChange={(e) => setForm((prev) => ({ ...prev, imageFile: e.target.files?.[0] || null, removeImage: false }))} className="w-full border border-gray-300 rounded-lg px-3 py-2" />
+              <label className="block text-sm font-bold text-qmu-fg-2 mb-1">Сурет</label>
+              <input type="file" accept="image/*" onChange={(e) => setForm((prev) => ({ ...prev, imageFile: e.target.files?.[0] || null, removeImage: false }))} className="w-full border border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm" />
             </div>
 
             {form.existingImageFilename && (
-              <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                <input type="checkbox" checked={form.removeImage} onChange={(e) => setForm((prev) => ({ ...prev, removeImage: e.target.checked, imageFile: null }))} />
+              <label className="inline-flex items-center gap-2 text-sm text-qmu-fg-2">
+                <input type="checkbox" checked={form.removeImage} onChange={(e) => setForm((prev) => ({ ...prev, removeImage: e.target.checked, imageFile: null }))} className="accent-qmu-brand" />
                 Ағымдағы суретті жою ({form.existingImageFilename})
               </label>
             )}
@@ -411,10 +411,10 @@ export default function BankTaskForm({
             />}
 
             <div data-bank-form-actions className="flex gap-2">
-              <button type="submit" disabled={saving || reloading || versionConflict} className="bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white font-bold py-2 px-4 rounded-lg">
+              <button type="submit" disabled={saving || reloading || versionConflict} className="qmu-btn-primary py-2 px-4 text-sm disabled:opacity-60">
                 {saving ? "Сақталуда..." : editingTaskId ? "Сақтау" : "Құру"}
               </button>
-              <button type="button" onClick={resetAndHideForm} className="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg">
+              <button type="button" onClick={resetAndHideForm} className="qmu-btn-secondary py-2 px-4 text-sm">
                 Бас тарту
               </button>
             </div>

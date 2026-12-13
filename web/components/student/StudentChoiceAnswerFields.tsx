@@ -109,8 +109,7 @@ export default function StudentChoiceAnswerFields({
           return (
             <div key={`${task.id}-select-${index}`} className="space-y-2.5">
               <div
-                className="qmu-display text-base font-bold"
-                style={{ color: "var(--qmu-fg)" }}
+                className="qmu-display text-base font-bold text-qmu-fg"
               >
                 {String.fromCharCode(65 + index)}){" "}
                 <MathRender inline latex={task.subquestions?.[index]?.text || t("answer.subquestionN", { n: index + 1 })} />
@@ -134,7 +133,7 @@ export default function StudentChoiceAnswerFields({
                         next[index] = option.label;
                         onChange(JSON.stringify(next));
                       }}
-                      className={`qmu-choice min-h-[56px] px-4 py-3 text-base text-left flex items-center justify-between gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+                      className={`qmu-choice min-h-[56px] px-4 py-3 text-base text-left flex items-center justify-between gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line ${
                         disabled || isAnswered ? "cursor-default" : "cursor-pointer"
                       }`}
                     >
@@ -152,15 +151,14 @@ export default function StudentChoiceAnswerFields({
                         />
                       </div>
                       {state === "correct" && (
-                        <Icon name="check" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-success)" }} />
+                        <Icon name="check" className="w-5 h-5 shrink-0 text-qmu-success" />
                       )}
                       {state === "wrong" && (
-                        <Icon name="close" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-danger)" }} />
+                        <Icon name="close" className="w-5 h-5 shrink-0 text-qmu-danger" />
                       )}
                       {state === "missed-correct" && (
                         <span
-                          className="qmu-display text-xs font-extrabold shrink-0 flex items-center gap-1"
-                          style={{ color: "var(--qmu-success)" }}
+                          className="qmu-display text-xs font-extrabold shrink-0 flex items-center gap-1 text-qmu-success"
                         >
                           <Icon name="check" className="w-3.5 h-3.5" /> {t("answer.correctBadge")}
                         </span>
@@ -203,7 +201,7 @@ export default function StudentChoiceAnswerFields({
                 if (isAnswered) return;
                 onChange(toggleMcqAnswerLabel(value, label, maxSelectableCount));
               }}
-              className={`qmu-choice min-h-[56px] px-4 py-3 text-base flex items-center gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)] ${
+              className={`qmu-choice min-h-[56px] px-4 py-3 text-base flex items-center gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line ${
                 labelOnlyOptions ? "justify-center text-center" : "justify-between text-left"
               } ${disabled || isAnswered ? "cursor-default" : "cursor-pointer"}`}
             >
@@ -216,13 +214,13 @@ export default function StudentChoiceAnswerFields({
                     {option.label}
                   </span>
                   {state === "correct" && (
-                    <Icon name="check" className="w-4 h-4 shrink-0" style={{ color: "var(--qmu-success)" }} />
+                    <Icon name="check" className="w-4 h-4 shrink-0 text-qmu-success" />
                   )}
                   {state === "wrong" && (
-                    <Icon name="close" className="w-4 h-4 shrink-0" style={{ color: "var(--qmu-danger)" }} />
+                    <Icon name="close" className="w-4 h-4 shrink-0 text-qmu-danger" />
                   )}
                   {state === "missed-correct" && (
-                    <Icon name="check" className="w-4 h-4 shrink-0" style={{ color: "var(--qmu-success)" }} />
+                    <Icon name="check" className="w-4 h-4 shrink-0 text-qmu-success" />
                   )}
                 </>
               ) : (
@@ -241,15 +239,14 @@ export default function StudentChoiceAnswerFields({
                     />
                   </div>
                   {state === "correct" && (
-                    <Icon name="check" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-success)" }} />
+                    <Icon name="check" className="w-5 h-5 shrink-0 text-qmu-success" />
                   )}
                   {state === "wrong" && (
-                    <Icon name="close" className="w-5 h-5 shrink-0" style={{ color: "var(--qmu-danger)" }} />
+                    <Icon name="close" className="w-5 h-5 shrink-0 text-qmu-danger" />
                   )}
                   {state === "missed-correct" && (
                     <span
-                      className="qmu-display text-xs font-extrabold shrink-0 flex items-center gap-1"
-                      style={{ color: "var(--qmu-success)" }}
+                      className="qmu-display text-xs font-extrabold shrink-0 flex items-center gap-1 text-qmu-success"
                     >
                       <Icon name="check" className="w-3.5 h-3.5" /> {t("answer.correctBadge")}
                     </span>

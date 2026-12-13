@@ -85,38 +85,29 @@ export function TaskReportDialog({ open, message, onMessageChange, submitting, o
       }}
     >
       <div
-        className="qmu-page qmu-card w-full max-w-md p-6"
-        style={{
-          backgroundColor: "var(--qmu-surface)",
-          boxShadow: "0 8px 0 var(--qmu-card-edge), 0 24px 60px rgba(0, 0, 0, 0.28)",
-        }}
+        className="qmu-page qmu-card w-full max-w-md p-6 bg-qmu-surface"
+        style={{ boxShadow: "0 8px 0 var(--qmu-card-edge), 0 24px 60px rgba(0, 0, 0, 0.28)" }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-report-title"
       >
         <h3
           id="task-report-title"
-          className="qmu-display text-xl font-extrabold mb-2"
-          style={{ color: "var(--qmu-fg)" }}
+          className="qmu-display text-xl font-extrabold mb-2 text-qmu-fg"
         >
           {t("report.title")}
         </h3>
-        <p className="text-sm font-semibold mb-4" style={{ color: "var(--qmu-fg-2)" }}>
+        <p className="text-sm font-semibold mb-4 text-qmu-fg-2">
           {t("report.body")}
         </p>
         <textarea
           value={message}
           onChange={(e) => onMessageChange(e.target.value)}
           placeholder={t("report.placeholder")}
-          className="w-full rounded-2xl px-3.5 py-2.5 text-base font-medium min-h-[108px] resize-none mb-2 focus:outline-none focus:ring-4 focus:ring-[var(--qmu-brand-line)]"
-          style={{
-            backgroundColor: "var(--qmu-surface-2)",
-            color: "var(--qmu-fg)",
-            border: "2px solid var(--qmu-border-strong)",
-          }}
+          className="w-full rounded-2xl px-3.5 py-2.5 text-base font-medium min-h-[108px] resize-none mb-2 focus:outline-none focus:ring-4 focus:ring-qmu-brand-line bg-qmu-surface-2 text-qmu-fg border-2 border-qmu-border-strong"
           maxLength={MAX_TASK_REPORT_LENGTH}
         />
-        <div className="qmu-mono text-xs font-semibold mb-5" style={{ color: "var(--qmu-muted)" }}>
+        <div className="qmu-mono text-xs font-semibold mb-5 text-qmu-muted">
           {t("report.counter", { length: message.length, max: MAX_TASK_REPORT_LENGTH, min: MIN_TASK_REPORT_LENGTH })}
         </div>
         <div className="flex items-center justify-end gap-2.5">

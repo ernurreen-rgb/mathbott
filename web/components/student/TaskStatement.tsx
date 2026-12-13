@@ -40,7 +40,7 @@ export default function TaskStatement({ task, imageSrc, viewport }: {
   return (
     <div className="w-full space-y-4 min-w-0">
       <div
-        className={`qmu-task-statement min-w-0 break-words font-semibold leading-[1.65] text-gray-900 ${viewport ? "" : getTaskTextScaleClass(normalizedScale)}`}
+        className={`qmu-task-statement min-w-0 break-words font-semibold leading-[1.65] text-qmu-fg ${viewport ? "" : getTaskTextScaleClass(normalizedScale)}`}
         style={getTaskTextScaleStyle(normalizedScale, viewport)}
       >
         {title && (
@@ -62,7 +62,7 @@ export default function TaskStatement({ task, imageSrc, viewport }: {
             <MathRender latex={body} />
           )
         ) : title ? null : (
-          <span className="text-gray-400">{t("task.textPlaceholder")}</span>
+          <span className="text-qmu-muted">{t("task.textPlaceholder")}</span>
         )}
       </div>
       {src && !imageFailed && (
@@ -73,11 +73,11 @@ export default function TaskStatement({ task, imageSrc, viewport }: {
           height={720}
           unoptimized
           onError={() => setImageFailed(true)}
-          className="qm-image-backdrop mx-auto block max-h-64 w-auto max-w-full rounded-lg border border-gray-200 object-contain"
+          className="qm-image-backdrop mx-auto block max-h-64 w-auto max-w-full rounded-xl border border-qmu-border object-contain"
         />
       )}
       {src && imageFailed && (
-        <div className="mx-auto rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-center text-xs text-amber-800">
+        <div className="mx-auto rounded-xl border border-qmu-gold-line bg-qmu-gold-soft px-3 py-2 text-center text-xs text-qmu-gold">
           {t("task.imageFailed")}
         </div>
       )}

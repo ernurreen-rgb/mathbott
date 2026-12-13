@@ -6,7 +6,7 @@ import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 import { getQuizProgress, getUserQuizHistory } from "@/lib/api/quizzes";
-import { listQuizPlayers, saveQuizPlayer } from "@/lib/quiz-player-storage";
+import { listQuizPlayers, listSessionGuestQuizPlayers, saveQuizPlayer } from "@/lib/quiz-player-storage";
 import { QUIZ_RESULTS_LINKED, syncGuestQuizResults } from "@/lib/quiz-guest-sync";
 import type { QuizPlayerCredentials } from "@/types/quiz";
 import { useI18n } from "@/lib/i18n/provider";
@@ -71,8 +71,13 @@ export default function QuizHistoryPage() {
         }
       }
       const pendingPlayers: QuizPlayerCredentials[] = [];
-      for (const player of listQuizPlayers()) {
-        if (player.accountEmail && player.accountEmail.toLowerCase() !== email) continue;
+      const visibleLocalPlayers = email
+        ? [
+            ...listQuizPlayers().filter((player) => player.accountEmail?.toLowerCase() === email),
+            ...listSessionGuestQuizPlayers(),
+          ]
+        : listSessionGuestQuizPlayers();
+      for (const player of visibleLocalPlayers) {
         const key = `${player.sessionId}:${player.participantId}`;
         const saved = merged.get(key);
         if (saved) {
@@ -137,8 +142,7 @@ export default function QuizHistoryPage() {
               <span>{t("nav.quizzes")}</span>
             </Link>
             <h1
-              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight"
-              style={{ color: "var(--qmu-fg)" }}
+              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg"
             >
               {t("history.title")}
             </h1>
@@ -151,12 +155,7 @@ export default function QuizHistoryPage() {
 
         {!email && (
           <div
-            className="qmu-card flex flex-wrap items-center justify-between gap-3 p-5 text-sm font-semibold"
-            style={{
-              backgroundColor: "var(--qmu-brand-soft)",
-              borderColor: "var(--qmu-brand-line)",
-              color: "var(--qmu-fg-2)",
-            }}
+            className="qmu-card flex flex-wrap items-center justify-between gap-3 p-5 text-sm font-semibold bg-qmu-brand-soft border-qmu-brand-line text-qmu-fg-2"
           >
             <p className="flex-1 min-w-[200px]">{t("history.guestNote")}</p>
             <button
@@ -172,12 +171,7 @@ export default function QuizHistoryPage() {
         {error && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 text-sm font-bold"
-            style={{
-              backgroundColor: "var(--qmu-warm-soft)",
-              borderColor: "var(--qmu-warm-line)",
-              color: "var(--qmu-warm)",
-            }}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 text-sm font-bold bg-qmu-warm-soft border-qmu-warm-line text-qmu-warm"
           >
             <p>{error}</p>
             <button type="button" onClick={refresh} className="qmu-btn-secondary px-3.5 py-1.5 text-xs">
@@ -197,7 +191,7 @@ export default function QuizHistoryPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="qmu-card px-6 py-14 text-center space-y-3">
-            <p className="text-sm sm:text-base font-bold" style={{ color: "var(--qmu-muted)" }}>
+            <p className="text-sm sm:text-base font-bold text-qmu-muted">
               {t("history.empty")}
             </p>
           </div>
@@ -206,30 +200,25 @@ export default function QuizHistoryPage() {
             {items.map((item) => (
               <article key={`${item.sessionId}:${item.participantId}`} className="qmu-card p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="qmu-display text-base sm:text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                  <h2 className="qmu-display text-base sm:text-lg font-extrabold text-qmu-fg">
                     {item.title}
                   </h2>
                   {item.solo && (
                     <span
-                      className="qmu-display rounded-full px-2.5 py-0.5 text-[11px] font-extrabold"
-                      style={{
-                        backgroundColor: "var(--qmu-brand-soft)",
-                        border: "1.5px solid var(--qmu-brand-line)",
-                        color: "var(--qmu-brand-ink)",
-                      }}
+                      className="qmu-display rounded-full px-2.5 py-0.5 text-[11px] font-extrabold bg-qmu-brand-soft border-[1.5px] border-qmu-brand-line text-qmu-brand-ink"
                     >
                       {t("history.solo")}
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <p className="mt-1.5 text-sm font-semibold text-qmu-muted">
                   {t("history.itemSummary", { count: item.score, correct: item.correct, total: item.total })} ·{" "}
-                  <span style={{ color: item.finished ? "var(--qmu-success)" : "var(--qmu-warm)" }}>
+                  <span className={`${(item.finished) ? "text-qmu-success" : "text-qmu-warm"}`}>
                     {item.finished ? t("history.finished") : t("history.inProgress")}
                   </span>
                 </p>
                 {email && item.localOnly && (
-                  <div className="mt-2 text-xs font-bold" style={{ color: "var(--qmu-warm)" }}>
+                  <div className="mt-2 text-xs font-bold text-qmu-warm">
                     {t("history.localOnly")}{" "}
                     <button type="button" onClick={refresh} className="underline">
                       {t("history.relink")}

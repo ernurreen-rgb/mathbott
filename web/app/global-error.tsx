@@ -21,18 +21,20 @@ export default function GlobalError({
   return (
     <html lang={locale}>
       <body>
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-          <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6 text-center">
-            <div className="text-6xl mb-4"><Icon name="alert" /></div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+        <div className="qmu-page min-h-screen flex items-center justify-center p-4">
+          <div className="qmu-card max-w-md w-full p-7 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-danger-soft text-qmu-danger border border-qmu-danger-line">
+              <Icon name="alert" size={28} />
+            </div>
+            <h1 className="qmu-display text-2xl font-extrabold text-qmu-fg mb-2">
               {translate(locale, "error.criticalTitle")}
             </h1>
-            <p className="text-gray-600 mb-4">
+            <p className="text-sm text-qmu-muted mb-5">
               {translate(locale, "error.criticalBody")}
             </p>
             <button
               onClick={reset}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+              className="qmu-btn-primary px-6 py-2.5 text-sm"
             >
               {translate(locale, "common.retry")}
             </button>

@@ -121,16 +121,11 @@ export default function PublicAchievementsPage() {
           <div className="mx-auto w-full max-w-4xl">
             <div className="qmu-card p-10 text-center space-y-4">
               <div
-                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: "var(--qmu-surface-2)",
-                  color: "var(--qmu-muted)",
-                  border: "2px solid var(--qmu-border)",
-                }}
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-surface-2 text-qmu-muted border-2 border-qmu-border"
               >
                 <Icon name="info" className="w-7 h-7" />
               </div>
-              <div className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+              <div className="qmu-display text-lg font-extrabold text-qmu-fg">
                 {error || t("publicProfile.notFound")}
               </div>
               <Link href="/achievements" className="qmu-btn-primary inline-flex items-center px-6 py-3 text-sm">
@@ -159,7 +154,7 @@ export default function PublicAchievementsPage() {
             {!isCurrentUser && (
               <Link
                 href={`/profile/${userData.id}`}
-                className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
               >
                 <Icon name="arrowLeft" size={16} />
                 <span>{t("achievements.backToProfile")}</span>
@@ -168,16 +163,11 @@ export default function PublicAchievementsPage() {
 
             <div className="qmu-card p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight" style={{ color: "var(--qmu-fg)" }}>
+                <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg">
                   {t("achievements.all")}
                 </h1>
                 <span
-                  className="qmu-mono inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-bold"
-                  style={{
-                    backgroundColor: "var(--qmu-gold-soft)",
-                    color: "var(--qmu-gold)",
-                    border: "1.5px solid var(--qmu-gold-line)",
-                  }}
+                  className="qmu-mono inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-bold bg-qmu-gold-soft text-qmu-gold border-[1.5px] border-qmu-gold-line"
                 >
                   <Icon name="trophy" size={15} />
                   <span>
@@ -185,7 +175,7 @@ export default function PublicAchievementsPage() {
                   </span>
                 </span>
               </div>
-              <p className="mt-1.5 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+              <p className="mt-1.5 text-sm font-semibold text-qmu-muted">
                 {isCurrentUser
                   ? t("achievements.yoursUnlocked")
                   : t("achievements.userUnlocked", { name: userData.nickname || t("achievements.userFallback") })}
@@ -193,12 +183,11 @@ export default function PublicAchievementsPage() {
               </p>
               {totalCount > 0 && (
                 <div
-                  className="mt-3.5 h-2.5 overflow-hidden rounded-full"
-                  style={{ backgroundColor: "var(--qmu-surface-2)" }}
+                  className="mt-3.5 h-2.5 overflow-hidden rounded-full bg-qmu-surface-2"
                 >
                   <div
-                    className="h-full rounded-full transition-[width] duration-500"
-                    style={{ width: `${progressPct}%`, backgroundColor: "var(--qmu-gold-solid)" }}
+                    className="h-full rounded-full transition-[width] duration-500 bg-qmu-gold-solid"
+                    style={{ width: `${progressPct}%` }}
                   />
                 </div>
               )}
@@ -247,14 +236,12 @@ export default function PublicAchievementsPage() {
                       <ContentIcon value={achievement.icon} size={30} />
                     </div>
                     <div
-                      className="qmu-display text-sm sm:text-base font-extrabold leading-snug"
-                      style={{ color: unlocked ? "var(--qmu-fg)" : "var(--qmu-muted)" }}
+                      className={`qmu-display text-sm sm:text-base font-extrabold leading-snug ${(unlocked) ? "text-qmu-fg" : "text-qmu-muted"}`}
                     >
                       {achievement.name}
                     </div>
                     <div
-                      className="mt-1.5 text-xs font-semibold leading-relaxed"
-                      style={{ color: unlocked ? "var(--qmu-fg-2)" : "var(--qmu-muted)" }}
+                      className={`mt-1.5 text-xs font-semibold leading-relaxed ${(unlocked) ? "text-qmu-fg-2" : "text-qmu-muted"}`}
                     >
                       {achievement.description}
                     </div>
@@ -265,16 +252,11 @@ export default function PublicAchievementsPage() {
           ) : (
             <div className="qmu-card p-10 text-center space-y-3">
               <div
-                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
-                style={{
-                  backgroundColor: "var(--qmu-surface-2)",
-                  color: "var(--qmu-muted)",
-                  border: "2px solid var(--qmu-border)",
-                }}
+                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-qmu-surface-2 text-qmu-muted border-2 border-qmu-border"
               >
                 <Icon name="award" className="w-7 h-7" />
               </div>
-              <div className="font-bold" style={{ color: "var(--qmu-muted)" }}>
+              <div className="font-bold text-qmu-muted">
                 {t("achievements.notLoaded")}
               </div>
             </div>

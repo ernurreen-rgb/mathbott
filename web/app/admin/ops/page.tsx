@@ -186,19 +186,19 @@ export default function AdminOpsPage() {
   const statusBadgeClass = useMemo(() => {
     switch (summary?.service_status) {
       case "healthy":
-        return "bg-green-100 text-green-700 border-green-200";
+        return "bg-qmu-success-soft text-qmu-success border-qmu-success-line";
       case "degraded":
-        return "bg-yellow-100 text-yellow-700 border-yellow-200";
+        return "bg-qmu-gold-soft text-qmu-gold border-qmu-gold-line";
       case "down":
-        return "bg-red-100 text-red-700 border-red-200";
+        return "bg-qmu-danger-soft text-qmu-danger border-qmu-danger-line";
       default:
-        return "bg-gray-100 text-gray-700 border-gray-200";
+        return "bg-qmu-surface-2 text-qmu-fg-2 border-qmu-border";
     }
   }, [summary?.service_status]);
 
   if (status === "loading" || accessLoading || (allowed && loading)) {
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-20 md:pb-0">
         <DesktopNav />
         <MobileNav currentPage="admin" />
         <div className="container mx-auto px-4 pt-20 md:pt-8 md:ml-64">
@@ -212,28 +212,27 @@ export default function AdminOpsPage() {
 
   if (!allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Қолжетім жоқ</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">Қолжетім жоқ</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5" />
+    <div className="qmu-page min-h-screen pb-20 md:pb-0">
       <DesktopNav />
       <MobileNav currentPage="admin" />
-      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Өндіріс денсаулығы</h1>
-              <p className="text-gray-600">Қате, кешігу және инцидент мониторингі</p>
+              <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg">Өндіріс денсаулығы</h1>
+              <p className="text-sm text-qmu-muted mt-1">Қате, кешігу және инцидент мониторингі</p>
             </div>
             <div className="flex items-center gap-2">
               <Link
                 href="/admin"
-                className="rounded-lg border border-white/40 bg-white/70 px-3 py-2 text-sm text-gray-700 hover:bg-white"
+                className="qmu-btn-secondary px-3.5 py-2 text-sm"
               >
                 Артқа
               </Link>
@@ -247,14 +246,14 @@ export default function AdminOpsPage() {
                   void loadBackups();
                   void loadErrorTotals();
                 }}
-                className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                className="qmu-btn-primary px-3.5 py-2 text-sm"
               >
                 {refreshing ? "Жаңартылуда..." : "Жаңарту"}
               </button>
             </div>
           </div>
 
-          <div role="tablist" aria-label="Бөлім" className="inline-flex rounded-xl border border-white/40 bg-white/70 p-1">
+          <div role="tablist" aria-label="Бөлім" className="inline-flex rounded-xl border-2 border-qmu-border bg-qmu-surface p-1 gap-1">
             {TABS.map((item) => (
               <button
                 key={item.key}
@@ -262,15 +261,17 @@ export default function AdminOpsPage() {
                 role="tab"
                 aria-selected={tab === item.key}
                 onClick={() => setTab(item.key)}
-                className={`rounded-lg px-4 py-2 text-sm font-medium ${
-                  tab === item.key ? "bg-blue-600 text-white" : "text-gray-700 hover:bg-white"
+                className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                  tab === item.key
+                    ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "text-qmu-fg-2 hover:bg-qmu-surface-2 hover:text-qmu-fg"
                 }`}
               >
                 {item.label}
                 {item.key === "errors" && errorTotals && errorTotals.open > 0 ? (
                   <span
-                    className={`ml-2 inline-flex min-w-[1.5rem] justify-center rounded-full px-1.5 text-xs ${
-                      tab === item.key ? "bg-white/25 text-white" : "bg-red-100 text-red-700"
+                    className={`ml-2 inline-flex min-w-[1.5rem] justify-center rounded-full px-1.5 text-xs font-bold ${
+                      tab === item.key ? "bg-white/25 text-white" : "bg-qmu-danger-soft text-qmu-danger"
                     }`}
                   >
                     {errorTotals.open}
@@ -285,7 +286,7 @@ export default function AdminOpsPage() {
           ) : (
           <>
           {error ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+            <div className="rounded-xl border border-qmu-danger-line bg-qmu-danger-soft p-4 text-sm font-medium text-qmu-danger">
               {error}
             </div>
           ) : null}
@@ -295,15 +296,15 @@ export default function AdminOpsPage() {
               label="Service"
               value={summary?.service_status || "-"}
               extra={summary?.updated_at ? `Жаңарту: ${summary.updated_at}` : ""}
-              valueClass={`inline-flex px-2 py-1 rounded border ${statusBadgeClass}`}
+              valueClass={`inline-flex px-2.5 py-0.5 rounded-lg border text-lg ${statusBadgeClass}`}
             />
             <KpiCard
               label="DB"
               value={summary?.database_status || "-"}
               valueClass={
                 summary?.database_status === "ok"
-                  ? "text-green-700 font-semibold"
-                  : "text-red-700 font-semibold"
+                  ? "text-qmu-success font-bold"
+                  : "text-qmu-danger font-bold"
               }
             />
             <KpiCard label="5m Error Rate" value={fmtPercent(summary?.error_rate_5m || 0)} />
@@ -312,26 +313,26 @@ export default function AdminOpsPage() {
             <button
               type="button"
               onClick={() => setTab("errors")}
-              className="text-left rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="text-left rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-qmu-brand"
               aria-label={`Ашық қателер: ${errorTotals ? errorTotals.open : "белгісіз"}. Журналды ашу`}
             >
               <KpiCard
                 label="Ашық қателер"
                 value={errorTotals ? String(errorTotals.open) : "-"}
                 extra="Журналды ашу →"
-                valueClass={errorTotals && errorTotals.open > 0 ? "text-red-700" : ""}
+                valueClass={errorTotals && errorTotals.open > 0 ? "text-qmu-danger" : ""}
               />
             </button>
           </div>
 
           <BackupStatusCard status={backups} error={backupsError} loading={backupsLoading} />
 
-          <div className="glass rounded-2xl border border-white/30 p-4">
+          <div className="qmu-card p-5">
             <div className="flex flex-wrap items-center gap-3 mb-4">
-              <label className="text-sm text-gray-700">
+              <label className="text-sm font-semibold text-qmu-fg-2 flex items-center gap-2">
                 Кезең
                 <select
-                  className="ml-2 rounded border border-gray-300 bg-white px-2 py-1"
+                  className="rounded-xl border-2 border-qmu-border bg-qmu-surface px-3 py-1.5 text-sm font-semibold text-qmu-fg focus:border-qmu-brand focus:outline-none"
                   value={range}
                   onChange={(e) => setRange(e.target.value as OpsTimeseriesRange)}
                 >
@@ -346,13 +347,13 @@ export default function AdminOpsPage() {
               <ChartCard title="Requests vs Errors">
                 <ResponsiveContainer width="100%" height={280}>
                   <LineChart data={timeseries}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="ts" tickFormatter={fmtTsShort} minTickGap={30} />
-                    <YAxis />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--qmu-border)" />
+                    <XAxis dataKey="ts" tickFormatter={fmtTsShort} minTickGap={30} stroke="var(--qmu-muted)" tick={{ fill: "var(--qmu-muted)", fontSize: 12 }} />
+                    <YAxis stroke="var(--qmu-muted)" tick={{ fill: "var(--qmu-muted)", fontSize: 12 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "var(--qmu-surface)", borderColor: "var(--qmu-border)", borderRadius: 12, color: "var(--qmu-fg)" }} />
                     <Legend />
-                    <Line type="monotone" dataKey="requests" stroke="#2563eb" dot={false} />
-                    <Line type="monotone" dataKey="errors" stroke="#dc2626" dot={false} />
+                    <Line type="monotone" dataKey="requests" stroke="#2563eb" strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="errors" stroke="#dc2626" strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -360,12 +361,12 @@ export default function AdminOpsPage() {
               <ChartCard title="Error Rate %">
                 <ResponsiveContainer width="100%" height={280}>
                   <AreaChart data={timeseries}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="ts" tickFormatter={fmtTsShort} minTickGap={30} />
-                    <YAxis />
-                    <Tooltip formatter={(val: any) => `${Number(val || 0).toFixed(2)}%`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--qmu-border)" />
+                    <XAxis dataKey="ts" tickFormatter={fmtTsShort} minTickGap={30} stroke="var(--qmu-muted)" tick={{ fill: "var(--qmu-muted)", fontSize: 12 }} />
+                    <YAxis stroke="var(--qmu-muted)" tick={{ fill: "var(--qmu-muted)", fontSize: 12 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "var(--qmu-surface)", borderColor: "var(--qmu-border)", borderRadius: 12, color: "var(--qmu-fg)" }} formatter={(val: any) => `${Number(val || 0).toFixed(2)}%`} />
                     <Legend />
-                    <Area type="monotone" dataKey="error_rate" stroke="#f59e0b" fill="#fef3c7" />
+                    <Area type="monotone" dataKey="error_rate" stroke="#d97706" fill="var(--qmu-gold-soft)" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -373,24 +374,24 @@ export default function AdminOpsPage() {
               <ChartCard title="P95 Latency">
                 <ResponsiveContainer width="100%" height={280}>
                   <LineChart data={timeseries}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="ts" tickFormatter={fmtTsShort} minTickGap={30} />
-                    <YAxis />
-                    <Tooltip formatter={(val: any) => `${Number(val || 0).toFixed(0)} ms`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--qmu-border)" />
+                    <XAxis dataKey="ts" tickFormatter={fmtTsShort} minTickGap={30} stroke="var(--qmu-muted)" tick={{ fill: "var(--qmu-muted)", fontSize: 12 }} />
+                    <YAxis stroke="var(--qmu-muted)" tick={{ fill: "var(--qmu-muted)", fontSize: 12 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "var(--qmu-surface)", borderColor: "var(--qmu-border)", borderRadius: 12, color: "var(--qmu-fg)" }} formatter={(val: any) => `${Number(val || 0).toFixed(0)} ms`} />
                     <Legend />
-                    <Line type="monotone" dataKey="p95_ms" stroke="#7c3aed" dot={false} />
+                    <Line type="monotone" dataKey="p95_ms" stroke="#ea580c" strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </ChartCard>
             </div>
           </div>
 
-          <div className="glass rounded-2xl border border-white/30 p-4">
+          <div className="qmu-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h2 className="text-xl font-semibold text-gray-900">Инциденттер</h2>
+              <h2 className="qmu-display text-xl font-bold text-qmu-fg">Инциденттер</h2>
               <div className="flex flex-wrap gap-2">
                 <select
-                  className="rounded border border-gray-300 bg-white px-2 py-1 text-sm"
+                  className="rounded-xl border-2 border-qmu-border bg-qmu-surface px-3 py-1.5 text-sm font-semibold text-qmu-fg focus:border-qmu-brand focus:outline-none"
                   value={incidentStatus}
                   onChange={(e) => setIncidentStatus(e.target.value as "open" | "resolved" | "all")}
                 >
@@ -399,7 +400,7 @@ export default function AdminOpsPage() {
                   <option value="all">Барлығы</option>
                 </select>
                 <select
-                  className="rounded border border-gray-300 bg-white px-2 py-1 text-sm"
+                  className="rounded-xl border-2 border-qmu-border bg-qmu-surface px-3 py-1.5 text-sm font-semibold text-qmu-fg focus:border-qmu-brand focus:outline-none"
                   value={incidentSeverity}
                   onChange={(e) =>
                     setIncidentSeverity(e.target.value as "critical" | "high" | "medium" | "all")
@@ -414,48 +415,48 @@ export default function AdminOpsPage() {
             </div>
 
             {incidents.length === 0 ? (
-              <div className="rounded border border-dashed border-gray-300 bg-white/60 p-6 text-center text-gray-600">
+              <div className="rounded-xl border-2 border-dashed border-qmu-border bg-qmu-surface-2 p-6 text-center text-sm text-qmu-muted">
                 Инциденттер табылмады
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
                   <thead>
-                    <tr className="text-left text-gray-600 border-b border-gray-200">
-                      <th className="py-2 pr-3">Уақыты</th>
-                      <th className="py-2 pr-3">Түрі</th>
-                      <th className="py-2 pr-3">Severity</th>
-                      <th className="py-2 pr-3">Status</th>
-                      <th className="py-2 pr-3">Occurrences</th>
-                      <th className="py-2 pr-3">Тақырып</th>
+                    <tr className="text-left text-xs uppercase tracking-wide text-qmu-muted border-b border-qmu-border">
+                      <th className="py-2.5 pr-3 font-bold">Уақыты</th>
+                      <th className="py-2.5 pr-3 font-bold">Түрі</th>
+                      <th className="py-2.5 pr-3 font-bold">Severity</th>
+                      <th className="py-2.5 pr-3 font-bold">Status</th>
+                      <th className="py-2.5 pr-3 font-bold">Occurrences</th>
+                      <th className="py-2.5 pr-3 font-bold">Тақырып</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-qmu-border">
                     {incidents.map((incident) => (
-                      <tr key={incident.id} className="border-b border-gray-100 align-top">
-                        <td className="py-2 pr-3 whitespace-nowrap">
+                      <tr key={incident.id} className="align-top text-qmu-fg">
+                        <td className="py-3 pr-3 whitespace-nowrap">
                           <div>{incident.first_seen_at}</div>
-                          <div className="text-gray-500">Соңғы: {incident.last_seen_at}</div>
+                          <div className="text-xs text-qmu-muted">Соңғы: {incident.last_seen_at}</div>
                         </td>
-                        <td className="py-2 pr-3">{incident.kind}</td>
-                        <td className="py-2 pr-3">
+                        <td className="py-3 pr-3">{incident.kind}</td>
+                        <td className="py-3 pr-3">
                           <SeverityBadge severity={incident.severity} />
                         </td>
-                        <td className="py-2 pr-3">
+                        <td className="py-3 pr-3">
                           <span
-                            className={`inline-flex rounded px-2 py-0.5 text-xs font-medium ${
+                            className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-bold ${
                               incident.status === "open"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-green-100 text-green-700"
+                                ? "bg-qmu-danger-soft text-qmu-danger border-qmu-danger-line"
+                                : "bg-qmu-success-soft text-qmu-success border-qmu-success-line"
                             }`}
                           >
                             {incident.status}
                           </span>
                         </td>
-                        <td className="py-2 pr-3">{incident.occurrences}</td>
-                        <td className="py-2 pr-3">
-                          <div className="font-medium text-gray-900">{incident.title}</div>
-                          <div className="text-gray-600">{incident.message}</div>
+                        <td className="py-3 pr-3 font-semibold">{incident.occurrences}</td>
+                        <td className="py-3 pr-3">
+                          <div className="font-semibold text-qmu-fg">{incident.title}</div>
+                          <div className="text-qmu-muted">{incident.message}</div>
                         </td>
                       </tr>
                     ))}
@@ -484,18 +485,18 @@ function KpiCard({
   valueClass?: string;
 }) {
   return (
-    <div className="glass rounded-xl border border-white/30 p-4">
-      <div className="text-xs uppercase tracking-wide text-gray-500">{label}</div>
-      <div className={`mt-2 text-2xl font-bold text-gray-900 ${valueClass || ""}`}>{value}</div>
-      {extra ? <div className="mt-2 text-xs text-gray-500">{extra}</div> : null}
+    <div className="qmu-card p-4 h-full">
+      <div className="text-xs font-bold uppercase tracking-wide text-qmu-muted">{label}</div>
+      <div className={`mt-2 text-2xl font-extrabold text-qmu-fg ${valueClass || ""}`}>{value}</div>
+      {extra ? <div className="mt-2 text-xs text-qmu-muted">{extra}</div> : null}
     </div>
   );
 }
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/30 bg-white/70 p-3">
-      <h3 className="mb-2 text-sm font-semibold text-gray-700">{title}</h3>
+    <div className="rounded-xl border border-qmu-border bg-qmu-surface-2 p-3.5">
+      <h3 className="mb-2 text-sm font-bold text-qmu-fg-2">{title}</h3>
       {children}
     </div>
   );
@@ -504,9 +505,9 @@ function ChartCard({ title, children }: { title: string; children: React.ReactNo
 function SeverityBadge({ severity }: { severity: OpsIncident["severity"] }) {
   const cls =
     severity === "critical"
-      ? "bg-red-100 text-red-700"
+      ? "bg-qmu-danger-soft text-qmu-danger border-qmu-danger-line"
       : severity === "high"
-      ? "bg-orange-100 text-orange-700"
-      : "bg-yellow-100 text-yellow-700";
-  return <span className={`inline-flex rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{severity}</span>;
+      ? "bg-qmu-warm-soft text-qmu-warm border-qmu-warm-line"
+      : "bg-qmu-gold-soft text-qmu-gold border-qmu-gold-line";
+  return <span className={`inline-flex rounded-lg border px-2 py-0.5 text-xs font-bold ${cls}`}>{severity}</span>;
 }

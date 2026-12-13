@@ -342,11 +342,11 @@ function ReportsPageContent() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending": return "bg-yellow-100 text-yellow-800";
-      case "in_progress": return "bg-blue-100 text-blue-800";
-      case "resolved": return "bg-green-100 text-green-800";
-      case "dismissed": return "bg-gray-100 text-gray-800";
-      default: return "bg-gray-100 text-gray-800";
+      case "pending": return "bg-qmu-gold-soft text-qmu-gold border border-qmu-gold-line";
+      case "in_progress": return "bg-qmu-brand-soft text-qmu-brand-ink border border-qmu-brand-line";
+      case "resolved": return "bg-qmu-success-soft text-qmu-success border border-qmu-success-line";
+      case "dismissed": return "bg-qmu-surface-2 text-qmu-muted border border-qmu-border";
+      default: return "bg-qmu-surface-2 text-qmu-muted border border-qmu-border";
     }
   };
 
@@ -372,8 +372,8 @@ function ReportsPageContent() {
   const renderReportList = (items: Report[]) => {
     if (items.length === 0) {
       return (
-        <div className="text-center py-6 sm:py-8">
-          <div className="text-gray-600 text-sm sm:text-base">Шағымдар табылмады</div>
+        <div className="qmu-card text-center py-8 sm:py-10">
+          <div className="text-qmu-muted text-sm sm:text-base">Шағымдар табылмады</div>
         </div>
       );
     }
@@ -381,25 +381,25 @@ function ReportsPageContent() {
     return (
       <div className="space-y-4">
         {items.map((report) => (
-          <div key={`${report.source || "lesson"}-${report.id}`} className="bg-white rounded-lg shadow p-4 sm:p-6">
+          <div key={`${report.source || "lesson"}-${report.id}`} className="qmu-card p-4 sm:p-6">
             <div className="flex flex-col lg:flex-row justify-between items-start gap-4 mb-4">
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(report.status)}`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusColor(report.status)}`}>
                     {getStatusText(report.status)}
                   </span>
-                  <span className="text-sm text-gray-500">
+                  <span className="text-xs font-mono text-qmu-muted">
                     ID: {report.id}
                   </span>
                 </div>
-                <div className="space-y-2 text-sm text-gray-600">
+                <div className="space-y-2 text-sm text-qmu-fg-2">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                    <strong className="text-gray-900">Пайдаланушы:</strong>
+                    <strong className="text-qmu-fg">Пайдаланушы:</strong>
                     <span className="break-all">{report.user_nickname || report.user_email}</span>
                   </div>
                   {(report.module_name || report.section_name || report.mini_lesson_title) && (
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                      <strong className="text-gray-900">Модуль/Бөлім:</strong>
+                      <strong className="text-qmu-fg">Модуль/Бөлім:</strong>
                       <span className="break-words">
                         {report.module_name || "Белгісіз"}
                         {report.section_name && <><Icon name="chevronRight" /> {report.section_name}</>}
@@ -410,25 +410,25 @@ function ReportsPageContent() {
                   )}
                   {report.trial_test_title && (
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                      <strong className="text-gray-900">Сынақ тесті:</strong>
+                      <strong className="text-qmu-fg">Сынақ тесті:</strong>
                       <span className="break-words">{report.trial_test_title}</span>
                     </div>
                   )}
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                    <strong className="text-gray-900">Тапсырма ID:</strong>
+                    <strong className="text-qmu-fg">Тапсырма ID:</strong>
                     <span>{report.task_id}</span>
                   </div>
                   <div>
-                    <strong className="text-gray-900">Тапсырма:</strong>
+                    <strong className="text-qmu-fg">Тапсырма:</strong>{" "}
                     <span className="break-words">{report.task_text?.substring(0, 100)}...</span>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                    <strong className="text-gray-900">Жасалған:</strong>
+                    <strong className="text-qmu-fg">Жасалған:</strong>
                     <span>{new Date(report.created_at).toLocaleString('kk-KZ')}</span>
                   </div>
                   {report.resolved_at && (
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                      <strong className="text-gray-900">Шешілген:</strong>
+                      <strong className="text-qmu-fg">Шешілген:</strong>
                       <span>
                         {new Date(report.resolved_at).toLocaleString('kk-KZ')}
                         {report.resolver_nickname && ` (${report.resolver_nickname})`}
@@ -442,7 +442,7 @@ function ReportsPageContent() {
                   <button
                     onClick={() => updateReportStatus(report, "in_progress")}
                     disabled={updatingStatus === reportKey(report)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm disabled:opacity-50 flex-1 sm:flex-none min-w-0"
+                    className="qmu-btn-primary px-3 py-2 text-sm disabled:opacity-50 flex-1 sm:flex-none min-w-0"
                   >
                     {updatingStatus === reportKey(report) ? "..." : "Өңдеуге алу"}
                   </button>
@@ -451,7 +451,7 @@ function ReportsPageContent() {
                   <button
                     onClick={() => updateReportStatus(report, "resolved")}
                     disabled={updatingStatus === reportKey(report)}
-                    className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded text-sm disabled:opacity-50 flex-1 sm:flex-none min-w-0"
+                    className="rounded-xl bg-qmu-success-solid hover:bg-qmu-success-hover text-white font-bold px-3 py-2 text-sm shadow-qmu-success disabled:opacity-50 flex-1 sm:flex-none min-w-0"
                   >
                     {updatingStatus === reportKey(report) ? "..." : "Шешу"}
                   </button>
@@ -460,7 +460,7 @@ function ReportsPageContent() {
                   <button
                     onClick={() => updateReportStatus(report, "dismissed")}
                     disabled={updatingStatus === reportKey(report)}
-                    className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded text-sm disabled:opacity-50 flex-1 sm:flex-none min-w-0"
+                    className="qmu-btn-secondary px-3 py-2 text-sm disabled:opacity-50 flex-1 sm:flex-none min-w-0"
                   >
                     {updatingStatus === reportKey(report) ? "..." : "Қабылдамау"}
                   </button>
@@ -468,7 +468,7 @@ function ReportsPageContent() {
                 {report.source !== "trial_test" && (
                   <button
                     onClick={() => openTaskEditor(report)}
-                    className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded text-sm flex-1 sm:flex-none min-w-0"
+                    className="qmu-btn-secondary px-3 py-2 text-sm flex-1 sm:flex-none min-w-0"
                   >
                     <Icon name="edit" /> Өзгерту
                   </button>
@@ -476,15 +476,15 @@ function ReportsPageContent() {
                 <button
                   onClick={() => deleteReport(report)}
                   disabled={deletingReport === reportKey(report)}
-                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded text-sm disabled:opacity-50 flex-1 sm:flex-none min-w-0"
+                  className="rounded-xl bg-qmu-danger-solid hover:bg-qmu-danger-hover text-white font-bold px-3 py-2 text-sm shadow-qmu-danger disabled:opacity-50 flex-1 sm:flex-none min-w-0"
                 >
                   {deletingReport === reportKey(report) ? "..." : <><Icon name="trash" /> Жою</>}
                 </button>
               </div>
             </div>
-            <div className="border-t pt-4">
-              <div className="text-gray-900 font-medium mb-2 text-sm sm:text-base">Хабарлама:</div>
-              <div className="bg-gray-50 rounded p-3 text-gray-700 whitespace-pre-wrap text-sm sm:text-base break-words">
+            <div className="border-t border-qmu-border pt-4">
+              <div className="text-qmu-fg font-bold mb-2 text-sm sm:text-base">Хабарлама:</div>
+              <div className="bg-qmu-surface-2 border border-qmu-border rounded-xl p-3 text-qmu-fg-2 whitespace-pre-wrap text-sm sm:text-base break-words">
                 {report.message}
               </div>
             </div>
@@ -496,44 +496,44 @@ function ReportsPageContent() {
 
   if (status === "loading" || accessLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Жүктелуде...</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">Жүктелуде...</div>
       </div>
     );
   }
 
   if (!session?.user?.email || !allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">{!session?.user?.email ? "Кіру қажет" : "Қолжетім жоқ"}</div>
+      <div className="qmu-page min-h-screen flex items-center justify-center">
+        <div className="text-xl font-bold text-qmu-fg">{!session?.user?.email ? "Кіру қажет" : "Қолжетім жоқ"}</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="qmu-page min-h-screen pb-20 md:pb-0">
       <DesktopNav currentPage="admin" />
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="w-full max-w-7xl">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Шағымдар</h1>
+          <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold text-qmu-fg">Шағымдар</h1>
           <Link
             href={canManageContent ? "/admin/cms" : "/admin"}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm sm:text-base w-full sm:w-auto text-center"
+            className="qmu-btn-secondary px-4 py-2 text-sm w-full sm:w-auto text-center"
           >
             {canManageContent ? "CMS-ке қайту" : "Әкімші панеліне қайту"}
           </Link>
         </div>
 
         {/* Статус бойынша сүзгі */}
-        <div className="bg-white rounded-lg shadow p-4 mb-6">
+        <div className="qmu-card p-4 mb-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">Статус бойынша сүзу:</label>
+            <label className="text-sm font-bold text-qmu-fg-2 whitespace-nowrap">Статус бойынша сүзу:</label>
             <div className="flex gap-2 w-full sm:w-auto">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="border border-gray-300 rounded-md px-3 py-2 text-sm flex-1 sm:flex-none min-w-0"
+                className="border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none flex-1 sm:flex-none min-w-0"
               >
                 <option value="">Барлық</option>
                 <option value="pending">Күтуде</option>
@@ -543,12 +543,12 @@ function ReportsPageContent() {
               </select>
               <button
                 onClick={fetchReports}
-                className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm whitespace-nowrap"
+                className="qmu-btn-primary px-4 py-2 text-sm whitespace-nowrap"
               >
                 Жаңарту
               </button>
             </div>
-            <div className="text-xs text-gray-500 mt-2">
+            <div className="text-xs text-qmu-muted">
               Шағымдарда модуль/бөлім ақпараты көрсетіледі
             </div>
           </div>
@@ -556,7 +556,7 @@ function ReportsPageContent() {
 
         {/* Қате */}
         {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6 text-sm sm:text-base">
+          <div className="bg-qmu-danger-soft border border-qmu-danger-line text-qmu-danger px-4 py-3 rounded-xl mb-6 text-sm sm:text-base">
             {error}
           </div>
         )}
@@ -564,7 +564,7 @@ function ReportsPageContent() {
         {/* Жүктелу */}
         {loading && (
           <div className="text-center py-8 sm:py-12">
-            <div className="text-gray-600 text-base sm:text-lg">Жүктелуде...</div>
+            <div className="text-qmu-muted text-base sm:text-lg">Жүктелуде...</div>
           </div>
         )}
 
@@ -575,10 +575,10 @@ function ReportsPageContent() {
               <button
                 type="button"
                 onClick={() => setView("module")}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold ${
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
                   currentView === "module"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+                    ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "bg-qmu-surface border-2 border-qmu-border text-qmu-fg-2 hover:bg-qmu-surface-2"
                 }`}
               >
                 Модульден келген шағымдар ({moduleReports.length})
@@ -586,10 +586,10 @@ function ReportsPageContent() {
               <button
                 type="button"
                 onClick={() => setView("trial")}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold ${
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
                   currentView === "trial"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+                    ? "bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    : "bg-qmu-surface border-2 border-qmu-border text-qmu-fg-2 hover:bg-qmu-surface-2"
                 }`}
               >
                 Сынақ тестінен келген шағымдар ({trialReports.length})
@@ -597,7 +597,7 @@ function ReportsPageContent() {
             </div>
 
             <div>
-              <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-4">
+              <h2 className="qmu-display text-xl sm:text-2xl font-bold text-qmu-fg mb-4">
                 {currentView === "trial" ? "Сынақ тестінен келген шағымдар" : "Модульден келген шағымдар"}
               </h2>
               {currentView === "trial"
@@ -612,17 +612,17 @@ function ReportsPageContent() {
 
       {/* Task Edit Modal */}
       {editingTask && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-qmu-surface border-2 border-qmu-border rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">Тапсырманы өңдеу</h3>
+              <h3 className="qmu-display text-lg font-bold text-qmu-fg mb-4">Тапсырманы өңдеу</h3>
 
               {/* Task location info */}
               {(editingTask.task.module_name || editingTask.task.section_name || editingTask.task.lesson_title || editingTask.task.mini_lesson_title) && (
-                <div className="mb-4 p-3 bg-blue-50 rounded-lg">
-                  <div className="text-sm text-blue-800">
+                <div className="mb-4 p-3 bg-qmu-brand-soft border border-qmu-brand-line rounded-xl">
+                  <div className="text-sm text-qmu-brand-ink">
                     <strong>Орналасқан жері:</strong>
-                    <div className="mt-1">
+                    <div className="mt-1 space-y-0.5">
                       {editingTask.task.module_name && <div><Icon name="book" /> Модуль: {editingTask.task.module_name}</div>}
                       {editingTask.task.section_name && <div><Icon name="book" /> Бөлім: {editingTask.task.section_name}</div>}
                       {editingTask.task.lesson_title && <div><Icon name="test" /> Сабақ: {editingTask.task.lesson_title}</div>}
@@ -634,33 +634,33 @@ function ReportsPageContent() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-bold text-qmu-fg-2 mb-1">
                     Тапсырма мәтіні
                   </label>
                   <textarea
                     value={taskForm.text}
                     onChange={(e) => setTaskForm({ ...taskForm, text: e.target.value })}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                    className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                     rows={3}
                   />
                 </div>
 
                 {taskForm.question_type === "input" && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-bold text-qmu-fg-2 mb-1">
                       Жауап
                     </label>
                     <input
                       type="text"
                       value={taskForm.answer}
                       onChange={(e) => setTaskForm({ ...taskForm, answer: e.target.value })}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                      className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-bold text-qmu-fg-2 mb-1">
                     Сұрақ түрі
                   </label>
                   <select
@@ -676,7 +676,7 @@ function ReportsPageContent() {
                         correctOptions: filteredCorrect.length > 0 ? filteredCorrect : ["A"],
                       });
                     }}
-                    className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+                    className="border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                   >
                     <option value="input">Мәтін енгізу</option>
                     <option value="tf">Шын/Жалған</option>
@@ -689,62 +689,62 @@ function ReportsPageContent() {
 
                 {(taskForm.question_type === "mcq" || taskForm.question_type === "mcq6" || taskForm.question_type === "context" || taskForm.question_type === "select") && (
                   <div className="space-y-3">
-                    <h4 className="font-medium text-gray-900">Нұсқалар:</h4>
+                    <h4 className="font-bold text-qmu-fg">Нұсқалар:</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm text-gray-600 mb-1">A:</label>
+                        <label className="block text-sm text-qmu-muted mb-1">A:</label>
                         <input
                           type="text"
                           value={taskForm.optionA}
                           onChange={(e) => setTaskForm({ ...taskForm, optionA: e.target.value })}
-                          className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                          className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-gray-600 mb-1">B:</label>
+                        <label className="block text-sm text-qmu-muted mb-1">B:</label>
                         <input
                           type="text"
                           value={taskForm.optionB}
                           onChange={(e) => setTaskForm({ ...taskForm, optionB: e.target.value })}
-                          className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                          className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-gray-600 mb-1">C:</label>
+                        <label className="block text-sm text-qmu-muted mb-1">C:</label>
                         <input
                           type="text"
                           value={taskForm.optionC}
                           onChange={(e) => setTaskForm({ ...taskForm, optionC: e.target.value })}
-                          className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                          className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-gray-600 mb-1">D:</label>
+                        <label className="block text-sm text-qmu-muted mb-1">D:</label>
                         <input
                           type="text"
                           value={taskForm.optionD}
                           onChange={(e) => setTaskForm({ ...taskForm, optionD: e.target.value })}
-                          className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                          className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                         />
                       </div>
                       {taskForm.question_type === "mcq6" && (
                         <>
                           <div>
-                            <label className="block text-sm text-gray-600 mb-1">E:</label>
+                            <label className="block text-sm text-qmu-muted mb-1">E:</label>
                             <input
                               type="text"
                               value={taskForm.optionE}
                               onChange={(e) => setTaskForm({ ...taskForm, optionE: e.target.value })}
-                              className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                              className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                             />
                           </div>
                           <div>
-                            <label className="block text-sm text-gray-600 mb-1">F:</label>
+                            <label className="block text-sm text-qmu-muted mb-1">F:</label>
                             <input
                               type="text"
                               value={taskForm.optionF}
                               onChange={(e) => setTaskForm({ ...taskForm, optionF: e.target.value })}
-                              className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                              className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                             />
                           </div>
                         </>
@@ -752,7 +752,7 @@ function ReportsPageContent() {
                     </div>
                     {(taskForm.question_type === "mcq" || taskForm.question_type === "mcq6" || taskForm.question_type === "context") && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-bold text-qmu-fg-2 mb-1">
                         Дұрыс жауап
                       </label>
                       <div className="flex flex-wrap gap-2">
@@ -777,8 +777,10 @@ function ReportsPageContent() {
                                   };
                                 })
                               }
-                              className={`h-9 min-w-9 rounded border px-2 text-sm font-bold ${
-                                isSelected ? "border-purple-700 bg-purple-600 text-white" : "border-gray-300 bg-white text-gray-800"
+                              className={`h-9 min-w-9 rounded-xl border-2 px-2.5 text-sm font-bold transition-colors ${
+                                isSelected
+                                  ? "border-qmu-brand bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                                  : "border-qmu-border bg-qmu-surface text-qmu-fg hover:bg-qmu-surface-2"
                               }`}
                             >
                               {label}
@@ -796,13 +798,13 @@ function ReportsPageContent() {
                             placeholder="1-қосымша сұрақ"
                             value={taskForm.subQuestion1}
                             onChange={(e) => setTaskForm({ ...taskForm, subQuestion1: e.target.value })}
-                            className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                            className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                           />
                           <select
                             aria-label="1-қосымша сұрақтың дұрыс жауабы"
                             value={taskForm.correctSub1}
                             onChange={(e) => setTaskForm({ ...taskForm, correctSub1: e.target.value as "A" | "B" | "C" | "D" })}
-                            className="border border-gray-300 rounded px-2 py-1 text-sm"
+                            className="border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                           >
                             {["A", "B", "C", "D"].map((l) => <option key={l} value={l}>{l}</option>)}
                           </select>
@@ -813,13 +815,13 @@ function ReportsPageContent() {
                             placeholder="2-қосымша сұрақ"
                             value={taskForm.subQuestion2}
                             onChange={(e) => setTaskForm({ ...taskForm, subQuestion2: e.target.value })}
-                            className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
+                            className="w-full border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                           />
                           <select
                             aria-label="2-қосымша сұрақтың дұрыс жауабы"
                             value={taskForm.correctSub2}
                             onChange={(e) => setTaskForm({ ...taskForm, correctSub2: e.target.value as "A" | "B" | "C" | "D" })}
-                            className="border border-gray-300 rounded px-2 py-1 text-sm"
+                            className="border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-2.5 py-1.5 text-sm focus:border-qmu-brand focus:outline-none"
                           >
                             {["A", "B", "C", "D"].map((l) => <option key={l} value={l}>{l}</option>)}
                           </select>
@@ -831,13 +833,13 @@ function ReportsPageContent() {
 
                 {taskForm.question_type === "tf" && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-bold text-qmu-fg-2 mb-1">
                       Дұрыс жауап
                     </label>
                     <select
                       value={taskForm.correctTf}
                       onChange={(e) => setTaskForm({ ...taskForm, correctTf: e.target.value as any })}
-                      className="border border-gray-300 rounded-md px-3 py-2 text-sm"
+                      className="border-2 border-qmu-border bg-qmu-surface text-qmu-fg rounded-xl px-3 py-2 text-sm focus:border-qmu-brand focus:outline-none"
                     >
                       <option value="true">Шын</option>
                       <option value="false">Жалған</option>
@@ -849,13 +851,13 @@ function ReportsPageContent() {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setEditingTask(null)}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                  className="qmu-btn-secondary px-4 py-2 text-sm"
                 >
                   Бас тарту
                 </button>
                 <button
                   onClick={saveTaskChanges}
-                  className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded"
+                  className="qmu-btn-primary px-4 py-2 text-sm"
                 >
                   Сақтау
                 </button>
@@ -870,7 +872,7 @@ function ReportsPageContent() {
 
 export default function ReportsPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
+    <Suspense fallback={<div className="qmu-page min-h-screen" />}>
       <ReportsPageContent />
     </Suspense>
   );

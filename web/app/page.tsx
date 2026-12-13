@@ -37,10 +37,9 @@ function HomeSpinner({ label }: { label: string }) {
     <div className="qmu-page min-h-screen flex items-center justify-center px-4">
       <div className="text-center">
         <div
-          className="mx-auto mb-4 h-11 w-11 animate-spin rounded-full border-4"
-          style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+          className="mx-auto mb-4 h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
         />
-        <p className="font-bold" style={{ color: "var(--qmu-fg-2)" }}>
+        <p className="font-bold text-qmu-fg-2">
           {label}
         </p>
       </div>
@@ -80,26 +79,20 @@ function HomeContent() {
             <div className="qmu-card p-7 sm:p-9 text-center">
               {/* Tactile 3D brand tile */}
               <div
-                className="qmu-display mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl text-xl font-extrabold"
-                style={{
-                  backgroundColor: "var(--qmu-brand)",
-                  color: "var(--qmu-brand-fg)",
-                  boxShadow: "0 5px 0 var(--qmu-brand-edge)",
-                }}
+                className="qmu-display mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl text-xl font-extrabold bg-qmu-brand text-qmu-brand-fg"
+                style={{ boxShadow: "0 5px 0 var(--qmu-brand-edge)" }}
               >
                 QM
               </div>
 
               <h1
-                className="qmu-display text-3xl sm:text-4xl font-extrabold tracking-tight"
-                style={{ color: "var(--qmu-fg)" }}
+                className="qmu-display text-3xl sm:text-4xl font-extrabold tracking-tight text-qmu-fg"
               >
                 QazMath
               </h1>
 
               <p
-                className="mt-2.5 text-base font-semibold leading-relaxed"
-                style={{ color: "var(--qmu-fg-2)" }}
+                className="mt-2.5 text-base font-semibold leading-relaxed text-qmu-fg-2"
               >
                 {t("home.tagline")}
               </p>
@@ -112,15 +105,10 @@ function HomeContent() {
                 {["+", "×", "π", "√", "="].map((glyph, idx) => (
                   <span
                     key={glyph}
-                    className="flex h-10 w-10 items-center justify-center rounded-2xl text-base font-bold"
-                    style={{
-                      backgroundColor:
-                        idx === 2 ? "var(--qmu-brand-soft)" : "var(--qmu-surface-2)",
-                      color: idx === 2 ? "var(--qmu-brand-ink)" : "var(--qmu-muted)",
-                      border: `1.5px solid ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-2xl text-base font-bold ${(idx === 2) ? "bg-qmu-brand-soft" : "bg-qmu-surface-2"} ${(idx === 2) ? "text-qmu-brand-ink" : "text-qmu-muted"}`}
+                    style={{ border: `1.5px solid ${
                         idx === 2 ? "var(--qmu-brand-line)" : "var(--qmu-border)"
-                      }`,
-                    }}
+                      }` }}
                   >
                     {glyph}
                   </span>
@@ -130,7 +118,7 @@ function HomeContent() {
               <button
                 type="button"
                 onClick={() => signIn("google", { callbackUrl })}
-                className="qmu-btn-primary w-full py-3.5 px-6 text-base inline-flex items-center justify-center gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                className="qmu-btn-primary w-full py-3.5 px-6 text-base inline-flex items-center justify-center gap-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
               >
                 <GoogleMark />
                 <span>{t("home.signInGoogle")}</span>

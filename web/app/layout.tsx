@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Nunito, Rubik } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
-import "./theme-modules.css";
 import "./qarqyn.css";
 import "mathlive/static.css";
 import { Providers } from "./providers";

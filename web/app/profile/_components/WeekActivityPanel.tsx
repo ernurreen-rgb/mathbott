@@ -18,19 +18,15 @@ export default function WeekActivityPanel({ streakAnimated, userData, weekDays, 
   return (
     <section className="qmu-card p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="qmu-display text-lg font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+        <h2 className="qmu-display text-lg font-extrabold text-qmu-fg">
           {t("profile.weekStreak")}
         </h2>
 
         <div
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 ${
             streakAnimated ? "animate-pulse motion-reduce:animate-none" : ""
-          }`}
-          style={{
-            backgroundColor: streak > 0 ? "var(--qmu-warm-soft)" : "var(--qmu-surface-2)",
-            color: streak > 0 ? "var(--qmu-warm)" : "var(--qmu-muted)",
-            border: `1.5px solid ${streak > 0 ? "var(--qmu-warm-line)" : "var(--qmu-border)"}`,
-          }}
+          } ${(streak > 0) ? "bg-qmu-warm-soft" : "bg-qmu-surface-2"} ${(streak > 0) ? "text-qmu-warm" : "text-qmu-muted"}`}
+          style={{ border: `1.5px solid ${streak > 0 ? "var(--qmu-warm-line)" : "var(--qmu-border)"}` }}
         >
           <Icon name="flame" className="h-4 w-4" />
           <span className="qmu-mono text-sm font-bold">{streak}</span>
@@ -66,8 +62,7 @@ export default function WeekActivityPanel({ streakAnimated, userData, weekDays, 
                 <Icon name="flame" className="h-5 w-5" />
               </div>
               <span
-                className="qmu-display text-xs font-bold"
-                style={{ color: isActive ? "var(--qmu-fg)" : "var(--qmu-muted)" }}
+                className={`qmu-display text-xs font-bold ${(isActive) ? "text-qmu-fg" : "text-qmu-muted"}`}
               >
                 {day.short}
               </span>

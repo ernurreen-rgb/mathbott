@@ -19,10 +19,10 @@ export default function TaskImageUpload({ isEditing, tempImagePreview, taskData,
     <>
       {isEditing && (
         <div className="mb-4">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Сурет</label>
+          <label className="block text-sm font-bold text-qmu-fg-2 mb-2">Сурет</label>
           {(tempImagePreview || taskData.image_filename || removeImage) && (
-            <div className="mb-2 p-2 bg-gray-50 rounded-lg border border-gray-200">
-              <div className="text-xs text-gray-600 mb-1">
+            <div className="mb-2 p-2.5 bg-qmu-surface-2 rounded-xl border border-qmu-border">
+              <div className="text-xs text-qmu-muted">
                 {removeImage
                   ? "Сақтаған кезде сурет жойылады"
                   : tempImageFile
@@ -49,7 +49,7 @@ export default function TaskImageUpload({ isEditing, tempImagePreview, taskData,
                 }}
                 className="hidden"
               />
-              <div className="w-full border border-gray-300 rounded-lg px-3 py-2 text-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold transition-colors">
+              <div className="w-full border border-qmu-brand-line rounded-xl px-3 py-2 text-center bg-qmu-brand-soft hover:opacity-90 text-qmu-brand-ink font-bold text-sm transition-opacity">
                 {removeImage ? "Сурет қосу" : tempImageFile || taskData.image_filename ? "Суретті ауыстыру" : "Сурет қосу"}
               </div>
             </label>
@@ -62,7 +62,7 @@ export default function TaskImageUpload({ isEditing, tempImagePreview, taskData,
                   setRemoveImage(false);
                   setIsDirty(true);
                 }}
-                className="shrink-0 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white font-semibold rounded-lg transition-colors cursor-pointer select-none"
+                className="shrink-0 qmu-btn-secondary px-4 py-2 text-sm select-none"
               >
                 Жоюды болдырмау
               </button>
@@ -76,13 +76,13 @@ export default function TaskImageUpload({ isEditing, tempImagePreview, taskData,
                   setRemoveImage(true);
                   setIsDirty(true);
                 }}
-                className="shrink-0 px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors cursor-pointer select-none"
+                className="shrink-0 px-4 py-2 bg-qmu-danger-solid hover:bg-qmu-danger-hover text-white font-bold text-sm rounded-xl shadow-qmu-danger transition-colors cursor-pointer select-none"
               >
                 Жою
               </button>
             ) : null}
           </div>
-          <div className="text-xs text-gray-500 mt-1">
+          <div className="text-xs text-qmu-muted mt-1.5">
             <Icon name="bulb" /> Суретті Ctrl+V арқылы да қоюға болады
           </div>
         </div>

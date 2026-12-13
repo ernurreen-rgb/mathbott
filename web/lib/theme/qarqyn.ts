@@ -1,5 +1,4 @@
-// Design tokens and module theme palettes for the student-facing "Qarqyn" (Spatial Play) UI.
-// Admin pages (/admin/**) and /task-builder continue using --qm-* from lib/theme/palette.ts untouched.
+// Unified Qarqyn (Spatial Play) design system helpers: module color worlds and WCAG contrast math.
 
 export type ModuleArtKind =
   | "arithmetic"
@@ -60,4 +59,32 @@ export function resolveModuleVisual(name: string, index: number): ModuleVisualTh
     art: fallback.art,
     themeClass: `qmu-mod-${fallback.colorKey}`,
   };
+}
+
+/** Parses a #RRGGBB hex string into 0–255 RGB channel values. */
+export function hexToRgb(hex: string): [number, number, number] {
+  const value = hex.replace("#", "");
+  if (!/^[0-9a-f]{6}$/i.test(value)) {
+    throw new Error(`Invalid hex color: ${hex}`);
+  }
+  return [
+    parseInt(value.slice(0, 2), 16),
+    parseInt(value.slice(2, 4), 16),
+    parseInt(value.slice(4, 6), 16),
+  ];
+}
+
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((channel) => {
+    const s = channel / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG 2.1 contrast ratio between two #RRGGBB colors (1 to 21). */
+export function contrast(first: string, second: string): number {
+  const l1 = relativeLuminance(first);
+  const l2 = relativeLuminance(second);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }

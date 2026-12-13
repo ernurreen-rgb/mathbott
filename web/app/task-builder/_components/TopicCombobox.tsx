@@ -271,10 +271,10 @@ export default function TopicCombobox({
   return (
     <div ref={containerRef} className="relative">
       <div
-        className={`flex w-full items-center rounded-2xl border-2 bg-[var(--qmu-surface)] text-sm text-[var(--qmu-fg)] transition-colors ${
+        className={`flex w-full items-center rounded-2xl border-2 bg-qmu-surface text-sm text-qmu-fg transition-colors ${
           open
-            ? "border-[var(--qmu-brand)] ring-2 ring-[var(--qmu-brand-line)]"
-            : "border-[var(--qmu-border)] focus-within:border-[var(--qmu-brand)] focus-within:ring-2 focus-within:ring-[var(--qmu-brand-line)]"
+            ? "border-qmu-brand ring-2 ring-qmu-brand-line"
+            : "border-qmu-border focus-within:border-qmu-brand focus-within:ring-2 focus-within:ring-qmu-brand-line"
         }`}
       >
         <button
@@ -291,19 +291,19 @@ export default function TopicCombobox({
           <span
             className={`truncate ${
               onlySingleExcluded
-                ? "font-bold text-[var(--qmu-danger)] line-through"
+                ? "font-bold text-qmu-danger line-through"
                 : onlyExcluded
-                  ? "font-bold text-[var(--qmu-danger)]"
+                  ? "font-bold text-qmu-danger"
                   : hasAnySelection
-                    ? "font-bold text-[var(--qmu-fg)]"
-                    : "font-semibold text-[var(--qmu-fg-2)]"
+                    ? "font-bold text-qmu-fg"
+                    : "font-semibold text-qmu-fg-2"
             }`}
           >
             {triggerLabel}
           </span>
           <Icon
             name="chevronDown"
-            className={`h-4 w-4 shrink-0 text-[var(--qmu-muted)] transition-transform ${open ? "rotate-180 text-[var(--qmu-brand-ink)]" : ""}`}
+            className={`h-4 w-4 shrink-0 text-qmu-muted transition-transform ${open ? "rotate-180 text-qmu-brand-ink" : ""}`}
           />
         </button>
 
@@ -315,7 +315,7 @@ export default function TopicCombobox({
               setQuery("");
             }}
             aria-label={t("constructor.clearTopic")}
-            className="mr-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[var(--qmu-muted)] hover:bg-[var(--qmu-surface-2)] hover:text-[var(--qmu-fg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qmu-brand)]"
+            className="mr-1.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-qmu-muted hover:bg-qmu-surface-2 hover:text-qmu-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-qmu-brand"
           >
             <Icon name="close" className="h-3.5 w-3.5" />
           </button>
@@ -323,12 +323,12 @@ export default function TopicCombobox({
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface)] shadow-xl sm:right-auto sm:min-w-[360px] sm:max-w-[440px]">
-          <div className="border-b border-[var(--qmu-border)] p-2.5">
+        <div className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border-2 border-qmu-border bg-qmu-surface shadow-xl sm:right-auto sm:min-w-[360px] sm:max-w-[440px]">
+          <div className="border-b border-qmu-border p-2.5">
             <div className="relative">
               <Icon
                 name="search"
-                className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--qmu-muted)]"
+                className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-qmu-muted"
               />
               <input
                 ref={searchInputRef}
@@ -343,7 +343,7 @@ export default function TopicCombobox({
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
                 placeholder={t("constructor.findTopic")}
-                className="w-full rounded-xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] py-1.5 pl-8 pr-7 text-sm text-[var(--qmu-fg)] placeholder:text-[var(--qmu-muted)] focus:border-[var(--qmu-brand)] focus:bg-[var(--qmu-surface)] focus:outline-none"
+                className="w-full rounded-xl border-2 border-qmu-border bg-qmu-surface-2 py-1.5 pl-8 pr-7 text-sm text-qmu-fg placeholder:text-qmu-muted focus:border-qmu-brand focus:bg-qmu-surface focus:outline-none"
               />
               {query && (
                 <button
@@ -354,13 +354,13 @@ export default function TopicCombobox({
                     searchInputRef.current?.focus();
                   }}
                   aria-label={t("catalog.clearSearch")}
-                  className="absolute right-1.5 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-[var(--qmu-muted)] hover:text-[var(--qmu-fg)]"
+                  className="absolute right-1.5 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-qmu-muted hover:text-qmu-fg"
                 >
                   <Icon name="close" className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-            <p className="mt-1.5 px-1 text-[11px] font-semibold text-[var(--qmu-muted)]">{t("constructor.topicLegend")}</p>
+            <p className="mt-1.5 px-1 text-[11px] font-semibold text-qmu-muted">{t("constructor.topicLegend")}</p>
           </div>
 
           <ul
@@ -371,7 +371,7 @@ export default function TopicCombobox({
             className="max-h-[min(26rem,60vh)] overflow-y-auto py-1"
           >
             {options.length === 0 ? (
-              <li className="px-3 py-2.5 text-center text-sm font-semibold text-[var(--qmu-muted)]">
+              <li className="px-3 py-2.5 text-center text-sm font-semibold text-qmu-muted">
                 {t("constructor.topicNotFound")}
               </li>
             ) : (
@@ -413,10 +413,10 @@ export default function TopicCombobox({
                       onMouseEnter={() => setActiveIndex(index)}
                       className={`flex items-center gap-1 pr-2 transition-colors ${indentPadding} ${
                         isExcluded
-                          ? "bg-[var(--qmu-danger-soft)]"
+                          ? "bg-qmu-danger-soft"
                           : isActive
-                            ? "bg-[var(--qmu-brand-soft)]"
-                            : "hover:bg-[var(--qmu-surface-2)]"
+                            ? "bg-qmu-brand-soft"
+                            : "hover:bg-qmu-surface-2"
                       }`}
                     >
                       {showTreeControls &&
@@ -434,18 +434,18 @@ export default function TopicCombobox({
                               event.stopPropagation();
                               toggleExpand(node.name);
                             }}
-                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--qmu-muted)] transition-colors hover:bg-[var(--qmu-surface-3)] hover:text-[var(--qmu-fg)]"
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-qmu-muted transition-colors hover:bg-qmu-surface-3 hover:text-qmu-fg"
                           >
                             <Icon
                               name="chevronRight"
-                              className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-90 text-[var(--qmu-brand-ink)]" : ""}`}
+                              className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-90 text-qmu-brand-ink" : ""}`}
                             />
                           </button>
                         ) : (
                           <span
                             aria-hidden="true"
                             className={`inline-block w-6 shrink-0 ${
-                              depth > 0 ? "mr-0.5 h-4 border-l border-[var(--qmu-border)]" : ""
+                              depth > 0 ? "mr-0.5 h-4 border-l border-qmu-border" : ""
                             }`}
                           />
                         ))}
@@ -458,14 +458,14 @@ export default function TopicCombobox({
                         onClick={() => handleToggleInclude(option.value)}
                         className={`flex min-w-0 flex-1 items-center gap-2.5 py-2 pr-1 text-left text-sm disabled:cursor-not-allowed disabled:opacity-40 ${
                           isExcluded
-                            ? "font-bold text-[var(--qmu-danger)] line-through"
+                            ? "font-bold text-qmu-danger line-through"
                             : isIncluded
-                              ? "font-bold text-[var(--qmu-brand-ink)]"
+                              ? "font-bold text-qmu-brand-ink"
                               : depth === 0 && hasChildren
-                                ? "font-bold text-[var(--qmu-fg)]"
+                                ? "font-bold text-qmu-fg"
                                 : depth === 1 && hasChildren
-                                  ? "font-semibold text-[var(--qmu-fg)]"
-                                  : "text-[var(--qmu-fg-2)]"
+                                  ? "font-semibold text-qmu-fg"
+                                  : "text-qmu-fg-2"
                         }`}
                       >
                         {!isAll && (
@@ -473,8 +473,8 @@ export default function TopicCombobox({
                             aria-hidden="true"
                             className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition-colors ${
                               isIncluded
-                                ? "border-[var(--qmu-brand)] bg-[var(--qmu-brand)] text-white"
-                                : "border-[var(--qmu-border-strong)] bg-[var(--qmu-surface)]"
+                                ? "border-qmu-brand bg-qmu-brand text-white"
+                                : "border-qmu-border-strong bg-qmu-surface"
                             }`}
                           >
                             {isIncluded && <Icon name="check" className="h-3 w-3" />}
@@ -483,7 +483,7 @@ export default function TopicCombobox({
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{option.label}</span>
                           {option.isSearchMatch && node && node.path.length > 0 && (
-                            <span className="block truncate text-[11px] font-normal text-[var(--qmu-muted)] no-underline">
+                            <span className="block truncate text-[11px] font-normal text-qmu-muted no-underline">
                               {node.path.join(" › ")}
                             </span>
                           )}
@@ -491,24 +491,24 @@ export default function TopicCombobox({
                         {hasChildren && (
                           <span className="flex shrink-0 items-center gap-1">
                             {nestedSelection.included > 0 && (
-                              <span className="rounded-full bg-[var(--qmu-brand-soft)] border border-[var(--qmu-brand-line)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--qmu-brand-ink)]">
+                              <span className="rounded-full bg-qmu-brand-soft border border-qmu-brand-line px-1.5 py-0.5 text-[10px] font-bold text-qmu-brand-ink">
                                 +{nestedSelection.included}
                               </span>
                             )}
                             {nestedSelection.excluded > 0 && (
-                              <span className="rounded-full bg-[var(--qmu-danger-soft)] border border-[var(--qmu-danger-line)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--qmu-danger)]">
+                              <span className="rounded-full bg-qmu-danger-soft border border-qmu-danger-line px-1.5 py-0.5 text-[10px] font-bold text-qmu-danger">
                                 −{nestedSelection.excluded}
                               </span>
                             )}
                             <span
                               title={t("constructor.subtopicsCountAria", { count: node.descendantCount })}
-                              className="qmu-mono rounded-full bg-[var(--qmu-surface-2)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--qmu-muted)]"
+                              className="qmu-mono rounded-full bg-qmu-surface-2 px-1.5 py-0.5 text-[11px] font-bold text-qmu-muted"
                             >
                               {node.descendantCount}
                             </span>
                           </span>
                         )}
-                        {isAll && isIncluded && <Icon name="check" className="h-4 w-4 shrink-0 text-[var(--qmu-brand-ink)]" />}
+                        {isAll && isIncluded && <Icon name="check" className="h-4 w-4 shrink-0 text-qmu-brand-ink" />}
                       </button>
 
                       {!isAll && (
@@ -532,8 +532,8 @@ export default function TopicCombobox({
                           }}
                           className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-sm font-bold leading-none transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
                             isExcluded
-                              ? "bg-[var(--qmu-danger-solid)] text-white hover:bg-[var(--qmu-danger-hover)]"
-                              : "text-[var(--qmu-muted)] hover:bg-[var(--qmu-danger-soft)] hover:text-[var(--qmu-danger)]"
+                              ? "bg-qmu-danger-solid text-white hover:bg-qmu-danger-hover"
+                              : "text-qmu-muted hover:bg-qmu-danger-soft hover:text-qmu-danger"
                           }`}
                         >
                           −
@@ -547,14 +547,14 @@ export default function TopicCombobox({
           </ul>
 
           {hasAnySelection && (
-            <div className="flex items-center justify-between gap-2 border-t border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] px-3 py-2 text-xs">
+            <div className="flex items-center justify-between gap-2 border-t border-qmu-border bg-qmu-surface-2 px-3 py-2 text-xs">
               <button
                 type="button"
                 onClick={() => {
                   onChange({ included: [], excluded: [] });
                   searchInputRef.current?.focus();
                 }}
-                className="font-bold text-[var(--qmu-muted)] hover:text-[var(--qmu-fg)]"
+                className="font-bold text-qmu-muted hover:text-qmu-fg"
               >
                 {t("constructor.clear")}
               </button>

@@ -49,7 +49,7 @@ function StudentActivityDetail({ entry }: { entry: ActivityEntry | undefined }) 
     return <p className={styles.note}>Белсенділік тарихы жүктелуде...</p>;
   }
   if (entry.error) {
-    return <p className={styles.note} style={{ color: "var(--bad)" }}>Қате: {entry.error}</p>;
+    return <p className={`${styles.note} text-qmu-danger`}>Қате: {entry.error}</p>;
   }
   const activity = entry.data;
   if (!activity) return null;

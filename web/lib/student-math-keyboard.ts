@@ -46,9 +46,9 @@ export const STUDENT_KEYBOARD_HIDE_KEY_CLASS = "qm-hide";
  */
 const keyboardStyle = `
   .ML__keyboard {
-    --keyboard-accent-color: #7c3aed;
-    --keyboard-background: #eceef3;
-    --keyboard-border: #d6d9e3;
+    --keyboard-accent-color: #2563eb;
+    --keyboard-background: #f1f4f9;
+    --keyboard-border: #d6dde8;
     --keyboard-padding-horizontal: 6px;
     --keyboard-padding-top: 8px;
     --keyboard-padding-bottom: 6px;
@@ -57,7 +57,7 @@ const keyboardStyle = `
     --keycap-font-size: 24px;
     --keycap-glyph-size: 22px;
     --keycap-glyph-size-lg: 26px;
-    --box-placeholder-color: #7c3aed;
+    --box-placeholder-color: #2563eb;
     --box-placeholder-pressed-color: #ffffff;
   }
 
@@ -82,9 +82,9 @@ const keyboardStyle = `
 
   :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__rows {
     --k-bg: #ffffff;
-    --k-bg-hover: #f7f5ff;
-    --k-bg-pressed: #7c3aed;
-    --k-fg: #1f2430;
+    --k-bg-hover: #eff6ff;
+    --k-bg-pressed: #2563eb;
+    --k-fg: #141824;
     width: 100%;
     max-width: 440px;
     align-self: center;
@@ -107,9 +107,9 @@ const keyboardStyle = `
     border-radius: 12px;
     background: var(--k-bg);
     color: var(--k-fg);
-    box-shadow: 0 1px 0 rgba(31, 36, 48, 0.16), 0 1px 3px rgba(31, 36, 48, 0.08);
+    box-shadow: 0 2px 0 rgba(20, 24, 36, 0.14), 0 1px 2px rgba(20, 24, 36, 0.06);
     font-size: var(--_keycap-font-size);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1;
     overflow: hidden;
     transition: background-color 0.08s ease, transform 0.05s ease;
@@ -135,68 +135,68 @@ const keyboardStyle = `
   }
 
   :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-fn {
-    --k-bg: #e1e4ee;
-    --k-bg-hover: #d7dbe8;
+    --k-bg: #e6eaf1;
+    --k-bg-hover: #dbe2ec;
   }
 
   :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-op {
-    --k-bg: #ede9fe;
-    --k-bg-hover: #e2dafd;
-    --k-fg: #5b21b6;
+    --k-bg: #eff6ff;
+    --k-bg-hover: #dbeafe;
+    --k-fg: #1d4ed8;
     font-size: calc(var(--_keycap-font-size) * 1.2);
   }
 
   :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-act {
-    --k-bg: #d3d7e4;
-    --k-bg-hover: #c8cddc;
+    --k-bg: #d6dde8;
+    --k-bg-hover: #c3cbd8;
   }
 
   :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-switch {
-    --k-bg: #7c3aed;
-    --k-bg-hover: #6d28d9;
-    --k-bg-pressed: #5b21b6;
+    --k-bg: #2563eb;
+    --k-bg-hover: #1d4ed8;
+    --k-bg-pressed: #1e40af;
     --k-fg: #ffffff;
     font-size: calc(var(--_keycap-font-size) * 0.75);
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
   }
 
-  /* Dark theme (data-theme on <html>, lib/theme): the same keys on the dark surfaces. */
+  /* Dark theme (data-theme on <html>): Qarqyn dark slate surfaces + cobalt accents. */
   [data-theme="dark"] .ML__keyboard {
-    --keyboard-background: #15121d;
-    --keyboard-border: #332d44;
-    --box-placeholder-color: #c4b5fd;
+    --keyboard-background: #0f1420;
+    --keyboard-border: #2a3754;
+    --box-placeholder-color: #60a5fa;
   }
 
   [data-theme="dark"] :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__rows {
-    --k-bg: #2c2739;
-    --k-bg-hover: #373047;
-    --k-fg: #f4f2f9;
+    --k-bg: #212c44;
+    --k-bg-hover: #2a3754;
+    --k-fg: #f5f7ff;
   }
 
   [data-theme="dark"] :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div {
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 0 rgba(10, 14, 24, 0.75), 0 1px 3px rgba(0, 0, 0, 0.3);
   }
 
   [data-theme="dark"] :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-fn {
-    --k-bg: #231f2f;
-    --k-bg-hover: #2e293c;
+    --k-bg: #182032;
+    --k-bg-hover: #212c44;
   }
 
   [data-theme="dark"] :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-op {
-    --k-bg: #33274f;
-    --k-bg-hover: #3f305f;
-    --k-fg: #ddd6fe;
+    --k-bg: #1a2a4d;
+    --k-bg-hover: #233866;
+    --k-fg: #93c5fd;
   }
 
   [data-theme="dark"] :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-act {
-    --k-bg: #1f1b29;
-    --k-bg-hover: #2a2536;
+    --k-bg: #141b2b;
+    --k-bg-hover: #1e2840;
   }
 
   [data-theme="dark"] :is(#${STUDENT_KEYBOARD_MAIN_LAYER}, #${STUDENT_KEYBOARD_MORE_LAYER}) .MLK__row > div.qm-switch {
-    --k-bg: #7c3aed;
-    --k-bg-hover: #6d28d9;
+    --k-bg: #2563eb;
+    --k-bg-hover: #1d4ed8;
     --k-fg: #ffffff;
   }
 `;

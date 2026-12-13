@@ -232,10 +232,9 @@ function TrialTestResultsPageContent() {
       <div className="qmu-page flex min-h-screen items-center justify-center px-4">
         <div role="status" aria-label={t("review.loading")} className="flex flex-col items-center gap-3">
           <div
-            className="h-11 w-11 animate-spin rounded-full border-4"
-            style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+            className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
           />
-          <span className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+          <span className="text-sm font-bold text-qmu-muted">
             {t("review.loading")}
           </span>
         </div>
@@ -249,12 +248,7 @@ function TrialTestResultsPageContent() {
         <div className="qmu-card w-full max-w-md p-6 text-center space-y-4">
           <div
             role="alert"
-            className="rounded-2xl px-4 py-3 text-sm font-bold"
-            style={{
-              backgroundColor: "var(--qmu-danger-soft)",
-              border: "2px solid var(--qmu-danger-line)",
-              color: "var(--qmu-danger)",
-            }}
+            className="rounded-2xl px-4 py-3 text-sm font-bold bg-qmu-danger-soft border-2 border-qmu-danger-line text-qmu-danger"
           >
             {error || t("history.loadFailed")}
           </div>
@@ -344,7 +338,7 @@ function TrialTestResultsPageContent() {
           ) : (
             <div className={styles.taskCard}>
               <div className={styles.taskBody} style={{ textAlign: "center" }}>
-                <div className="font-bold" style={{ color: "var(--qmu-muted)" }}>{t("results.notFound")}</div>
+                <div className="font-bold text-qmu-muted">{t("results.notFound")}</div>
                 <Link
                   href={`/trial-test/${testId}`}
                   className="qmu-btn-primary mx-auto inline-flex items-center gap-2 px-5 py-2.5 text-sm"
@@ -369,10 +363,9 @@ export default function TrialTestResultsPage() {
         <div className="qmu-page flex min-h-screen items-center justify-center px-4">
           <div role="status" aria-label={t("review.loading")} className="flex flex-col items-center gap-3">
             <div
-              className="h-11 w-11 animate-spin rounded-full border-4"
-              style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+              className="h-11 w-11 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
             />
-            <span className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+            <span className="text-sm font-bold text-qmu-muted">
               {t("review.loading")}
             </span>
           </div>

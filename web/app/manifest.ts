@@ -18,8 +18,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     // A manifest has one colour per field, not one per colour scheme. Once a page is open, the
     // theme-color metas of the root layout (light, dark and the student's own choice) win over
     // theme_color; only the launch splash keeps these light values.
-    background_color: "#f8fafc",
-    theme_color: "#7c3aed",
+    background_color: "#ffffff",
+    theme_color: "#2563eb",
     categories: ["education"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

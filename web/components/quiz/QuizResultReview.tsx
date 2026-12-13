@@ -102,8 +102,7 @@ export default function QuizResultReview({ sessionId, participantId }: { session
             <span>{t("history.title")}</span>
           </Link>
           <h1
-            className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight"
-            style={{ color: "var(--qmu-fg)" }}
+            className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg"
           >
             {t("quizPlay.mistakesReview")}
           </h1>
@@ -122,7 +121,7 @@ export default function QuizResultReview({ sessionId, participantId }: { session
           </div>
         ) : error && !review ? (
           <div role="alert" className="qmu-card p-6 space-y-4">
-            <p className="text-sm font-bold" style={{ color: "var(--qmu-danger)" }}>
+            <p className="text-sm font-bold text-qmu-danger">
               {t("review.openFailed")}
             </p>
             <button
@@ -137,17 +136,17 @@ export default function QuizResultReview({ sessionId, participantId }: { session
           review && (
             <>
               <div className="qmu-card p-5 sm:p-6">
-                <h2 className="qmu-display text-lg sm:text-xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                <h2 className="qmu-display text-lg sm:text-xl font-extrabold text-qmu-fg">
                   {review.quiz_title}
                 </h2>
-                <p className="mt-2 text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+                <p className="mt-2 text-sm font-semibold text-qmu-fg-2">
                   {review.participant.nickname} ·{" "}
-                  <span className="qmu-mono font-bold" style={{ color: "var(--qmu-brand-ink)" }}>
+                  <span className="qmu-mono font-bold text-qmu-brand-ink">
                     {t("host.points", { count: review.participant.score })}
                   </span>{" "}
                   · {t("review.mistakesCount", { count: mistakes.length })}
                 </p>
-                <p className="mt-1 text-xs sm:text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <p className="mt-1 text-xs sm:text-sm font-semibold text-qmu-muted">
                   {t("review.practiceNote")}
                 </p>
                 {!practicing && mistakes.length > 0 && (
@@ -166,12 +165,7 @@ export default function QuizResultReview({ sessionId, participantId }: { session
                 )}
                 {mistakes.length === 0 && (
                   <div
-                    className="qmu-display mt-4 inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-extrabold"
-                    style={{
-                      backgroundColor: "var(--qmu-success-soft)",
-                      border: "1.5px solid var(--qmu-success-line)",
-                      color: "var(--qmu-success)",
-                    }}
+                    className="qmu-display mt-4 inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-extrabold bg-qmu-success-soft border-[1.5px] border-qmu-success-line text-qmu-success"
                   >
                     <Icon name="check" size={16} />
                     <span>{t("review.allCorrect")}</span>
@@ -183,16 +177,11 @@ export default function QuizResultReview({ sessionId, participantId }: { session
                 <section className="qmu-card space-y-5 p-5 sm:p-7" aria-label={t("review.practiceAria")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
-                      className="qmu-mono rounded-full px-3 py-1 text-xs font-bold"
-                      style={{
-                        backgroundColor: "var(--qmu-brand-soft)",
-                        border: "1.5px solid var(--qmu-brand-line)",
-                        color: "var(--qmu-brand-ink)",
-                      }}
+                      className="qmu-mono rounded-full px-3 py-1 text-xs font-bold bg-qmu-brand-soft border-[1.5px] border-qmu-brand-line text-qmu-brand-ink"
                     >
                       {t("quizPlay.questionOf", { n: index + 1, total: mistakes.length })}
                     </span>
-                    <span className="text-xs font-bold" style={{ color: "var(--qmu-muted)" }}>
+                    <span className="text-xs font-bold text-qmu-muted">
                       {t("review.fixedInPractice", { count: solved.size })}
                     </span>
                   </div>
@@ -261,7 +250,7 @@ export default function QuizResultReview({ sessionId, participantId }: { session
                                     >
                                       {option.id}
                                     </span>
-                                    <span className="min-w-0 flex-1 font-semibold" style={{ color: "var(--qmu-fg)" }}>
+                                    <span className="min-w-0 flex-1 font-semibold text-qmu-fg">
                                       <MathRender inline latex={option.text} />
                                     </span>
                                   </>
@@ -275,7 +264,7 @@ export default function QuizResultReview({ sessionId, participantId }: { session
                   )}
 
                   {error && (
-                    <p role="alert" className="text-sm font-bold" style={{ color: "var(--qmu-danger)" }}>
+                    <p role="alert" className="text-sm font-bold text-qmu-danger">
                       {error}
                     </p>
                   )}
@@ -301,12 +290,12 @@ export default function QuizResultReview({ sessionId, participantId }: { session
                       <p className="qmu-display font-extrabold">
                         {result.is_correct ? t("review.correct") : t("review.tryAgain")}
                       </p>
-                      <div className="text-sm font-semibold" style={{ color: "var(--qmu-fg)" }}>
+                      <div className="text-sm font-semibold text-qmu-fg">
                         <span className="font-bold">{t("quizPlay.correctAnswerLabel")} </span>
                         <MathRender inline latex={answerText(current.question, result.correct_answer, t)} />
                       </div>
                       {result.explanation && (
-                        <div className="text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+                        <div className="text-sm font-semibold text-qmu-fg-2">
                           <MathRender latex={result.explanation} />
                         </div>
                       )}
@@ -400,8 +389,7 @@ export default function QuizResultReview({ sessionId, participantId }: { session
                           }
                         >
                           <span
-                            className="qmu-display font-extrabold"
-                            style={{ color: item.is_correct ? "var(--qmu-success)" : "var(--qmu-danger)" }}
+                            className={`qmu-display font-extrabold ${(item.is_correct) ? "text-qmu-success" : "text-qmu-danger"}`}
                           >
                             {t("review.yourAnswer")}{" "}
                           </span>
@@ -410,14 +398,9 @@ export default function QuizResultReview({ sessionId, participantId }: { session
 
                         {!item.is_correct && (
                           <div
-                            className="rounded-2xl border-2 px-3.5 py-2.5 text-sm font-semibold"
-                            style={{
-                              backgroundColor: "var(--qmu-success-soft)",
-                              borderColor: "var(--qmu-success-line)",
-                              color: "var(--qmu-fg)",
-                            }}
+                            className="rounded-2xl border-2 px-3.5 py-2.5 text-sm font-semibold bg-qmu-success-soft border-qmu-success-line text-qmu-fg"
                           >
-                            <span className="qmu-display font-extrabold" style={{ color: "var(--qmu-success)" }}>
+                            <span className="qmu-display font-extrabold text-qmu-success">
                               {t("quizPlay.correctAnswerLabel")}{" "}
                             </span>
                             <MathRender inline latex={answerText(item.question, item.question.correct_answer || "", t)} />
@@ -427,11 +410,7 @@ export default function QuizResultReview({ sessionId, participantId }: { session
 
                       {item.question.explanation && (
                         <div
-                          className="pt-3 text-sm font-semibold"
-                          style={{
-                            borderTop: "1.5px solid var(--qmu-surface-2)",
-                            color: "var(--qmu-fg-2)",
-                          }}
+                          className="pt-3 text-sm font-semibold border-t-[1.5px] border-t-qmu-surface-2 text-qmu-fg-2"
                         >
                           <MathRender latex={item.question.explanation} />
                         </div>

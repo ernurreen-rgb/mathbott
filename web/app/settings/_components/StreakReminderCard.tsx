@@ -24,28 +24,22 @@ export default function StreakReminderCard({ email }: { email: string }) {
   return (
     <section className="qmu-card flex items-start gap-4 p-5">
       <span
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-        style={{
-          backgroundColor: "var(--qmu-warm-soft)",
-          color: "var(--qmu-warm)",
-          border: "2px solid var(--qmu-warm-line)",
-        }}
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-qmu-warm-soft text-qmu-warm border-2 border-qmu-warm-line"
       >
         <Icon name="bell" className="h-6 w-6" />
       </span>
       <div className="min-w-0 flex-1">
         <h2
           id="streak-reminder-title"
-          className="qmu-display text-base sm:text-lg font-extrabold"
-          style={{ color: "var(--qmu-fg)" }}
+          className="qmu-display text-base sm:text-lg font-extrabold text-qmu-fg"
         >
           {t("profile.reminder.title")}
         </h2>
-        <p id="streak-reminder-description" className="text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+        <p id="streak-reminder-description" className="text-sm font-semibold text-qmu-muted">
           {t(DESCRIPTIONS[state])}
         </p>
         {error && (
-          <p role="alert" className="mt-1.5 text-sm font-bold" style={{ color: "var(--qmu-danger)" }}>
+          <p role="alert" className="mt-1.5 text-sm font-bold text-qmu-danger">
             {error}
           </p>
         )}
@@ -59,15 +53,12 @@ export default function StreakReminderCard({ email }: { email: string }) {
           aria-describedby="streak-reminder-description"
           disabled={busy}
           onClick={() => void (on ? disable() : enable())}
-          className="relative mt-1 h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
-          style={{
-            backgroundColor: on ? "var(--qmu-brand)" : "var(--qmu-surface-3)",
-            border: `2px solid ${on ? "var(--qmu-brand-edge)" : "var(--qmu-border-strong)"}`,
-          }}
+          className={`relative mt-1 h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line ${(on) ? "bg-qmu-brand" : "bg-qmu-surface-3"}`}
+          style={{ border: `2px solid ${on ? "var(--qmu-brand-edge)" : "var(--qmu-border-strong)"}` }}
         >
           <span
             aria-hidden="true"
-            className={`absolute left-0 top-0.5 h-6 w-6 rounded-full bg-static-white shadow transition-transform motion-reduce:transition-none ${
+            className={`absolute left-0 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform motion-reduce:transition-none ${
               on ? "translate-x-6" : "translate-x-0.5"
             }`}
           />

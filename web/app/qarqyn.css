@@ -1,13 +1,14 @@
 /*
- * QazMath Student Design System — "Қарқын" (Spatial Play).
+ * QazMath Unified Design System — "Қарқын" (Spatial Play).
  *
- * Uses dedicated --qmu-* custom properties so --qm-* tokens used by /admin/**, /task-builder,
- * theme-modules.css and tests/theme.test.ts remain completely untouched.
+ * Single token dictionary (--qmu-*) shared across student screens, /task-builder, and /admin/**.
+ * Registered in tailwind.config.ts under colors.qmu, boxShadow.qmu-*, and fontFamily.*.
  * All text/background pairs are verified against WCAG 2.1 AA (>= 4.5:1) in both light and dark.
  */
 
 :root,
 [data-theme="light"] {
+  color-scheme: light;
   /* White page with cool greys that lean towards the brand blue (the warm beige read as yellowed). */
   --qmu-page: #ffffff;
   --qmu-surface: #ffffff;
@@ -104,6 +105,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --qmu-page: #0f1420;
   --qmu-surface: #182032;
   --qmu-surface-2: #212c44;
@@ -513,65 +515,6 @@
   color: var(--qmu-muted);
   box-shadow: none;
   opacity: 0.68;
-}
-
-/* Scoped MathLive styling for student Qarqyn pages (admin MathLive stays untouched) */
-.qmu-page math-field.math-field-input {
-  border: 2px solid var(--qmu-border);
-  border-radius: 0.875rem;
-  background-color: var(--qmu-surface);
-  color: var(--qmu-fg);
-  padding: 10px 12px;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
-}
-
-.qmu-page math-field.math-field-input:focus-within {
-  border-color: var(--qmu-brand);
-  box-shadow: 0 0 0 3px var(--qmu-brand-line);
-}
-
-.qmu-page math-field.student-math-answer-input,
-.qmu-page math-field.student-math-answer-input--compact {
-  border: 2px solid var(--qmu-border-strong);
-  border-radius: 1rem;
-  background-color: var(--qmu-surface);
-  color: var(--qmu-fg);
-  box-shadow: 0 3px 0 var(--qmu-card-edge);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
-}
-
-.qmu-page math-field.student-math-answer-input:focus-within,
-.qmu-page math-field.student-math-answer-input--compact:focus-within {
-  border-color: var(--qmu-brand);
-  box-shadow: 0 0 0 3px var(--qmu-brand-line);
-}
-
-.qmu-page math-field.student-math-answer-input[read-only],
-.qmu-page math-field.student-math-answer-input--compact[read-only] {
-  background-color: var(--qmu-surface-2);
-  color: var(--qmu-fg-2);
-  box-shadow: none;
-}
-
-[data-theme="dark"] .qmu-page math-field {
-  color: var(--qmu-fg);
-  --caret-color: #93c5fd;
-  --selection-background-color: rgba(37, 99, 235, 0.42);
-  --selection-color: var(--qmu-fg);
-  --contains-highlight-background-color: rgba(59, 130, 246, 0.22);
-  --placeholder-color: var(--qmu-muted);
-  --smart-fence-color: var(--qmu-muted);
-  --primary-color: #60a5fa;
-}
-
-[data-theme="dark"] .qmu-page math-field::part(virtual-keyboard-toggle),
-[data-theme="dark"] .qmu-page math-field::part(menu-toggle) {
-  color: #60a5fa;
-}
-
-[data-theme="dark"] .qmu-page math-field::part(virtual-keyboard-toggle):hover,
-[data-theme="dark"] .qmu-page math-field::part(menu-toggle):hover {
-  color: var(--qmu-fg);
 }
 
 .qmu-page .qmu-task-statement {

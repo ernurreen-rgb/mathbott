@@ -33,8 +33,7 @@ function PageLoader({ label }: { label: string }) {
       className="qmu-page flex min-h-screen items-center justify-center"
     >
       <div
-        className="h-12 w-12 animate-spin rounded-full border-4"
-        style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+        className="h-12 w-12 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
       />
     </div>
   );
@@ -166,13 +165,12 @@ export default function ModuleDetailPage() {
       <div className="qmu-page flex min-h-screen items-center justify-center px-4">
         <div
           role="alert"
-          className="qmu-card w-full max-w-md p-7 text-center"
-          style={{ borderColor: "var(--qmu-danger-line)" }}
+          className="qmu-card w-full max-w-md p-7 text-center border-qmu-danger-line"
         >
-          <div className="text-4xl" style={{ color: "var(--qmu-danger)" }}>
+          <div className="text-4xl text-qmu-danger">
             <Icon name="alert" />
           </div>
-          <div className="qmu-display mt-3 font-extrabold" style={{ color: "var(--qmu-danger)" }}>
+          <div className="qmu-display mt-3 font-extrabold text-qmu-danger">
             {error || t("module.notFound")}
           </div>
           {isValidModuleId && sessionEmail && (
@@ -186,8 +184,7 @@ export default function ModuleDetailPage() {
           )}
           <Link
             href="/modules"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold hover:underline"
-            style={{ color: "var(--qmu-brand-ink)" }}
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold hover:underline text-qmu-brand-ink"
           >
             <Icon name="arrowLeft" size={16} /> {t("module.backToModules")}
           </Link>
@@ -205,12 +202,7 @@ export default function ModuleDetailPage() {
         <div className="mx-auto w-full max-w-4xl space-y-4">
           {module.description?.trim() && (
             <div
-              className="rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold leading-snug"
-              style={{
-                backgroundColor: "var(--qmu-surface)",
-                border: "2px solid var(--qmu-border)",
-                color: "var(--qmu-fg-2)",
-              }}
+              className="rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold leading-snug bg-qmu-surface border-2 border-qmu-border text-qmu-fg-2"
             >
               <MathText text={module.description} />
             </div>
@@ -218,8 +210,7 @@ export default function ModuleDetailPage() {
 
           {sortedSections.length === 0 ? (
             <div
-              className="qmu-card px-6 py-16 text-center"
-              style={{ color: "var(--qmu-muted)" }}
+              className="qmu-card px-6 py-16 text-center text-qmu-muted"
             >
               <div className="text-5xl">
                 <Icon name="box" />
@@ -247,11 +238,7 @@ export default function ModuleDetailPage() {
             className="qmu-page qmu-card w-full max-w-2xl overflow-hidden"
           >
             <div
-              className="flex items-center justify-between gap-4 px-5 py-4"
-              style={{
-                backgroundColor: "var(--qmu-brand)",
-                color: "var(--qmu-brand-fg)",
-              }}
+              className="flex items-center justify-between gap-4 px-5 py-4 bg-qmu-brand text-qmu-brand-fg"
             >
               <div>
                 <div className="qmu-display text-[11px] font-extrabold uppercase tracking-[0.16em] opacity-85">
@@ -277,13 +264,12 @@ export default function ModuleDetailPage() {
               </button>
             </div>
             <div
-              className="max-h-[70vh] overflow-y-auto whitespace-pre-wrap px-5 py-5 text-sm sm:text-base font-medium leading-relaxed sm:px-7"
-              style={{ color: "var(--qmu-fg-2)" }}
+              className="max-h-[70vh] overflow-y-auto whitespace-pre-wrap px-5 py-5 text-sm sm:text-base font-medium leading-relaxed sm:px-7 text-qmu-fg-2"
             >
               {guideSection.guide?.trim() ? (
                 <MathText text={guideSection.guide} />
               ) : (
-                <span style={{ color: "var(--qmu-muted)" }}>{t("module.noGuide")}</span>
+                <span className="text-qmu-muted">{t("module.noGuide")}</span>
               )}
             </div>
           </div>

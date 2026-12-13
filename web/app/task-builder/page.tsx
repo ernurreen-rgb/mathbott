@@ -66,10 +66,10 @@ export default function ConstructorPage() {
       <main className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="mr-auto min-w-0">
-            <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--qmu-fg)]">
+            <h1 className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight text-qmu-fg">
               {t("constructor.title")}
             </h1>
-            <p className="mt-1 max-w-2xl text-sm font-semibold text-[var(--qmu-muted)]">
+            <p className="mt-1 max-w-2xl text-sm font-semibold text-qmu-muted">
               {t("constructor.subtitle")}
             </p>
           </div>
@@ -87,7 +87,7 @@ export default function ConstructorPage() {
         {error && (
           <p
             role="alert"
-            className="mt-5 rounded-2xl border-2 border-[var(--qmu-danger-line)] bg-[var(--qmu-danger-soft)] p-3.5 text-sm font-semibold text-[var(--qmu-danger)]"
+            className="mt-5 rounded-2xl border-2 border-qmu-danger-line bg-qmu-danger-soft p-3.5 text-sm font-semibold text-qmu-danger"
           >
             {error}
           </p>
@@ -98,7 +98,7 @@ export default function ConstructorPage() {
             {[0, 1, 2, 3].map((index) => (
               <div
                 key={index}
-                className="h-32 animate-pulse rounded-3xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)]"
+                className="h-32 animate-pulse rounded-3xl border-2 border-qmu-border bg-qmu-surface-2"
               />
             ))}
           </div>
@@ -107,12 +107,12 @@ export default function ConstructorPage() {
           <button
             type="button"
             onClick={create}
-            className="group mt-6 block w-full rounded-3xl border-2 border-dashed border-[var(--qmu-border-strong)] bg-[var(--qmu-surface)] p-10 text-center transition-colors hover:border-[var(--qmu-brand)] hover:bg-[var(--qmu-brand-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qmu-brand)]"
+            className="group mt-6 block w-full rounded-3xl border-2 border-dashed border-qmu-border-strong bg-qmu-surface p-10 text-center transition-colors hover:border-qmu-brand hover:bg-qmu-brand-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-qmu-brand"
           >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] text-[var(--qmu-brand-ink)]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-qmu-brand-line bg-qmu-brand-soft text-qmu-brand-ink">
               <Icon name="layers" className="h-7 w-7" />
             </div>
-            <span className="qmu-display mt-3.5 block text-sm font-bold text-[var(--qmu-fg-2)] group-hover:text-[var(--qmu-brand-ink)]">
+            <span className="qmu-display mt-3.5 block text-sm font-bold text-qmu-fg-2 group-hover:text-qmu-brand-ink">
               {t("constructor.empty")}
             </span>
           </button>
@@ -122,29 +122,29 @@ export default function ConstructorPage() {
               <li key={item.id} className="qmu-card flex flex-col p-5">
                 <Link
                   href={`/task-builder/${item.id}`}
-                  className="qmu-display text-lg font-extrabold text-[var(--qmu-fg)] transition-colors hover:text-[var(--qmu-brand-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qmu-brand)] rounded-md"
+                  className="qmu-display text-lg font-extrabold text-qmu-fg transition-colors hover:text-qmu-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-qmu-brand rounded-md"
                 >
                   <span className="line-clamp-2 break-words">{item.title}</span>
                 </Link>
-                <p className="mt-1 text-xs font-semibold text-[var(--qmu-muted)]">
-                  <span className="qmu-mono font-bold text-[var(--qmu-fg-2)]">
+                <p className="mt-1 text-xs font-semibold text-qmu-muted">
+                  <span className="qmu-mono font-bold text-qmu-fg-2">
                     {t("constructor.taskCount", { count: item.task_count ?? 0 })}
                   </span>
                   {item.updated_at ? ` · ${t("constructor.updated", { date: formatCollectionDate(item.updated_at, intlLocale) })}` : ""}
                 </p>
-                <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[var(--qmu-border)]">
+                <div className="mt-4 flex items-center gap-2 pt-3 border-t border-qmu-border">
                   <Link
                     href={`/task-builder/${item.id}`}
                     className="qmu-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
                   >
-                    <Icon name="edit" className="h-3.5 w-3.5 text-[var(--qmu-brand-ink)]" />
+                    <Icon name="edit" className="h-3.5 w-3.5 text-qmu-brand-ink" />
                     {t("constructor.open")}
                   </Link>
                   <button
                     type="button"
                     onClick={() => void remove(item.id, item.title)}
                     aria-label={t("constructor.deleteAria", { title: item.title })}
-                    className="ml-auto inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[var(--qmu-muted)] transition-colors hover:bg-[var(--qmu-danger-soft)] hover:text-[var(--qmu-danger)]"
+                    className="ml-auto inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-qmu-muted transition-colors hover:bg-qmu-danger-soft hover:text-qmu-danger"
                   >
                     <Icon name="trash" className="h-3.5 w-3.5" />
                     {t("constructor.delete")}

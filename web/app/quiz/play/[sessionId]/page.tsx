@@ -145,10 +145,9 @@ export default function PlayQuizPage({ params }: PageProps) {
       <div className="qmu-page flex min-h-screen items-center justify-center px-4">
         <div role="status" className="text-center">
           <div
-            className="mx-auto mb-3 h-12 w-12 animate-spin rounded-full border-4"
-            style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+            className="mx-auto mb-3 h-12 w-12 animate-spin rounded-full border-4 border-qmu-brand-line border-t-qmu-brand"
           />
-          <p className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+          <p className="text-sm font-bold text-qmu-muted">
             {t("quizPlay.gameLoading")}
           </p>
         </div>
@@ -161,10 +160,10 @@ export default function PlayQuizPage({ params }: PageProps) {
     return (
       <div className="qmu-page flex min-h-screen items-center justify-center p-4">
         <div className="qmu-card w-full max-w-sm p-8 text-center">
-          <h2 className="qmu-display mb-2 text-xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+          <h2 className="qmu-display mb-2 text-xl font-extrabold text-qmu-fg">
             {t("quizPlay.joinTitle")}
           </h2>
-          <p className="mb-6 text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+          <p className="mb-6 text-sm font-semibold text-qmu-muted">
             {t("quizPlay.joinBody")}
           </p>
           <Link
@@ -196,26 +195,17 @@ export default function PlayQuizPage({ params }: PageProps) {
                 className="shadow-md"
               />
               <span
-                className="qmu-display absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-0.5 text-xs font-extrabold shadow-sm"
-                style={{
-                  backgroundColor: "var(--qmu-brand)",
-                  color: "var(--qmu-brand-fg)",
-                }}
+                className="qmu-display absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-0.5 text-xs font-extrabold shadow-sm bg-qmu-brand text-qmu-brand-fg"
               >
                 {myParsedAvatar.character.name}
               </span>
             </div>
 
-            <h2 className="qmu-display mt-2 mb-1.5 text-2xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+            <h2 className="qmu-display mt-2 mb-1.5 text-2xl font-extrabold text-qmu-fg">
               {nickname}
             </h2>
             <span
-              className="qmu-display mb-4 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider"
-              style={{
-                backgroundColor: "var(--qmu-success-soft)",
-                color: "var(--qmu-success)",
-                border: "1.5px solid var(--qmu-success-line)",
-              }}
+              className="qmu-display mb-4 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider bg-qmu-success-soft text-qmu-success border-[1.5px] border-qmu-success-line"
             >
               <Icon name="check" size={14} /> {t("quizPlay.ready")}
             </span>
@@ -232,11 +222,7 @@ export default function PlayQuizPage({ params }: PageProps) {
 
             {editingAvatar && (
               <div
-                className="mb-5 w-full rounded-2xl p-4"
-                style={{
-                  backgroundColor: "var(--qmu-surface-2)",
-                  border: "2px solid var(--qmu-border)",
-                }}
+                className="mb-5 w-full rounded-2xl p-4 bg-qmu-surface-2 border-2 border-qmu-border"
               >
                 <QuizAvatarPicker
                   value={myParsedAvatar.encoded}
@@ -250,29 +236,24 @@ export default function PlayQuizPage({ params }: PageProps) {
             )}
 
             <div
-              className="mb-4 w-full rounded-2xl p-4"
-              style={{
-                backgroundColor: "var(--qmu-brand-soft)",
-                border: "2px solid var(--qmu-brand-line)",
-              }}
+              className="mb-4 w-full rounded-2xl p-4 bg-qmu-brand-soft border-2 border-qmu-brand-line"
             >
               <div
-                className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full"
-                style={{ backgroundColor: "var(--qmu-surface)", color: "var(--qmu-brand-ink)" }}
+                className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-qmu-surface text-qmu-brand-ink"
               >
                 <Icon name="loader" className="h-4 w-4 animate-spin" />
               </div>
-              <h3 className="qmu-display mb-1 text-sm font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+              <h3 className="qmu-display mb-1 text-sm font-extrabold text-qmu-fg">
                 {t("quizPlay.waitTeacher")}
               </h3>
-              <p className="text-xs font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+              <p className="text-xs font-semibold text-qmu-fg-2">
                 {t("quizPlay.waitBody")}
               </p>
             </div>
 
-            <div className="text-xs font-semibold" style={{ color: "var(--qmu-muted)" }}>
+            <div className="text-xs font-semibold text-qmu-muted">
               {t("quizPlay.pinLabel")}{" "}
-              <strong className="qmu-mono text-sm font-bold" style={{ color: "var(--qmu-brand-ink)" }}>
+              <strong className="qmu-mono text-sm font-bold text-qmu-brand-ink">
                 {sessionData.pin_code}
               </strong>
             </div>
@@ -281,28 +262,21 @@ export default function PlayQuizPage({ params }: PageProps) {
           {/* Right Card: Live Joined Classmates Arena */}
           <div className="qmu-card flex min-h-[380px] flex-col p-6 sm:p-8 lg:col-span-7">
             <div
-              className="mb-5 flex flex-wrap items-center justify-between gap-3 pb-4"
-              style={{ borderBottom: "1.5px solid var(--qmu-surface-2)" }}
+              className="mb-5 flex flex-wrap items-center justify-between gap-3 pb-4 border-b-[1.5px] border-b-qmu-surface-2"
             >
               <div>
-                <h3 className="qmu-display text-xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                <h3 className="qmu-display text-xl font-extrabold text-qmu-fg">
                   {t("quizPlay.lobbyTitle")}
                 </h3>
-                <p className="text-xs font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                <p className="text-xs font-semibold text-qmu-muted">
                   {t("quizPlay.lobbyHint")}
                 </p>
               </div>
               <div
-                className="qmu-display inline-flex items-center gap-2 rounded-2xl px-3.5 py-1.5 text-sm font-extrabold"
-                style={{
-                  backgroundColor: "var(--qmu-brand-soft)",
-                  border: "2px solid var(--qmu-brand-line)",
-                  color: "var(--qmu-brand-ink)",
-                }}
+                className="qmu-display inline-flex items-center gap-2 rounded-2xl px-3.5 py-1.5 text-sm font-extrabold bg-qmu-brand-soft border-2 border-qmu-brand-line text-qmu-brand-ink"
               >
                 <span
-                  className="h-2.5 w-2.5 rounded-full animate-pulse"
-                  style={{ backgroundColor: "var(--qmu-success-solid)" }}
+                  className="h-2.5 w-2.5 rounded-full animate-pulse bg-qmu-success-solid"
                 />
                 <span>{t("quizPlay.playersCount", { count: lobbyParticipants.length })}</span>
               </div>
@@ -332,22 +306,18 @@ export default function PlayQuizPage({ params }: PageProps) {
                     <QuizAvatar avatarColor={p.avatar_color} nickname={p.nickname} size="lg" />
                     <div className="min-w-0 flex-1 text-left">
                       <div className="flex items-center gap-1.5">
-                        <span className="qmu-display truncate text-sm font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+                        <span className="qmu-display truncate text-sm font-extrabold text-qmu-fg">
                           {p.nickname}
                         </span>
                         {isMe && (
                           <span
-                            className="qmu-display shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-extrabold uppercase"
-                            style={{
-                              backgroundColor: "var(--qmu-brand)",
-                              color: "var(--qmu-brand-fg)",
-                            }}
+                            className="qmu-display shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-qmu-brand text-qmu-brand-fg"
                           >
                             {t("quizPlay.you")}
                           </span>
                         )}
                       </div>
-                      <span className="block truncate text-[11px] font-semibold" style={{ color: "var(--qmu-muted)" }}>
+                      <span className="block truncate text-[11px] font-semibold text-qmu-muted">
                         {pAvatar.character.name}
                       </span>
                     </div>
@@ -371,22 +341,18 @@ export default function PlayQuizPage({ params }: PageProps) {
         <div className="qmu-card flex w-full max-w-md flex-col items-center p-6 sm:p-8">
           <div className="relative mb-3">
             <div
-              className="rounded-3xl p-1"
-              style={{
-                border: "3px solid var(--qmu-gold-solid)",
-                boxShadow: "0 4px 0 var(--qmu-gold-line)",
-              }}
+              className="rounded-3xl p-1 border-[3px] border-qmu-gold-solid shadow-qmu-gold-lg"
             >
               <QuizAvatar avatarColor={avatarColor} nickname={nickname} size="xl" />
             </div>
-            <span className="absolute -top-2 -right-2 text-2xl" style={{ color: "var(--qmu-gold-solid)" }}>
+            <span className="absolute -top-2 -right-2 text-2xl text-qmu-gold-solid">
               <Icon name="sparkles" />
             </span>
           </div>
-          <h1 className="qmu-display mb-1 text-2xl sm:text-3xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
+          <h1 className="qmu-display mb-1 text-2xl sm:text-3xl font-extrabold text-qmu-fg">
             {t("quizPlay.greatResult")}
           </h1>
-          <p className="mb-6 text-xs sm:text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+          <p className="mb-6 text-xs sm:text-sm font-semibold text-qmu-muted">
             {t("quizPlay.finished")}
           </p>
 
@@ -395,21 +361,15 @@ export default function PlayQuizPage({ params }: PageProps) {
           {/* Rank Badge: a solo game has one player, so no place to show. */}
           {rank && !solo && (
             <div
-              className="mb-6 w-full rounded-2xl p-4"
-              style={{
-                backgroundColor: "var(--qmu-gold-soft)",
-                border: "2px solid var(--qmu-gold-line)",
-              }}
+              className="mb-6 w-full rounded-2xl p-4 bg-qmu-gold-soft border-2 border-qmu-gold-line"
             >
               <span
-                className="qmu-display mb-0.5 block text-[11px] font-extrabold uppercase tracking-wider"
-                style={{ color: "var(--qmu-gold)" }}
+                className="qmu-display mb-0.5 block text-[11px] font-extrabold uppercase tracking-wider text-qmu-gold"
               >
                 {t("quizPlay.yourPlace")}
               </span>
               <div
-                className="qmu-display inline-flex items-center justify-center gap-2 text-3xl font-extrabold"
-                style={{ color: "var(--qmu-gold)" }}
+                className="qmu-display inline-flex items-center justify-center gap-2 text-3xl font-extrabold text-qmu-gold"
               >
                 <Icon name="trophy" size={26} />
                 <span>{t("quizPlay.rankPlace", { rank })}</span>
@@ -420,44 +380,34 @@ export default function PlayQuizPage({ params }: PageProps) {
           {/* Stats Grid */}
           <div className="mb-5 grid w-full grid-cols-2 gap-3">
             <div
-              className="rounded-2xl p-4 text-center"
-              style={{
-                backgroundColor: "var(--qmu-surface-2)",
-                border: "2px solid var(--qmu-border)",
-              }}
+              className="rounded-2xl p-4 text-center bg-qmu-surface-2 border-2 border-qmu-border"
             >
               <span
-                className="qmu-display mb-1 block text-[11px] font-extrabold uppercase"
-                style={{ color: "var(--qmu-muted)" }}
+                className="qmu-display mb-1 block text-[11px] font-extrabold uppercase text-qmu-muted"
               >
                 {t("quizPlay.totalScore")}
               </span>
-              <span className="qmu-mono text-2xl font-bold" style={{ color: "var(--qmu-brand-ink)" }}>
+              <span className="qmu-mono text-2xl font-bold text-qmu-brand-ink">
                 {totalScore.toLocaleString(intlLocale)}
               </span>
             </div>
             <div
-              className="rounded-2xl p-4 text-center"
-              style={{
-                backgroundColor: "var(--qmu-surface-2)",
-                border: "2px solid var(--qmu-border)",
-              }}
+              className="rounded-2xl p-4 text-center bg-qmu-surface-2 border-2 border-qmu-border"
             >
               <span
-                className="qmu-display mb-1 block text-[11px] font-extrabold uppercase"
-                style={{ color: "var(--qmu-muted)" }}
+                className="qmu-display mb-1 block text-[11px] font-extrabold uppercase text-qmu-muted"
               >
                 {t("quizPlay.accuracy")}
               </span>
-              <span className="qmu-mono text-2xl font-bold" style={{ color: "var(--qmu-success)" }}>
+              <span className="qmu-mono text-2xl font-bold text-qmu-success">
                 {accuracy}%
               </span>
             </div>
           </div>
 
-          <div className="mb-6 text-xs sm:text-sm font-semibold" style={{ color: "var(--qmu-muted)" }}>
+          <div className="mb-6 text-xs sm:text-sm font-semibold text-qmu-muted">
             {t("quizPlay.correctAnswers")}:{" "}
-            <strong className="qmu-mono" style={{ color: "var(--qmu-fg)" }}>
+            <strong className="qmu-mono text-qmu-fg">
               {correctCount} / {questionCount}
             </strong>
           </div>
@@ -470,8 +420,7 @@ export default function PlayQuizPage({ params }: PageProps) {
           </Link>
           <Link
             href="/quiz/history"
-            className="mb-4 text-sm font-bold hover:underline"
-            style={{ color: "var(--qmu-brand-ink)" }}
+            className="mb-4 text-sm font-bold hover:underline text-qmu-brand-ink"
           >
             {t("quizPlay.myGamesSave")}
           </Link>
@@ -492,7 +441,7 @@ export default function PlayQuizPage({ params }: PageProps) {
     return (
       <div className="qmu-page flex min-h-screen items-center justify-center p-6">
         <div className="qmu-card w-full max-w-sm p-7 text-center space-y-4">
-          <p className="text-sm font-bold" style={{ color: "var(--qmu-fg-2)" }}>
+          <p className="text-sm font-bold text-qmu-fg-2">
             {game.error || t("quizPlay.questionLoading")}
           </p>
           <button
@@ -503,8 +452,7 @@ export default function PlayQuizPage({ params }: PageProps) {
             {t("quizPlay.reload")}
           </button>
           <Link
-            className="block text-sm font-bold hover:underline"
-            style={{ color: "var(--qmu-brand-ink)" }}
+            className="block text-sm font-bold hover:underline text-qmu-brand-ink"
             href="/join"
           >
             {t("quizPlay.rejoin")}
@@ -526,19 +474,15 @@ export default function PlayQuizPage({ params }: PageProps) {
     <div className="qmu-page flex min-h-screen flex-col justify-between select-none">
       {/* Top Header Bar */}
       <header
-        className="sticky top-0 z-30 flex items-center justify-between px-4 py-3"
-        style={{
-          backgroundColor: "var(--qmu-surface)",
-          borderBottom: "2px solid var(--qmu-border)",
-        }}
+        className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-qmu-surface border-b-2 border-b-qmu-border"
       >
         <div className="flex items-center gap-3 min-w-0">
           <QuizAvatar avatarColor={avatarColor} nickname={nickname} size="sm" />
           <div className="min-w-0">
-            <span className="qmu-mono block text-xs font-bold" style={{ color: "var(--qmu-fg)" }}>
+            <span className="qmu-mono block text-xs font-bold text-qmu-fg">
               {t("quizPlay.questionOf", { n: currentQIndex + 1, total: questionCount })}
             </span>
-            <span className="block truncate text-[11px] font-semibold" style={{ color: "var(--qmu-muted)" }}>
+            <span className="block truncate text-[11px] font-semibold text-qmu-muted">
               {nickname}
             </span>
           </div>
@@ -548,30 +492,20 @@ export default function PlayQuizPage({ params }: PageProps) {
         <div className="flex items-center gap-3 shrink-0">
           {streak > 1 && (
             <div
-              className="qmu-display inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold animate-pulse"
-              style={{
-                backgroundColor: "var(--qmu-warm-soft)",
-                border: "1.5px solid var(--qmu-warm-line)",
-                color: "var(--qmu-warm)",
-              }}
+              className="qmu-display inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold animate-pulse bg-qmu-warm-soft border-[1.5px] border-qmu-warm-line text-qmu-warm"
             >
               <Icon name="flame" size={14} /> {streak}x
             </div>
           )}
 
           <div
-            className="rounded-xl px-3 py-1 text-right"
-            style={{
-              backgroundColor: "var(--qmu-brand-soft)",
-              border: "1.5px solid var(--qmu-brand-line)",
-            }}
+            className="rounded-xl px-3 py-1 text-right bg-qmu-brand-soft border-[1.5px] border-qmu-brand-line"
           >
-            <span className="qmu-mono block text-base font-bold leading-tight" style={{ color: "var(--qmu-brand-ink)" }}>
+            <span className="qmu-mono block text-base font-bold leading-tight text-qmu-brand-ink">
               {totalScore.toLocaleString(intlLocale)}
             </span>
             <span
-              className="qmu-display block text-[9px] font-extrabold uppercase tracking-wider"
-              style={{ color: "var(--qmu-muted)" }}
+              className="qmu-display block text-[9px] font-extrabold uppercase tracking-wider text-qmu-muted"
             >
               {t("quizPlay.pointsUnit")}
             </span>
@@ -582,12 +516,7 @@ export default function PlayQuizPage({ params }: PageProps) {
       {game.error && (
         <div
           role="alert"
-          className="px-4 py-3 text-center text-sm font-bold"
-          style={{
-            backgroundColor: "var(--qmu-danger-soft)",
-            borderBottom: "2px solid var(--qmu-danger-line)",
-            color: "var(--qmu-danger)",
-          }}
+          className="px-4 py-3 text-center text-sm font-bold bg-qmu-danger-soft border-b-2 border-b-qmu-danger-line text-qmu-danger"
         >
           <p>{game.error}</p>
           <button
@@ -608,7 +537,7 @@ export default function PlayQuizPage({ params }: PageProps) {
       )}
 
       {/* Animated Timer Progress Bar */}
-      <div className="h-2.5 w-full overflow-hidden" style={{ backgroundColor: "var(--qmu-surface-2)" }}>
+      <div className="h-2.5 w-full overflow-hidden bg-qmu-surface-2">
         <div
           className={`h-full rounded-r-full transition-all duration-1000 ease-linear ${
             timerPercent <= 20 ? "animate-pulse" : ""
@@ -623,8 +552,7 @@ export default function PlayQuizPage({ params }: PageProps) {
         <div className="my-auto py-4">
           <div className="qmu-card min-w-0 space-y-4 p-6 text-center sm:p-8">
             <div
-              className="min-w-0 text-lg font-bold leading-relaxed sm:text-2xl"
-              style={{ color: "var(--qmu-fg)" }}
+              className="min-w-0 text-lg font-bold leading-relaxed sm:text-2xl text-qmu-fg"
             >
               {(() => {
                 const comparisonParts = parseComparisonTask(currentQ.question_text);
@@ -643,8 +571,7 @@ export default function PlayQuizPage({ params }: PageProps) {
                   width={1280}
                   height={720}
                   unoptimized
-                  className="qm-image-backdrop max-h-64 w-auto max-w-full rounded-2xl object-contain"
-                  style={{ border: "2px solid var(--qmu-border)" }}
+                  className="qm-image-backdrop max-h-64 w-auto max-w-full rounded-2xl object-contain border-2 border-qmu-border"
                 />
               </div>
             )}
@@ -679,19 +606,14 @@ export default function PlayQuizPage({ params }: PageProps) {
             </h3>
 
             {lastResult.points_awarded > 0 && (
-              <div className="qmu-mono mb-2 text-lg font-bold" style={{ color: "var(--qmu-gold)" }}>
+              <div className="qmu-mono mb-2 text-lg font-bold text-qmu-gold">
                 {t("quizPlay.pointsAwarded", { count: lastResult.points_awarded })}
               </div>
             )}
 
             {!lastResult.is_correct && lastResult.correct_answer && (
               <div
-                className="my-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl p-3 text-xs sm:text-sm font-semibold"
-                style={{
-                  backgroundColor: "var(--qmu-surface)",
-                  border: "2px solid var(--qmu-border)",
-                  color: "var(--qmu-fg)",
-                }}
+                className="my-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl p-3 text-xs sm:text-sm font-semibold bg-qmu-surface border-2 border-qmu-border text-qmu-fg"
               >
                 <span className="qmu-display font-extrabold">{t("quizPlay.correctAnswerLabel")}</span>
                 <MathRender inline latex={formatQuizCorrectAnswer(currentQ, lastResult.correct_answer, t)} />
@@ -699,7 +621,7 @@ export default function PlayQuizPage({ params }: PageProps) {
             )}
 
             {lastResult.explanation && (
-              <div className="mx-auto my-2 max-w-md text-xs sm:text-sm font-semibold" style={{ color: "var(--qmu-fg-2)" }}>
+              <div className="mx-auto my-2 max-w-md text-xs sm:text-sm font-semibold text-qmu-fg-2">
                 <MathRender latex={lastResult.explanation} />
               </div>
             )}
@@ -767,11 +689,8 @@ export default function PlayQuizPage({ params }: PageProps) {
                   type="button"
                   onClick={() => submitAnswer("A")}
                   disabled={submitting}
-                  className="qmu-display qmu-tactile flex h-28 items-center justify-center gap-3 rounded-2xl text-xl font-extrabold text-white disabled:opacity-55"
-                  style={{
-                    backgroundColor: "var(--qmu-brand)",
-                    boxShadow: "0 5px 0 var(--qmu-brand-edge)",
-                  }}
+                  className="qmu-display qmu-tactile flex h-28 items-center justify-center gap-3 rounded-2xl text-xl font-extrabold text-white disabled:opacity-55 bg-qmu-brand"
+                  style={{ boxShadow: "0 5px 0 var(--qmu-brand-edge)" }}
                 >
                   <Icon name="check" size={24} />
                   <span>{t("quizPlay.true")} (True)</span>
@@ -780,11 +699,8 @@ export default function PlayQuizPage({ params }: PageProps) {
                   type="button"
                   onClick={() => submitAnswer("B")}
                   disabled={submitting}
-                  className="qmu-display qmu-tactile flex h-28 items-center justify-center gap-3 rounded-2xl text-xl font-extrabold text-white disabled:opacity-55"
-                  style={{
-                    backgroundColor: "var(--qmu-warm-solid)",
-                    boxShadow: "0 5px 0 var(--qmu-warm-edge)",
-                  }}
+                  className="qmu-display qmu-tactile flex h-28 items-center justify-center gap-3 rounded-2xl text-xl font-extrabold text-white disabled:opacity-55 bg-qmu-warm-solid"
+                  style={{ boxShadow: "0 5px 0 var(--qmu-warm-edge)" }}
                 >
                   <Icon name="close" size={24} />
                   <span>{t("quizPlay.false")} (False)</span>
@@ -825,7 +741,7 @@ export default function PlayQuizPage({ params }: PageProps) {
                         >
                           <Icon name="check" size={14} />
                         </span>
-                        <div className="flex-1" style={{ color: "var(--qmu-fg)" }}>
+                        <div className="flex-1 text-qmu-fg">
                           <MathRender latex={opt.text} inline />
                         </div>
                       </button>
@@ -872,11 +788,8 @@ export default function PlayQuizPage({ params }: PageProps) {
                 <button
                   type="submit"
                   disabled={submitting || !inputAnswer.trim()}
-                  className="qmu-display qmu-tactile inline-flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-extrabold text-white disabled:opacity-50"
-                  style={{
-                    backgroundColor: "var(--qmu-success-solid)",
-                    boxShadow: "0 4px 0 var(--qmu-success-edge)",
-                  }}
+                  className="qmu-display qmu-tactile inline-flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-extrabold text-white disabled:opacity-50 bg-qmu-success-solid"
+                  style={{ boxShadow: "0 4px 0 var(--qmu-success-edge)" }}
                 >
                   <span>{t("quizPlay.submitAnswer")}</span>
                   <Icon name="rocket" size={18} />

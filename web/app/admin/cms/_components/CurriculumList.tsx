@@ -20,7 +20,7 @@ export default function CurriculumList({ items, openLabel, onEdit, onDelete }: P
           <li key={item.id} className={styles.curriculumRow}>
             <Link href={item.href} className={styles.itemLink}>
               <div className={styles.itemContent}>
-                <h3 className="flex items-center gap-3">{item.icon && <ContentIcon value={item.icon} fallback="book" size={22} className="text-indigo-600" />}{item.title}</h3>
+                <h3 className="flex items-center gap-3">{item.icon && <ContentIcon value={item.icon} fallback="book" size={22} className="text-qmu-brand-ink" />}{item.title}</h3>
                 {item.meta && <span className={styles.itemMeta}>{item.meta}</span>}
                 {item.description && <p>{item.description}</p>}
               </div>

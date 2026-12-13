@@ -499,7 +499,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
     return (
       <div className="mx-auto max-w-xl px-4 pt-16 text-center">
         <div className="qmu-card p-8">
-          <p className="qmu-display text-base font-bold text-[var(--qmu-fg)]">
+          <p className="qmu-display text-base font-bold text-qmu-fg">
             {t(loadError === "missing" ? "constructor.notFound" : "constructor.loadError")}
           </p>
           <Link
@@ -515,7 +515,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
   if (!collection) {
     return (
       <div className="mx-auto max-w-6xl px-4 pt-6">
-        <div className="h-12 w-72 animate-pulse rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)]" />
+        <div className="h-12 w-72 animate-pulse rounded-2xl border-2 border-qmu-border bg-qmu-surface-2" />
       </div>
     );
   }
@@ -544,14 +544,14 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
             maxLength={120}
             onChange={(event) => setTitle(event.target.value)}
             placeholder={t("constructor.collectionTitle")}
-            className="qmu-display w-full rounded-2xl border-2 border-transparent bg-transparent px-2.5 py-1.5 text-2xl font-extrabold text-[var(--qmu-fg)] placeholder:font-semibold placeholder:text-[var(--qmu-muted)] hover:border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] focus:bg-[var(--qmu-surface)] focus:outline-none sm:text-3xl"
+            className="qmu-display w-full rounded-2xl border-2 border-transparent bg-transparent px-2.5 py-1.5 text-2xl font-extrabold text-qmu-fg placeholder:font-semibold placeholder:text-qmu-muted hover:border-qmu-border focus:border-qmu-brand focus:bg-qmu-surface focus:outline-none sm:text-3xl"
           />
         </label>
         {(activeId !== null || tasks.length > 0) && (
           <p
             role="status"
             className={`flex items-center gap-1.5 text-xs font-bold ${
-              saveState === "error" ? "text-[var(--qmu-danger)]" : "text-[var(--qmu-muted)]"
+              saveState === "error" ? "text-qmu-danger" : "text-qmu-muted"
             }`}
           >
             <Icon name={saveState === "saved" ? "checkCircle" : saveState === "error" ? "alert" : "clock"} className="h-4 w-4" />
@@ -568,7 +568,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
       <div
         role="tablist"
         aria-label={t("constructor.stepsAria")}
-        className="mt-4 inline-flex w-full rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] p-1 sm:w-auto"
+        className="mt-4 inline-flex w-full rounded-2xl border-2 border-qmu-border bg-qmu-surface-2 p-1 sm:w-auto"
       >
         <button
           type="button"
@@ -577,13 +577,13 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
           onClick={() => setStep("pick")}
           className={`qmu-display inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors sm:flex-none ${
             step === "pick"
-              ? "bg-[var(--qmu-brand)] text-white"
-              : "text-[var(--qmu-muted)] hover:text-[var(--qmu-fg)]"
+              ? "bg-qmu-brand text-white"
+              : "text-qmu-muted hover:text-qmu-fg"
           }`}
         >
           <span
             className={`qmu-mono inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-extrabold ${
-              step === "pick" ? "bg-white/20 text-white" : "bg-[var(--qmu-surface)] text-[var(--qmu-fg-2)]"
+              step === "pick" ? "bg-white/20 text-white" : "bg-qmu-surface text-qmu-fg-2"
             }`}
           >
             1
@@ -598,13 +598,13 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
           onClick={() => setStep("files")}
           className={`qmu-display inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none ${
             step === "files"
-              ? "bg-[var(--qmu-brand)] text-white"
-              : "text-[var(--qmu-muted)] hover:text-[var(--qmu-fg)]"
+              ? "bg-qmu-brand text-white"
+              : "text-qmu-muted hover:text-qmu-fg"
           }`}
         >
           <span
             className={`qmu-mono inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-extrabold ${
-              step === "files" ? "bg-white/20 text-white" : "bg-[var(--qmu-surface)] text-[var(--qmu-fg-2)]"
+              step === "files" ? "bg-white/20 text-white" : "bg-qmu-surface text-qmu-fg-2"
             }`}
           >
             2
@@ -615,7 +615,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
               className={`qmu-mono rounded-full px-2 py-0.5 text-xs font-extrabold ${
                 step === "files"
                   ? "bg-white/20 text-white"
-                  : "border border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] text-[var(--qmu-brand-ink)]"
+                  : "border border-qmu-brand-line bg-qmu-brand-soft text-qmu-brand-ink"
               }`}
             >
               {tasks.length}
@@ -640,20 +640,20 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
         {tasks.length > 0 && (
           <div className="sticky bottom-20 z-20 mt-6 md:bottom-4">
             <div
-              className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[var(--qmu-brand-line)] bg-[var(--qmu-surface)] px-4 py-3 shadow-xl"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-qmu-brand-line bg-qmu-surface px-4 py-3 shadow-xl"
               style={{ boxShadow: "0 6px 24px rgba(15, 20, 32, 0.16), 0 4px 0 var(--qmu-brand-line)" }}
             >
               <div className="flex flex-wrap items-center gap-2.5 text-sm">
-                <span className="qmu-mono inline-flex h-7 min-w-[28px] items-center justify-center rounded-full border border-[var(--qmu-brand-line)] bg-[var(--qmu-brand-soft)] px-2 font-extrabold text-[var(--qmu-brand-ink)]">
+                <span className="qmu-mono inline-flex h-7 min-w-[28px] items-center justify-center rounded-full border border-qmu-brand-line bg-qmu-brand-soft px-2 font-extrabold text-qmu-brand-ink">
                   {tasks.length}
                 </span>
-                <span className="qmu-display font-bold text-[var(--qmu-fg)]">
+                <span className="qmu-display font-bold text-qmu-fg">
                   {unlimitedTasks
                     ? t("constructor.selectedSummaryUnlimited", { count: tasks.length })
                     : t("constructor.selectedSummary", { count: tasks.length, max: maxTasks })}
                 </span>
                 {isAtTaskLimit && (
-                  <span className="text-xs font-bold text-[var(--qmu-warm)]">{t("constructor.full", { max: maxTasks })}</span>
+                  <span className="text-xs font-bold text-qmu-warm">{t("constructor.full", { max: maxTasks })}</span>
                 )}
               </div>
               <button
@@ -678,10 +678,10 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
           <section aria-labelledby="selection-heading" className="qmu-card min-w-0 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2.5">
-                <h2 id="selection-heading" className="qmu-display text-lg font-extrabold text-[var(--qmu-fg)]">
+                <h2 id="selection-heading" className="qmu-display text-lg font-extrabold text-qmu-fg">
                   {t("constructor.selection")}
                 </h2>
-                <span className="qmu-mono text-xs font-bold text-[var(--qmu-muted)]">
+                <span className="qmu-mono text-xs font-bold text-qmu-muted">
                   {unlimitedTasks
                     ? t("constructor.taskCount", { count: tasks.length })
                     : t("constructor.selectionCount", { count: tasks.length, max: maxTasks })}
@@ -693,7 +693,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                     type="button"
                     disabled={busy !== null}
                     onClick={clearAllTasks}
-                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[var(--qmu-danger-line)] bg-[var(--qmu-danger-soft)] px-3 py-1.5 text-xs font-bold text-[var(--qmu-danger)] transition-colors hover:border-[var(--qmu-danger-solid)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-qmu-danger-line bg-qmu-danger-soft px-3 py-1.5 text-xs font-bold text-qmu-danger transition-colors hover:border-qmu-danger-solid disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Icon name="trash" className="h-3.5 w-3.5" />
                     {t("constructor.removeAllTasks")}
@@ -705,15 +705,15 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                     onClick={() => setStep("pick")}
                     className="qmu-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
                   >
-                    <Icon name="plus" className="h-3.5 w-3.5 text-[var(--qmu-brand-ink)]" />
+                    <Icon name="plus" className="h-3.5 w-3.5 text-qmu-brand-ink" />
                     {t("constructor.addMoreTasks")}
                   </button>
                 )}
               </div>
             </div>
             {tasks.length === 0 ? (
-              <div className="mt-4 rounded-2xl border-2 border-dashed border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] p-6 text-center">
-                <p className="text-sm font-semibold text-[var(--qmu-muted)]">{t("constructor.selectionEmpty")}</p>
+              <div className="mt-4 rounded-2xl border-2 border-dashed border-qmu-border bg-qmu-surface-2 p-6 text-center">
+                <p className="text-sm font-semibold text-qmu-muted">{t("constructor.selectionEmpty")}</p>
                 <button
                   type="button"
                   onClick={() => setStep("pick")}
@@ -735,17 +735,17 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                       title={tasks.length > 1 ? t("constructor.dragToReorder") : undefined}
                       className={`flex items-start gap-2 rounded-2xl border-2 p-3 transition-colors ${
                         isDragging
-                          ? "relative z-10 cursor-grabbing border-[var(--qmu-brand)] bg-[var(--qmu-brand-soft)] shadow-md ring-2 ring-[var(--qmu-brand-line)]"
+                          ? "relative z-10 cursor-grabbing border-qmu-brand bg-qmu-brand-soft shadow-md ring-2 ring-qmu-brand-line"
                           : tasks.length > 1
-                            ? "cursor-grab border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] hover:border-[var(--qmu-brand-line)]"
-                            : "border-[var(--qmu-border)] bg-[var(--qmu-surface-2)]"
+                            ? "cursor-grab border-qmu-border bg-qmu-surface-2 hover:border-qmu-brand-line"
+                            : "border-qmu-border bg-qmu-surface-2"
                       }`}
                     >
                       {tasks.length > 1 && (
                         <span
                           data-drag-handle
                           aria-hidden="true"
-                          className="mt-0.5 flex shrink-0 touch-none items-center justify-center rounded p-0.5 text-[var(--qmu-muted)] hover:text-[var(--qmu-fg)]"
+                          className="mt-0.5 flex shrink-0 touch-none items-center justify-center rounded p-0.5 text-qmu-muted hover:text-qmu-fg"
                         >
                           <svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor">
                             <circle cx="5.5" cy="3.5" r="1.25" />
@@ -757,7 +757,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                           </svg>
                         </span>
                       )}
-                      <span className="qmu-mono min-w-[1.75rem] shrink-0 pt-0.5 text-right text-sm font-extrabold text-[var(--qmu-fg-2)]">
+                      <span className="qmu-mono min-w-[1.75rem] shrink-0 pt-0.5 text-right text-sm font-extrabold text-qmu-fg-2">
                         {index + 1}.
                       </span>
                       <div className="min-w-0 flex-1"><TaskPreview task={task} compact /></div>
@@ -767,7 +767,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                           onClick={() => move(index, -1)}
                           disabled={index === 0}
                           aria-label={t("constructor.moveUpAria", { n: index + 1 })}
-                          className="rounded-lg p-1 text-[var(--qmu-muted)] hover:bg-[var(--qmu-surface)] hover:text-[var(--qmu-fg)] disabled:opacity-30"
+                          className="rounded-lg p-1 text-qmu-muted hover:bg-qmu-surface hover:text-qmu-fg disabled:opacity-30"
                         >
                           <Icon name="chevronUp" className="h-4 w-4" />
                         </button>
@@ -776,7 +776,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                           onClick={() => move(index, 1)}
                           disabled={index === tasks.length - 1}
                           aria-label={t("constructor.moveDownAria", { n: index + 1 })}
-                          className="rounded-lg p-1 text-[var(--qmu-muted)] hover:bg-[var(--qmu-surface)] hover:text-[var(--qmu-fg)] disabled:opacity-30"
+                          className="rounded-lg p-1 text-qmu-muted hover:bg-qmu-surface hover:text-qmu-fg disabled:opacity-30"
                         >
                           <Icon name="chevronDown" className="h-4 w-4" />
                         </button>
@@ -784,7 +784,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                           type="button"
                           onClick={() => toggle(task)}
                           aria-label={t("constructor.removeAria", { n: index + 1 })}
-                          className="rounded-lg p-1 text-[var(--qmu-muted)] hover:bg-[var(--qmu-danger-soft)] hover:text-[var(--qmu-danger)]"
+                          className="rounded-lg p-1 text-qmu-muted hover:bg-qmu-danger-soft hover:text-qmu-danger"
                         >
                           <Icon name="close" className="h-4 w-4" />
                         </button>
@@ -794,16 +794,16 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                 })}
               </ol>
             )}
-            {isAtTaskLimit && <p className="mt-2 text-xs font-bold text-[var(--qmu-warm)]">{t("constructor.full", { max: maxTasks })}</p>}
+            {isAtTaskLimit && <p className="mt-2 text-xs font-bold text-qmu-warm">{t("constructor.full", { max: maxTasks })}</p>}
           </section>
 
           <aside className="lg:sticky lg:top-4 lg:self-start">
             <section aria-labelledby="files-heading" className="qmu-card p-4 sm:p-5">
-              <h2 id="files-heading" className="qmu-display text-lg font-extrabold text-[var(--qmu-fg)]">
+              <h2 id="files-heading" className="qmu-display text-lg font-extrabold text-qmu-fg">
                 {t("constructor.files")}
               </h2>
               <label className="mt-3 block">
-                <span className="qmu-display text-xs font-bold text-[var(--qmu-fg-2)]">{t("constructor.pdfHeader")}</span>
+                <span className="qmu-display text-xs font-bold text-qmu-fg-2">{t("constructor.pdfHeader")}</span>
                 <input
                   value={header}
                   maxLength={120}
@@ -811,27 +811,27 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                     headerTouchedRef.current = true;
                     setHeader(event.target.value);
                   }}
-                  className="mt-1.5 w-full rounded-xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] px-3 py-2 text-sm text-[var(--qmu-fg)] focus:border-[var(--qmu-brand)] focus:bg-[var(--qmu-surface)] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border-2 border-qmu-border bg-qmu-surface-2 px-3 py-2 text-sm text-qmu-fg focus:border-qmu-brand focus:bg-qmu-surface focus:outline-none"
                 />
-                <span className="mt-1 block text-xs font-semibold text-[var(--qmu-muted)]">{t("constructor.pdfHeaderHint")}</span>
+                <span className="mt-1 block text-xs font-semibold text-qmu-muted">{t("constructor.pdfHeaderHint")}</span>
               </label>
               <label className="mt-4 block">
-                <span className="qmu-display text-xs font-bold text-[var(--qmu-fg-2)]">{t("constructor.pptxFont")}</span>
+                <span className="qmu-display text-xs font-bold text-qmu-fg-2">{t("constructor.pptxFont")}</span>
                 <select
                   value={font}
                   onChange={(event) => {
                     fontTouchedRef.current = true;
                     setFont(isPptxFont(event.target.value) ? event.target.value : DEFAULT_PPTX_FONT);
                   }}
-                  className="mt-1.5 w-full rounded-xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] px-3 py-2 text-sm font-semibold text-[var(--qmu-fg)] focus:border-[var(--qmu-brand)] focus:bg-[var(--qmu-surface)] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border-2 border-qmu-border bg-qmu-surface-2 px-3 py-2 text-sm font-semibold text-qmu-fg focus:border-qmu-brand focus:bg-qmu-surface focus:outline-none"
                 >
                   {PPTX_FONTS.map((name) => <option key={name} value={name}>{name}</option>)}
                 </select>
                 {/* A sample in the chosen font, as the browser has it; the deck itself only names the font. */}
-                <span className="mt-1.5 block truncate text-base text-[var(--qmu-fg)]" style={{ fontFamily: `"${font}", Arial, sans-serif` }}>
+                <span className="mt-1.5 block truncate text-base text-qmu-fg" style={{ fontFamily: `"${font}", Arial, sans-serif` }}>
                   Есеп №1: Аа Әә Ғғ Ұұ 123
                 </span>
-                <span className="mt-1 block text-xs font-semibold text-[var(--qmu-muted)]">{t("constructor.pptxFontHint")}</span>
+                <span className="mt-1 block text-xs font-semibold text-qmu-muted">{t("constructor.pptxFontHint")}</span>
               </label>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <BackgroundPicker collectionId={activeId ?? 0} email={email} kind="title" filename={collection.title_image}
@@ -839,14 +839,14 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                 <BackgroundPicker collectionId={activeId ?? 0} email={email} kind="background" filename={collection.background_image}
                   disabled={busy !== null || activeId === null} onChange={onImageChange} />
               </div>
-              <p className="mt-2 text-xs font-semibold text-[var(--qmu-muted)]">{t("constructor.imageFormats")}</p>
+              <p className="mt-2 text-xs font-semibold text-qmu-muted">{t("constructor.imageFormats")}</p>
 
               <div className="mt-4">
-                <span className="qmu-display block text-xs font-bold text-[var(--qmu-fg-2)]">{t("constructor.answersOption")}</span>
+                <span className="qmu-display block text-xs font-bold text-qmu-fg-2">{t("constructor.answersOption")}</span>
                 <div
                   role="group"
                   aria-label={t("constructor.answersOption")}
-                  className="mt-1.5 flex rounded-2xl border-2 border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] p-1"
+                  className="mt-1.5 flex rounded-2xl border-2 border-qmu-border bg-qmu-surface-2 p-1"
                 >
                   {([true, false] as const).map((value) => (
                     <button
@@ -857,8 +857,8 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                       onClick={() => setIncludeAnswers(value)}
                       className={`qmu-display flex-1 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 ${
                         includeAnswers === value
-                          ? "bg-[var(--qmu-brand)] text-white"
-                          : "text-[var(--qmu-muted)] hover:text-[var(--qmu-fg)]"
+                          ? "bg-qmu-brand text-white"
+                          : "text-qmu-muted hover:text-qmu-fg"
                       }`}
                     >
                       {t(value ? "constructor.withAnswers" : "constructor.withoutAnswers")}
@@ -874,7 +874,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                   disabled={busy !== null || tasks.length === 0}
                   className="qmu-btn-secondary inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm disabled:opacity-50"
                 >
-                  <Icon name={busy === "pdf" ? "loader" : "file"} className={`h-4 w-4 text-[var(--qmu-brand-ink)] ${busy === "pdf" ? "animate-spin" : ""}`} />
+                  <Icon name={busy === "pdf" ? "loader" : "file"} className={`h-4 w-4 text-qmu-brand-ink ${busy === "pdf" ? "animate-spin" : ""}`} />
                   {t("constructor.downloadPdf")}
                 </button>
                 <button
@@ -887,7 +887,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                   {t("constructor.downloadPptx")}
                 </button>
               </div>
-              <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-[var(--qmu-muted)]">
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-qmu-muted">
                 <p role="status">
                   {progress || t(includeAnswers ? "constructor.downloadHint" : "constructor.downloadHintNoAnswers")}
                 </p>
@@ -895,7 +895,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
                   <button
                     type="button"
                     onClick={cancelDownload}
-                    className="shrink-0 font-bold text-[var(--qmu-fg-2)] underline hover:text-[var(--qmu-fg)]"
+                    className="shrink-0 font-bold text-qmu-fg-2 underline hover:text-qmu-fg"
                   >
                     {t("constructor.cancelDownload")}
                   </button>
@@ -904,7 +904,7 @@ export default function CollectionEditor({ collectionId, email, author }: { coll
               {downloadError && (
                 <p
                   role="alert"
-                  className="mt-2 rounded-xl border border-[var(--qmu-danger-line)] bg-[var(--qmu-danger-soft)] p-2.5 text-xs font-semibold text-[var(--qmu-danger)]"
+                  className="mt-2 rounded-xl border border-qmu-danger-line bg-qmu-danger-soft p-2.5 text-xs font-semibold text-qmu-danger"
                 >
                   {downloadError.message}
                   {downloadError.reload && (

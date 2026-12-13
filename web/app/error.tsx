@@ -20,37 +20,41 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-math animate-gradient p-4">
-      <div className="max-w-md w-full bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl p-6 text-center border border-white/30">
-        <div className="text-6xl mb-4"><Icon name="alert" /></div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+    <div className="qmu-page min-h-screen flex items-center justify-center p-4">
+      <div className="qmu-card max-w-md w-full p-7 text-center">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-qmu-danger-line bg-qmu-danger-soft text-qmu-danger">
+          <Icon name="alert" className="h-7 w-7" />
+        </div>
+        <h1 className="qmu-display text-2xl font-extrabold text-qmu-fg mb-2">
           {t("error.title")}
         </h1>
-        <p className="text-gray-600 mb-4">
+        <p className="text-sm font-semibold text-qmu-muted mb-5">
           {t("error.body")}
         </p>
         {error.message && (
-          <details className="text-left mb-4">
-            <summary className="cursor-pointer text-sm text-gray-500 mb-2">
+          <details className="text-left mb-5">
+            <summary className="cursor-pointer text-xs font-bold text-qmu-muted mb-2">
               {t("common.techDetails")}
             </summary>
-            <pre className="text-xs bg-gray-100 p-2 rounded overflow-auto max-h-32">
+            <pre className="qmu-mono text-xs bg-qmu-surface-2 border border-qmu-border text-qmu-fg-2 p-3 rounded-xl overflow-auto max-h-32">
               {error.message}
             </pre>
           </details>
         )}
-        <div className="flex gap-3 justify-center">
+        <div className="flex flex-wrap gap-3 justify-center">
           <button
+            type="button"
             onClick={reset}
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+            className="qmu-btn-primary px-6 py-2.5 text-sm"
           >
             {t("common.retry")}
           </button>
           <button
+            type="button"
             onClick={() => {
               window.location.href = "/";
             }}
-            className="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition-colors font-semibold"
+            className="qmu-btn-secondary px-6 py-2.5 text-sm"
           >
             {t("common.toHome")}
           </button>

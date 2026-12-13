@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n/provider";
 const KEEP = "keep";
 const NONE = "none";
 const FIELD =
-  "h-10 rounded-xl border border-static-white/15 bg-static-white/10 px-3 text-sm font-semibold text-white placeholder:text-slate-400 focus:border-[var(--qmu-brand-line)] focus:outline-none";
+  "h-10 rounded-xl border border-white/15 bg-white/10 px-3 text-sm font-semibold text-white placeholder:text-slate-400 focus:border-qmu-brand-line focus:outline-none";
 
 export interface QuizBulkBarProps {
   count: number;
@@ -62,7 +62,7 @@ export default function QuizBulkBar({
             <button
               type="button"
               onClick={onTogglePage}
-              className="rounded-lg px-2 py-1 text-left text-sm font-bold text-[#93c5fd] hover:bg-static-white/10"
+              className="rounded-lg px-2 py-1 text-left text-sm font-bold text-[#93c5fd] hover:bg-white/10"
             >
               {pageSelected ? t("catalog.unselectPage") : t("catalog.selectPage", { count: pageCount })}
             </button>
@@ -73,7 +73,7 @@ export default function QuizBulkBar({
             value={grade}
             onChange={(event) => setGrade(event.target.value)}
             aria-label={t("catalog.grade")}
-            className={`${FIELD} min-w-0 [&>option]:text-slate-900`}
+            className={`${FIELD} min-w-0 [&>option]:bg-qmu-surface [&>option]:text-qmu-fg`}
           >
             <option value={KEEP}>{t("catalog.gradeKeep")}</option>
             {Array.from({ length: 11 }, (_, i) => i + 1).map((g) => (
@@ -111,7 +111,7 @@ export default function QuizBulkBar({
           type="button"
           onClick={onCancel}
           aria-label={t("catalog.closeSelection")}
-          className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 hover:bg-static-white/10 hover:text-white sm:static"
+          className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 hover:text-white sm:static"
         >
           <Icon name="close" className="h-4 w-4" />
         </button>

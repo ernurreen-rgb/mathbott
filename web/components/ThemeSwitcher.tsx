@@ -21,11 +21,7 @@ export default function ThemeSwitcher({ className = "" }: { className?: string }
     <div
       role="radiogroup"
       aria-label={t("theme.title")}
-      className={`inline-flex gap-1 rounded-2xl p-1 ${className}`}
-      style={{
-        backgroundColor: "var(--qmu-surface-2)",
-        border: "2px solid var(--qmu-border)",
-      }}
+      className={`inline-flex gap-1 rounded-2xl p-1 ${className} bg-qmu-surface-2 border-2 border-qmu-border`}
     >
       {THEME_PREFERENCES.map((option) => {
         const selected = option === preference;
@@ -37,7 +33,7 @@ export default function ThemeSwitcher({ className = "" }: { className?: string }
             aria-checked={selected}
             data-theme-option={option}
             onClick={() => setPreference(option)}
-            className="qmu-display inline-flex min-h-[38px] min-w-0 flex-1 items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-xl px-2 sm:px-3 text-xs sm:text-sm font-bold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+            className="qmu-display inline-flex min-h-[38px] min-w-0 flex-1 items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-xl px-2 sm:px-3 text-xs sm:text-sm font-bold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-qmu-brand-line"
             style={
               selected
                 ? {

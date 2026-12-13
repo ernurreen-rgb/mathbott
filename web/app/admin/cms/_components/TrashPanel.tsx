@@ -17,7 +17,7 @@ export default function TrashPanel({ trashOpen, canEmptyTrash = false, emptyTras
       {trashOpen && (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <div className="font-semibold text-gray-800">Жуырда жойылған тапсырмалар</div>
+            <div className="font-bold text-qmu-fg">Жуырда жойылған тапсырмалар</div>
             {canEmptyTrash && (
               <button
                 type="button"
@@ -30,9 +30,9 @@ export default function TrashPanel({ trashOpen, canEmptyTrash = false, emptyTras
             )}
           </div>
           {trashLoading ? (
-            <div className="text-sm text-gray-600">Жүктелуде...</div>
+            <div className="text-sm text-qmu-muted">Жүктелуде...</div>
           ) : trashTasks.length === 0 ? (
-            <div className="text-sm text-gray-500">Себет бос.</div>
+            <div className="text-sm text-qmu-muted">Себет бос.</div>
           ) : (
             <div className={styles.taskList}>
               {trashTasks
@@ -48,12 +48,12 @@ export default function TrashPanel({ trashOpen, canEmptyTrash = false, emptyTras
                     className={styles.taskRow}
                   >
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-gray-800 truncate">
+                      <div className="text-sm font-bold text-qmu-fg truncate">
                         #{t.id}
                       </div>
-                      <div className="text-xs text-gray-700 line-clamp-2">{t.text}</div>
+                      <div className="text-xs text-qmu-fg-2 line-clamp-2">{t.text}</div>
                       {t.deleted_at && (
-                        <div className="mt-1 text-[11px] text-gray-500">
+                        <div className="mt-1 text-[11px] text-qmu-muted">
                           Жойылған уақыты: {new Date(t.deleted_at).toLocaleString()}
                         </div>
                       )}

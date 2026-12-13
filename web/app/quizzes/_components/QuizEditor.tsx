@@ -450,7 +450,7 @@ export default function QuizEditor({
   return (
     <div className="qmu-page min-h-screen flex flex-col">
       {/* Top Bar */}
-      <header className="min-h-[64px] sm:min-h-[68px] border-b-2 border-[var(--qmu-border)] bg-[var(--qmu-surface)] px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30">
+      <header className="min-h-[64px] sm:min-h-[68px] border-b-2 border-qmu-border bg-qmu-surface px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <Link
             href={backUrl}
@@ -460,8 +460,8 @@ export default function QuizEditor({
             <Icon name="arrowLeft" className="w-5 h-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="qmu-display text-sm sm:text-lg font-extrabold text-[var(--qmu-fg)] flex items-center gap-2 truncate">
-              <span className="hidden sm:inline-block w-2.5 h-2.5 rounded-full bg-[var(--qmu-brand)] shrink-0" />
+            <h1 className="qmu-display text-sm sm:text-lg font-extrabold text-qmu-fg flex items-center gap-2 truncate">
+              <span className="hidden sm:inline-block w-2.5 h-2.5 rounded-full bg-qmu-brand shrink-0" />
               <span className="truncate">{isEditMode ? t("editor.titleEdit") : t("editor.titleNew")}</span>
             </h1>
           </div>
@@ -487,7 +487,7 @@ export default function QuizEditor({
       {email && (
         <div
           role="status"
-          className="border-b border-[var(--qmu-border)] bg-[var(--qmu-surface-2)] px-4 sm:px-6 py-1.5 text-xs font-semibold text-[var(--qmu-muted)]"
+          className="border-b border-qmu-border bg-qmu-surface-2 px-4 sm:px-6 py-1.5 text-xs font-semibold text-qmu-muted"
         >
           {autosave.status === "error" ? t("editor.draft.error") :
             autosave.status === "saving" ? t("editor.draft.saving") : autosave.savedAt ?
@@ -498,10 +498,10 @@ export default function QuizEditor({
 
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* Left Sidebar: Questions list & Global Settings */}
-        <aside className="w-full lg:w-80 bg-[var(--qmu-surface)] border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--qmu-border)] p-4 flex flex-col gap-4 overflow-y-auto">
+        <aside className="w-full lg:w-80 bg-qmu-surface border-b-2 lg:border-b-0 lg:border-r-2 border-qmu-border p-4 flex flex-col gap-4 overflow-y-auto">
           {/* Quiz metadata */}
-          <div className="bg-[var(--qmu-surface-2)] p-4 rounded-2xl border-2 border-[var(--qmu-border)]">
-            <label className="text-xs font-bold text-[var(--qmu-fg-2)] block mb-1.5">
+          <div className="bg-qmu-surface-2 p-4 rounded-2xl border-2 border-qmu-border">
+            <label className="text-xs font-bold text-qmu-fg-2 block mb-1.5">
               {t("editor.titleLabel")}
             </label>
             <input
@@ -509,10 +509,10 @@ export default function QuizEditor({
               placeholder={t("editor.titlePlaceholder")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-[var(--qmu-surface)] border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] rounded-xl px-3 py-2 text-sm text-[var(--qmu-fg)] placeholder:text-[var(--qmu-muted)] transition-colors focus:outline-none"
+              className="w-full bg-qmu-surface border-2 border-qmu-border focus:border-qmu-brand rounded-xl px-3 py-2 text-sm text-qmu-fg placeholder:text-qmu-muted transition-colors focus:outline-none"
             />
 
-            <label className="text-xs font-bold text-[var(--qmu-fg-2)] block mt-3 mb-1.5">
+            <label className="text-xs font-bold text-qmu-fg-2 block mt-3 mb-1.5">
               {t("editor.description")}
             </label>
             <textarea
@@ -520,27 +520,27 @@ export default function QuizEditor({
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-[var(--qmu-surface)] border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] rounded-xl px-3 py-1.5 text-xs text-[var(--qmu-fg)] placeholder:text-[var(--qmu-muted)] transition-colors focus:outline-none"
+              className="w-full bg-qmu-surface border-2 border-qmu-border focus:border-qmu-brand rounded-xl px-3 py-1.5 text-xs text-qmu-fg placeholder:text-qmu-muted transition-colors focus:outline-none"
             />
 
             {/* Catalog placement: what students filter the library by */}
             <div className="mt-3 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
               <div>
-                <label htmlFor="quiz-grade" className="text-xs font-bold text-[var(--qmu-fg-2)] block mb-1.5">
+                <label htmlFor="quiz-grade" className="text-xs font-bold text-qmu-fg-2 block mb-1.5">
                   {t("catalog.grade")}
                 </label>
                 <select
                   id="quiz-grade"
                   value={grade ?? ""}
                   onChange={(e) => setGrade(e.target.value ? Number(e.target.value) : null)}
-                  className="w-full bg-[var(--qmu-surface)] border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] rounded-xl px-2 py-2 text-sm text-[var(--qmu-fg)] transition-colors focus:outline-none"
+                  className="w-full bg-qmu-surface border-2 border-qmu-border focus:border-qmu-brand rounded-xl px-2 py-2 text-sm text-qmu-fg transition-colors focus:outline-none"
                 >
                   <option value="">—</option>
                   {Array.from({ length: 11 }, (_, i) => i + 1).map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="quiz-topic" className="text-xs font-bold text-[var(--qmu-fg-2)] block mb-1.5">
+                <label htmlFor="quiz-topic" className="text-xs font-bold text-qmu-fg-2 block mb-1.5">
                   {t("catalog.topic")}
                 </label>
                 <input
@@ -551,19 +551,19 @@ export default function QuizEditor({
                   placeholder={t("editor.topicPlaceholder")}
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full bg-[var(--qmu-surface)] border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] rounded-xl px-3 py-2 text-sm text-[var(--qmu-fg)] placeholder:text-[var(--qmu-muted)] transition-colors focus:outline-none"
+                  className="w-full bg-qmu-surface border-2 border-qmu-border focus:border-qmu-brand rounded-xl px-3 py-2 text-sm text-qmu-fg placeholder:text-qmu-muted transition-colors focus:outline-none"
                 />
                 <datalist id="quiz-topic-suggestions">
                   {topicSuggestions.map((name) => <option key={name} value={name} />)}
                 </datalist>
               </div>
             </div>
-            <p className="mt-1.5 text-[10px] leading-tight font-semibold text-[var(--qmu-muted)]">
+            <p className="mt-1.5 text-[10px] leading-tight font-semibold text-qmu-muted">
               {t("editor.catalogHint")}
             </p>
 
-            <div className="mt-4 pt-3 border-t border-[var(--qmu-border)]">
-              <label className="text-xs font-bold text-[var(--qmu-fg-2)] block mb-2">
+            <div className="mt-4 pt-3 border-t border-qmu-border">
+              <label className="text-xs font-bold text-qmu-fg-2 block mb-2">
                 {t("editor.privacy")}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -572,8 +572,8 @@ export default function QuizEditor({
                   onClick={() => setIsPublic(false)}
                   className={`p-2.5 rounded-xl border-2 text-left transition-colors flex flex-col gap-1 ${
                     !isPublic
-                      ? "bg-[var(--qmu-warm-soft)] border-[var(--qmu-warm-solid)] text-[var(--qmu-warm)]"
-                      : "bg-[var(--qmu-surface)] border-[var(--qmu-border)] hover:border-[var(--qmu-border-strong)] text-[var(--qmu-fg-2)]"
+                      ? "bg-qmu-warm-soft border-qmu-warm-solid text-qmu-warm"
+                      : "bg-qmu-surface border-qmu-border hover:border-qmu-border-strong text-qmu-fg-2"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -586,10 +586,10 @@ export default function QuizEditor({
                       name="quiz_privacy"
                       checked={!isPublic}
                       onChange={() => setIsPublic(false)}
-                      className="w-3.5 h-3.5 accent-[var(--qmu-warm-solid)]"
+                      className="w-3.5 h-3.5 accent-qmu-warm-solid"
                     />
                   </div>
-                  <span className="text-[10px] leading-tight text-[var(--qmu-muted)]">
+                  <span className="text-[10px] leading-tight text-qmu-muted">
                     {t("editor.privateHint")}
                   </span>
                 </button>
@@ -599,8 +599,8 @@ export default function QuizEditor({
                   onClick={() => setIsPublic(true)}
                   className={`p-2.5 rounded-xl border-2 text-left transition-colors flex flex-col gap-1 ${
                     isPublic
-                      ? "bg-[var(--qmu-brand-soft)] border-[var(--qmu-brand)] text-[var(--qmu-brand-ink)]"
-                      : "bg-[var(--qmu-surface)] border-[var(--qmu-border)] hover:border-[var(--qmu-border-strong)] text-[var(--qmu-fg-2)]"
+                      ? "bg-qmu-brand-soft border-qmu-brand text-qmu-brand-ink"
+                      : "bg-qmu-surface border-qmu-border hover:border-qmu-border-strong text-qmu-fg-2"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -613,10 +613,10 @@ export default function QuizEditor({
                       name="quiz_privacy"
                       checked={isPublic}
                       onChange={() => setIsPublic(true)}
-                      className="w-3.5 h-3.5 accent-[var(--qmu-brand)]"
+                      className="w-3.5 h-3.5 accent-qmu-brand"
                     />
                   </div>
-                  <span className="text-[10px] leading-tight text-[var(--qmu-muted)]">
+                  <span className="text-[10px] leading-tight text-qmu-muted">
                     {t("editor.publicHint")}
                   </span>
                 </button>
@@ -626,7 +626,7 @@ export default function QuizEditor({
 
           {/* Question cards list */}
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-[var(--qmu-muted)] px-1">
+            <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-qmu-muted px-1">
               <span>{t("editor.questionsN", { count: questions.length })}</span>
             </div>
 
@@ -672,20 +672,20 @@ export default function QuizEditor({
                       canMove ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
                     } ${
                       isDragging
-                        ? "opacity-40 scale-95 border-dashed border-[var(--qmu-brand)] bg-[var(--qmu-brand-soft)]"
+                        ? "opacity-40 scale-95 border-dashed border-qmu-brand bg-qmu-brand-soft"
                         : isDragOver
-                        ? "border-[var(--qmu-brand)] ring-2 ring-[var(--qmu-brand-line)] scale-[1.01] bg-[var(--qmu-brand-soft)]"
+                        ? "border-qmu-brand ring-2 ring-qmu-brand-line scale-[1.01] bg-qmu-brand-soft"
                         : isActive
-                        ? "bg-[var(--qmu-brand-soft)] border-[var(--qmu-brand)] text-[var(--qmu-fg)] font-semibold"
-                        : "bg-[var(--qmu-surface)] border-[var(--qmu-border)] hover:border-[var(--qmu-border-strong)] text-[var(--qmu-fg-2)]"
+                        ? "bg-qmu-brand-soft border-qmu-brand text-qmu-fg font-semibold"
+                        : "bg-qmu-surface border-qmu-border hover:border-qmu-border-strong text-qmu-fg-2"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className={`w-6 h-6 rounded-lg qmu-mono text-xs font-extrabold flex items-center justify-center shrink-0 ${
                           isActive
-                            ? "bg-[var(--qmu-brand)] text-white"
-                            : "bg-[var(--qmu-surface-2)] border border-[var(--qmu-border)] text-[var(--qmu-muted)]"
+                            ? "bg-qmu-brand text-white"
+                            : "bg-qmu-surface-2 border border-qmu-border text-qmu-muted"
                         }`}
                       >
                         {idx + 1}
@@ -708,7 +708,7 @@ export default function QuizEditor({
                               moveQuestion(idx, idx - 1);
                             }}
                             title={t("editor.moveUp")}
-                            className="p-1 text-[var(--qmu-muted)] hover:text-[var(--qmu-brand-ink)] hover:bg-[var(--qmu-brand-soft)] disabled:opacity-25 rounded-lg transition-colors"
+                            className="p-1 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft disabled:opacity-25 rounded-lg transition-colors"
                           >
                             <Icon name="chevronUp" className="w-3.5 h-3.5" />
                           </button>
@@ -720,7 +720,7 @@ export default function QuizEditor({
                               moveQuestion(idx, idx + 1);
                             }}
                             title={t("editor.moveDown")}
-                            className="p-1 text-[var(--qmu-muted)] hover:text-[var(--qmu-brand-ink)] hover:bg-[var(--qmu-brand-soft)] disabled:opacity-25 rounded-lg transition-colors"
+                            className="p-1 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft disabled:opacity-25 rounded-lg transition-colors"
                           >
                             <Icon name="chevronDown" className="w-3.5 h-3.5" />
                           </button>
@@ -733,7 +733,7 @@ export default function QuizEditor({
                           duplicateQuestion(idx);
                         }}
                         title={t("editor.duplicate")}
-                        className="p-1 text-[var(--qmu-muted)] hover:text-[var(--qmu-brand-ink)] hover:bg-[var(--qmu-brand-soft)] rounded-lg transition-colors"
+                        className="p-1 text-qmu-muted hover:text-qmu-brand-ink hover:bg-qmu-brand-soft rounded-lg transition-colors"
                       >
                         <Icon name="copy" className="w-3.5 h-3.5" />
                       </button>
@@ -745,7 +745,7 @@ export default function QuizEditor({
                             removeQuestion(idx);
                           }}
                           title={t("catalog.delete")}
-                          className="p-1 text-[var(--qmu-muted)] hover:text-[var(--qmu-danger)] hover:bg-[var(--qmu-danger-soft)] rounded-lg transition-colors"
+                          className="p-1 text-qmu-muted hover:text-qmu-danger hover:bg-qmu-danger-soft rounded-lg transition-colors"
                         >
                           <Icon name="trash" className="w-3.5 h-3.5" />
                         </button>
@@ -759,7 +759,7 @@ export default function QuizEditor({
             <button
               type="button"
               onClick={addNewQuestion}
-              className="mt-2 w-full py-2.5 rounded-2xl border-2 border-dashed border-[var(--qmu-brand-line)] hover:border-[var(--qmu-brand)] hover:bg-[var(--qmu-brand-soft)] text-[var(--qmu-brand-ink)] qmu-display font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+              className="mt-2 w-full py-2.5 rounded-2xl border-2 border-dashed border-qmu-brand-line hover:border-qmu-brand hover:bg-qmu-brand-soft text-qmu-brand-ink qmu-display font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
             >
               <Icon name="plus" className="w-4 h-4" />
               {t("editor.addQuestion")}
@@ -774,11 +774,11 @@ export default function QuizEditor({
               {/* Question Control Settings Toolbar */}
               <div className="qmu-card flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[var(--qmu-muted)]">{t("editor.type")}</span>
+                  <span className="text-xs font-bold text-qmu-muted">{t("editor.type")}</span>
                   <select
                     value={currentQ.question_type}
                     onChange={(e) => handleTypeChange(e.target.value as QuestionType)}
-                    className="bg-[var(--qmu-surface-2)] border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] text-[var(--qmu-fg)] rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none"
+                    className="bg-qmu-surface-2 border-2 border-qmu-border focus:border-qmu-brand text-qmu-fg rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none"
                   >
                     <option value="mcq">{t("editor.type.mcq")}</option>
                     <option value="tf">{t("editor.type.tf")}</option>
@@ -789,13 +789,13 @@ export default function QuizEditor({
 
                 <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   {(currentQ.question_type === "mcq" || currentQ.question_type === "multi_select") && (
-                    <label className="flex items-center gap-2 text-xs font-bold text-[var(--qmu-muted)]">
+                    <label className="flex items-center gap-2 text-xs font-bold text-qmu-muted">
                       {t("editor.answerCount")}:
                       <select
                         aria-label={t("editor.answerCount")}
                         value={[4, 6].includes(currentQ.options.length) ? currentQ.options.length : ""}
                         onChange={(event) => changeOptionCount(Number(event.target.value) as 4 | 6)}
-                        className="rounded-xl border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] bg-[var(--qmu-surface-2)] px-2.5 py-1.5 text-xs font-bold text-[var(--qmu-fg)] focus:outline-none"
+                        className="rounded-xl border-2 border-qmu-border focus:border-qmu-brand bg-qmu-surface-2 px-2.5 py-1.5 text-xs font-bold text-qmu-fg focus:outline-none"
                       >
                         {![4, 6].includes(currentQ.options.length) && <option value="" disabled>{t("editor.pick4or6")}</option>}
                         {MCQ_EDITOR_OPTION_COUNTS.map((count) => <option value={count} key={count}>{t("editor.answersN", { count })}</option>)}
@@ -803,11 +803,11 @@ export default function QuizEditor({
                     </label>
                   )}
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[var(--qmu-muted)]">{t("editor.time")}</span>
+                    <span className="text-xs font-bold text-qmu-muted">{t("editor.time")}</span>
                     <select
                       value={currentQ.time_limit_seconds}
                       onChange={(e) => updateCurrentQuestion({ time_limit_seconds: Number(e.target.value) })}
-                      className="bg-[var(--qmu-surface-2)] border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] text-[var(--qmu-fg)] rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none"
+                      className="bg-qmu-surface-2 border-2 border-qmu-border focus:border-qmu-brand text-qmu-fg rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none"
                     >
                       <option value={10}>{t("editor.secondsN", { count: 10 })}</option>
                       <option value={15}>{t("editor.secondsN", { count: 15 })}</option>
@@ -821,11 +821,11 @@ export default function QuizEditor({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[var(--qmu-muted)]">{t("editor.points")}</span>
+                    <span className="text-xs font-bold text-qmu-muted">{t("editor.points")}</span>
                     <select
                       value={currentQ.points}
                       onChange={(e) => updateCurrentQuestion({ points: Number(e.target.value) })}
-                      className="bg-[var(--qmu-surface-2)] border-2 border-[var(--qmu-border)] focus:border-[var(--qmu-brand)] text-[var(--qmu-fg)] rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none"
+                      className="bg-qmu-surface-2 border-2 border-qmu-border focus:border-qmu-brand text-qmu-fg rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none"
                     >
                       <option value={600}>{t("host.points", { count: 600 })}</option>
                       <option value={800}>{t("host.points", { count: 800 })}</option>
@@ -840,10 +840,10 @@ export default function QuizEditor({
               {/* Question Text Box */}
               <div className="qmu-card p-5">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="qmu-display text-xs font-bold text-[var(--qmu-fg-2)]">
+                  <label className="qmu-display text-xs font-bold text-qmu-fg-2">
                     {t("editor.questionText")}
                   </label>
-                  <span className="qmu-mono text-xs text-[var(--qmu-brand-ink)] font-extrabold">
+                  <span className="qmu-mono text-xs text-qmu-brand-ink font-extrabold">
                     {t("editor.questionHash", { n: activeQuestionIndex + 1 })}
                   </span>
                 </div>
@@ -854,17 +854,17 @@ export default function QuizEditor({
                   onChange={(value) => updateCurrentQuestion({ question_text: value })}
                   className="w-full text-base"
                 />
-                <p className="mt-2 text-xs font-semibold text-[var(--qmu-muted)]">
+                <p className="mt-2 text-xs font-semibold text-qmu-muted">
                   {t("editor.fieldHint")}
                 </p>
 
                 {/* Live Preview */}
                 {currentQ.question_text && (
-                  <div className="mt-3 p-3.5 bg-[var(--qmu-brand-soft)] rounded-2xl border-2 border-[var(--qmu-brand-line)]">
-                    <span className="qmu-display text-[11px] font-extrabold uppercase tracking-wider text-[var(--qmu-brand-ink)] block mb-1">
+                  <div className="mt-3 p-3.5 bg-qmu-brand-soft rounded-2xl border-2 border-qmu-brand-line">
+                    <span className="qmu-display text-[11px] font-extrabold uppercase tracking-wider text-qmu-brand-ink block mb-1">
                       {t("editor.preview")}
                     </span>
-                    <div className="text-base text-[var(--qmu-fg)] font-medium">
+                    <div className="text-base text-qmu-fg font-medium">
                       <MathRender latex={currentQ.question_text} />
                     </div>
                   </div>
@@ -875,10 +875,10 @@ export default function QuizEditor({
               {currentQ.question_type === "input" ? (
                 /* Numeric / Math Input */
                 <div className="qmu-card p-6">
-                  <h3 className="qmu-display text-sm font-extrabold text-[var(--qmu-fg)] mb-1">
+                  <h3 className="qmu-display text-sm font-extrabold text-qmu-fg mb-1">
                     {t("editor.enterCorrectMath")}
                   </h3>
-                  <p className="text-xs font-semibold text-[var(--qmu-muted)] mb-4">
+                  <p className="text-xs font-semibold text-qmu-muted mb-4">
                     {t("editor.mathCheckHint")}
                   </p>
                   <MathFieldInput
@@ -891,8 +891,8 @@ export default function QuizEditor({
                     className="w-full text-lg font-bold"
                   />
                   {currentQ.correct_answer && (
-                    <div className="mt-3 p-3 rounded-xl bg-[var(--qmu-success-soft)] border border-[var(--qmu-success-line)] text-sm text-[var(--qmu-fg)] flex items-center gap-2">
-                      <span className="font-bold text-[var(--qmu-success)]">{t("editor.looksLike")}</span>
+                    <div className="mt-3 p-3 rounded-xl bg-qmu-success-soft border border-qmu-success-line text-sm text-qmu-fg flex items-center gap-2">
+                      <span className="font-bold text-qmu-success">{t("editor.looksLike")}</span>
                       <MathRender latex={currentQ.correct_answer} />
                     </div>
                   )}
@@ -901,12 +901,12 @@ export default function QuizEditor({
                 /* Choice cards: MCQ / TF / Multi-select */
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-1">
-                    <span className="qmu-display font-bold text-[var(--qmu-fg-2)]">
+                    <span className="qmu-display font-bold text-qmu-fg-2">
                       {currentQ.question_type === "multi_select"
                         ? t("editor.markAllCorrect")
                         : t("editor.pickCorrect")}
                     </span>
-                    <span className="text-[11px] text-[var(--qmu-success)] font-bold">
+                    <span className="text-[11px] text-qmu-success font-bold">
                       {t("editor.greenMeansCorrect")}
                     </span>
                   </div>
@@ -922,16 +922,11 @@ export default function QuizEditor({
                       return (
                         <div
                           key={opt.id}
-                          style={{
-                            boxShadow: isCorrect
-                              ? "0 3px 0 var(--qmu-success-line)"
-                              : "0 3px 0 var(--qmu-card-edge)",
-                          }}
                           className={`relative rounded-2xl border-2 p-4 transition-colors flex flex-col justify-between ${
                             isCorrect
-                              ? "border-[var(--qmu-success-solid)] bg-[var(--qmu-success-soft)]"
-                              : "bg-[var(--qmu-surface)] border-[var(--qmu-border)] hover:border-[var(--qmu-border-strong)]"
-                          }`}
+                              ? "border-qmu-success-solid bg-qmu-success-soft"
+                              : "bg-qmu-surface border-qmu-border hover:border-qmu-border-strong"
+                          } ${(isCorrect) ? "shadow-qmu-success" : "shadow-qmu-sm"}`}
                         >
                           <div className="flex items-center justify-between mb-3">
                             <span
@@ -949,8 +944,8 @@ export default function QuizEditor({
                                 aria-pressed={isCorrect}
                                 className={`w-7 h-7 rounded-lg flex items-center justify-center border-2 transition-colors ${
                                   isCorrect
-                                    ? "bg-[var(--qmu-success-solid)] border-[var(--qmu-success-solid)] text-white font-bold"
-                                    : "border-[var(--qmu-border-strong)] bg-[var(--qmu-surface)] text-transparent hover:border-[var(--qmu-brand)]"
+                                    ? "bg-qmu-success-solid border-qmu-success-solid text-white font-bold"
+                                    : "border-qmu-border-strong bg-qmu-surface text-transparent hover:border-qmu-brand"
                                 }`}
                               >
                                 <Icon name="check" className="w-4 h-4" />
@@ -963,8 +958,8 @@ export default function QuizEditor({
                                 aria-pressed={isCorrect}
                                 className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
                                   isCorrect
-                                    ? "border-[var(--qmu-success-solid)] bg-[var(--qmu-success-solid)] text-white"
-                                    : "border-[var(--qmu-border-strong)] bg-[var(--qmu-surface)] hover:border-[var(--qmu-brand)]"
+                                    ? "border-qmu-success-solid bg-qmu-success-solid text-white"
+                                    : "border-qmu-border-strong bg-qmu-surface hover:border-qmu-brand"
                                 }`}
                               >
                                 {isCorrect && <span className="w-2 h-2 rounded-full bg-white" />}
@@ -981,7 +976,7 @@ export default function QuizEditor({
                           />
 
                           {opt.text && (
-                            <div className="mt-2.5 px-2.5 py-1.5 rounded-xl bg-[var(--qmu-surface-2)] text-xs text-[var(--qmu-fg)] font-medium">
+                            <div className="mt-2.5 px-2.5 py-1.5 rounded-xl bg-qmu-surface-2 text-xs text-qmu-fg font-medium">
                               <MathRender latex={opt.text} />
                             </div>
                           )}
@@ -994,7 +989,7 @@ export default function QuizEditor({
 
               {/* Explanation Box */}
               <div className="qmu-card p-5">
-                <label className="qmu-display text-xs font-bold text-[var(--qmu-fg-2)] block mb-2">
+                <label className="qmu-display text-xs font-bold text-qmu-fg-2 block mb-2">
                   {t("editor.explanationLabel")}
                 </label>
                 <MathFieldInput
@@ -1005,7 +1000,7 @@ export default function QuizEditor({
                   className="w-full text-sm"
                 />
                 {currentQ.explanation && (
-                  <div className="mt-3 p-3 rounded-xl bg-[var(--qmu-surface-2)] border border-[var(--qmu-border)] text-sm text-[var(--qmu-fg)]">
+                  <div className="mt-3 p-3 rounded-xl bg-qmu-surface-2 border border-qmu-border text-sm text-qmu-fg">
                     <MathRender latex={currentQ.explanation} />
                   </div>
                 )}

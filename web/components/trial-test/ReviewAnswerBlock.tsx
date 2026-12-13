@@ -149,13 +149,13 @@ export function ReviewAnswerBlock({
             <div className="qmu-display mb-1.5 text-xs font-extrabold uppercase tracking-wide">
               {t("reviewBlock.yourAnswer")}
             </div>
-            <div className="flex flex-wrap gap-3 font-semibold" style={{ color: "var(--qmu-fg)" }}>
+            <div className="flex flex-wrap gap-3 font-semibold text-qmu-fg">
               {writtenAnswers.length > 0 ? (
                 writtenAnswers.map((answer, index) => (
                   <MathRender key={`written-review-${index}`} inline latex={answer} />
                 ))
               ) : (
-                <span className="text-sm" style={{ color: "var(--qmu-muted)" }}>{noAnswer}</span>
+                <span className="text-sm text-qmu-muted">{noAnswer}</span>
               )}
             </div>
           </div>
@@ -196,8 +196,7 @@ export function ReviewAnswerBlock({
                       {option.label}
                     </span>
                     <div
-                      className="min-w-0 break-words whitespace-normal font-semibold"
-                      style={{ color: "var(--qmu-fg)" }}
+                      className="min-w-0 break-words whitespace-normal font-semibold text-qmu-fg"
                     >
                       <MathRender inline latex={option.text} />
                     </div>
@@ -276,26 +275,22 @@ export function ReviewAnswerBlock({
           return (
             <div
               key={`select-${task.id}-${index}`}
-              className="rounded-2xl border-2 p-4 space-y-2"
-              style={{
-                backgroundColor: "var(--qmu-surface-2)",
-                borderColor: "var(--qmu-border)",
-              }}
+              className="rounded-2xl border-2 p-4 space-y-2 bg-qmu-surface-2 border-qmu-border"
             >
-              <div className="text-sm font-bold" style={{ color: "var(--qmu-fg)" }}>
+              <div className="text-sm font-bold text-qmu-fg">
                 <span className="qmu-display font-extrabold">{String.fromCharCode(65 + index)}.</span>{" "}
                 {subquestion?.text ? <MathRender inline latex={subquestion.text} /> : t("reviewBlock.questionNth", { n: index + 1 })}
               </div>
               <div className="text-sm font-semibold">
-                <span style={{ color: "var(--qmu-muted)" }}>{t("reviewBlock.yourAnswer")}: </span>
-                <span style={{ color: rowCorrect ? "var(--qmu-success)" : "var(--qmu-danger)" }}>
+                <span className="text-qmu-muted">{t("reviewBlock.yourAnswer")}: </span>
+                <span className={`${(rowCorrect) ? "text-qmu-success" : "text-qmu-danger"}`}>
                   {renderSelectChoice(options, userChoice, noAnswer, isWrittenSelectAnswer)}
                 </span>
               </div>
               {!rowCorrect && correctChoice && (
                 <div className="text-sm font-semibold">
-                  <span style={{ color: "var(--qmu-muted)" }}>{t("quizPlay.correctAnswerLabel")} </span>
-                  <span style={{ color: "var(--qmu-success)" }}>
+                  <span className="text-qmu-muted">{t("quizPlay.correctAnswerLabel")} </span>
+                  <span className="text-qmu-success">
                     {renderSelectChoice(options, correctChoice, noAnswer, isWrittenSelectAnswer && !correctOptionText)}
                   </span>
                 </div>
@@ -314,12 +309,12 @@ export function ReviewAnswerBlock({
         style={toneBoxStyle(isCorrect ? "correct" : "wrong")}
       >
         <span className="qmu-display font-extrabold">{t("reviewBlock.yourAnswer")}: </span>
-        <span style={{ color: "var(--qmu-fg)" }}>{renderMathOrText(userAnswerRaw, userAnswer)}</span>
+        <span className="text-qmu-fg">{renderMathOrText(userAnswerRaw, userAnswer)}</span>
       </div>
       {!isCorrect && correctAnswer && (
         <div className="rounded-2xl border-2 p-3.5 font-semibold" style={toneBoxStyle("correct")}>
           <span className="qmu-display font-extrabold">{t("quizPlay.correctAnswerLabel")} </span>
-          <span style={{ color: "var(--qmu-fg)" }}>{renderMathOrText(correctAnswer, noAnswer)}</span>
+          <span className="text-qmu-fg">{renderMathOrText(correctAnswer, noAnswer)}</span>
         </div>
       )}
     </div>

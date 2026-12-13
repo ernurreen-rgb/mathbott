@@ -46,12 +46,7 @@ export default function SoloSummary({ quizId, sessionId }: { quizId?: number; se
   return (
     <div className="mb-6 flex w-full flex-col items-center gap-3" data-testid="solo-summary">
       <span
-        className="qmu-display rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wide"
-        style={{
-          backgroundColor: "var(--qmu-brand-soft)",
-          color: "var(--qmu-brand-ink)",
-          border: "1.5px solid var(--qmu-brand-line)",
-        }}
+        className="qmu-display rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wide bg-qmu-brand-soft text-qmu-brand-ink border-[1.5px] border-qmu-brand-line"
       >
         {t("quizPlay.soloGame")}
       </span>
