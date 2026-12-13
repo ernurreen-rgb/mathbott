@@ -86,7 +86,6 @@ const statusAriaLabel: Record<LessonJourneyStatus, MessageKey> = {
 };
 
 function LessonNodeIcon({ lesson, status }: { lesson: LessonSummary; status: LessonJourneyStatus }) {
-  if (status === "completed") return <Icon name="check" className="h-7 w-7 sm:h-8 sm:w-8" />;
   if (status === "active") return <Icon name="play" className="h-6 w-6 sm:h-7 sm:w-7" />;
   if (status === "locked") return <Icon name="lock" className="h-6 w-6 sm:h-7 sm:w-7" />;
   return (
@@ -164,22 +163,12 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
         const title = getLessonDisplayName(lesson, t);
         const side = (lessonIndex + seed) % 2 === 0 ? "left" : "right";
 
-        const nodeBg =
-          status === "completed"
-            ? "var(--qmu-success-solid)"
-            : status === "active"
-            ? "var(--qmu-brand)"
-            : "var(--qmu-surface)";
-        const nodeEdge =
-          status === "completed"
-            ? "var(--qmu-success-edge)"
-            : status === "active"
-            ? "var(--qmu-brand-edge)"
-            : "var(--qmu-border-strong)";
-        const nodeFg = status === "completed" || status === "active" ? "#ffffff" : "var(--qmu-muted)";
+        const nodeBg = status === "active" ? "var(--qmu-brand)" : "var(--qmu-surface)";
+        const nodeEdge = status === "active" ? "var(--qmu-brand-edge)" : "var(--qmu-border-strong)";
+        const nodeFg = status === "active" ? "#ffffff" : "var(--qmu-muted)";
 
         return (
-          <li key={lesson.id} data-side={side} className={styles.row}>
+          <li key={lesson.id} data-side={side} data-status={status} className={styles.row}>
             <Link
               href={`/lessons/${lesson.id}`}
               aria-current={status === "active" ? "step" : undefined}
@@ -187,21 +176,23 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
               className={`${styles.rowLink} group rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]`}
             >
               <span className={styles.nodeCol}>
-                <span
-                  data-river-node=""
-                  className={`${styles.node} qmu-tactile relative flex shrink-0 items-center justify-center rounded-full group-hover:-translate-y-0.5`}
-                  style={{
-                    backgroundColor: nodeBg,
-                    color: nodeFg,
-                    border:
-                      status === "completed" || status === "active"
-                        ? "3px solid rgba(255, 255, 255, 0.28)"
-                        : "2px solid var(--qmu-border-strong)",
-                    boxShadow: `0 6px 0 ${nodeEdge}`,
-                  }}
-                >
-                  <LessonNodeIcon lesson={lesson} status={status} />
-                </span>
+                {status === "completed" ? (
+                  // Finished lessons keep only an invisible stop, so the river flows freely past them.
+                  <span data-river-node="" className={styles.node} />
+                ) : (
+                  <span
+                    data-river-node=""
+                    className={`${styles.node} qmu-tactile relative flex shrink-0 items-center justify-center rounded-full group-hover:-translate-y-0.5`}
+                    style={{
+                      backgroundColor: nodeBg,
+                      color: nodeFg,
+                      border: status === "active" ? "3px solid rgba(255, 255, 255, 0.28)" : "2px solid var(--qmu-border-strong)",
+                      boxShadow: `0 6px 0 ${nodeEdge}`,
+                    }}
+                  >
+                    <LessonNodeIcon lesson={lesson} status={status} />
+                  </span>
+                )}
               </span>
 
               <span
@@ -232,6 +223,17 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
                     }}
                   >
                     {t(progress > 0 ? "journey.continue" : "journey.start")}
+                  </span>
+                ) : status === "completed" ? (
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                    style={{
+                      backgroundColor: "var(--qmu-success-soft)",
+                      border: "2px solid var(--qmu-success-line)",
+                      color: "var(--qmu-success)",
+                    }}
+                  >
+                    <Icon name="check" size={18} />
                   </span>
                 ) : (
                   <Icon

@@ -28,6 +28,8 @@ export type RiverOptions = {
   width: number;
   /** Varies the bend direction and decorations between sections. */
   seed: number;
+  /** Leave the water before this node clear of decorations (the boat waits there). */
+  clearBefore?: number;
 };
 
 type Segment = [RiverPoint, RiverPoint, RiverPoint, RiverPoint];
@@ -108,6 +110,7 @@ export function buildRiver(nodes: RiverPoint[], options: RiverOptions): RiverGeo
   // One quiet decoration per gap between two lessons, plus one past the last lesson.
   const decorations: RiverDecoration[] = [];
   for (let i = 1; i < segments.length; i++) {
+    if (i === options.clearBefore) continue;
     const middle = pointOnSegment(segments[i], 0.5);
     const side = sides[i];
     const pick = (i + seed) % 3;
@@ -141,9 +144,9 @@ export function buildRiver(nodes: RiverPoint[], options: RiverOptions): RiverGeo
 }
 
 /**
- * Where the boat waits and where it sails in from. It waits in the open water between the
- * previous lesson and the current one (or just above the first lesson of a section), and
- * sails in from a little way upstream.
+ * Where the boat waits and where it sails in from. It waits just upstream of the current
+ * lesson (the lessons before it are finished and have no circle on the river) and sails in
+ * from further upstream, never from before the river starts.
  */
 export function boatStops(
   river: RiverGeometry,
@@ -151,9 +154,7 @@ export function boatStops(
   gap: number
 ): { from: number; park: number } | null {
   if (activeIndex < 0 || activeIndex >= river.nodeLengths.length) return null;
-  const node = river.nodeLengths[activeIndex];
-  const park =
-    activeIndex > 0 ? (river.nodeLengths[activeIndex - 1] + node) / 2 : Math.max(0, node - gap);
-  const from = Math.max(0, park - 72);
+  const park = Math.max(0, river.nodeLengths[activeIndex] - gap);
+  const from = Math.max(0, park - 96);
   return { from: round(from), park: round(park) };
 }

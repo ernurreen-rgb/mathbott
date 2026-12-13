@@ -60,6 +60,11 @@
   height: var(--node-size);
 }
 
+/* Finished lessons: no circle and no tie line on the river. */
+.row[data-status="completed"] .nodeCol::after {
+  display: none;
+}
+
 .card {
   position: relative;
 }
@@ -195,8 +200,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 38px;
-  height: 29px;
+  width: 46px;
+  height: 35px;
   offset-rotate: 0deg;
   offset-anchor: 50% 78%;
   offset-distance: var(--boat-park);
@@ -206,8 +211,8 @@
 }
 
 .river[data-wide] .boat {
-  width: 54px;
-  height: 40px;
+  width: 68px;
+  height: 51px;
 }
 
 .boatBob {

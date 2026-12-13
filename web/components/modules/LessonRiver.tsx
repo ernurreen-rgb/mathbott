@@ -28,7 +28,7 @@ const WIDE_TRAIL = 640;
 const TOP_OVERLAP = 24;
 const BOTTOM_TAIL = 48;
 
-function measure(trail: HTMLElement, seed: number): Layout | null {
+function measure(trail: HTMLElement, seed: number, activeIndex: number): Layout | null {
   const box = trail.getBoundingClientRect();
   if (box.width === 0 || box.height === 0) return null;
   const nodes = Array.from(trail.querySelectorAll<HTMLElement>("[data-river-node]")).map((node) => {
@@ -39,9 +39,16 @@ function measure(trail: HTMLElement, seed: number): Layout | null {
   const water = wide ? 60 : 36;
   const top = -TOP_OVERLAP;
   const bottom = box.height + BOTTOM_TAIL;
-  const river = buildRiver(nodes, { top, bottom, amplitude: wide ? 38 : 9, width: water, seed });
+  const river = buildRiver(nodes, {
+    top,
+    bottom,
+    amplitude: wide ? 38 : 9,
+    width: water,
+    seed,
+    clearBefore: activeIndex,
+  });
   if (!river) return null;
-  return { river, width: box.width, height: box.height, top, bottom, water, boatGap: wide ? 62 : 48 };
+  return { river, width: box.width, height: box.height, top, bottom, water, boatGap: wide ? 76 : 58 };
 }
 
 function Decoration({ item }: { item: RiverDecoration }) {
@@ -108,7 +115,7 @@ export default function LessonRiver({ trailRef, activeIndex, seed }: LessonRiver
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setLayout(measure(trail, seed)));
+      frame = requestAnimationFrame(() => setLayout(measure(trail, seed, activeIndex)));
     };
     update();
     const resize = new ResizeObserver(update);
@@ -123,7 +130,7 @@ export default function LessonRiver({ trailRef, activeIndex, seed }: LessonRiver
       resize.disconnect();
       visibility.disconnect();
     };
-  }, [trailRef, seed]);
+  }, [trailRef, seed, activeIndex]);
 
   if (!layout) return null;
   const { river, width, top, bottom, water } = layout;

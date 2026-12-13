@@ -54,6 +54,17 @@ describe("buildRiver", () => {
   });
 });
 
+describe("decorations near the boat", () => {
+  it("keeps the water before the current lesson clear", () => {
+    const all = buildRiver(nodes, options)!;
+    const clear = buildRiver(nodes, { ...options, clearBefore: 2 })!;
+    expect(clear.decorations).toHaveLength(all.decorations.length - 1);
+    const gapTop = 200;
+    const gapBottom = 340;
+    expect(clear.decorations.some((item) => item.y > gapTop && item.y < gapBottom)).toBe(false);
+  });
+});
+
 describe("boatStops", () => {
   const river = buildRiver(nodes, options)!;
 
@@ -62,16 +73,16 @@ describe("boatStops", () => {
     expect(boatStops(river, nodes.length, 62)).toBeNull();
   });
 
-  it("waits halfway between the previous lesson and the current one", () => {
-    const stops = boatStops(river, 2, 62)!;
-    expect(stops.park).toBeCloseTo((river.nodeLengths[1] + river.nodeLengths[2]) / 2, 0);
-    expect(stops.from).toBeCloseTo(stops.park - 72, 0);
+  it("waits just upstream of the current lesson and sails in from further up", () => {
+    const stops = boatStops(river, 2, 76)!;
+    expect(stops.park).toBeCloseTo(river.nodeLengths[2] - 76, 0);
+    expect(stops.from).toBeCloseTo(stops.park - 96, 0);
   });
 
-  it("waits above the first lesson and never sails from before the river starts", () => {
-    const stops = boatStops(river, 0, 62)!;
-    expect(stops.park).toBeCloseTo(river.nodeLengths[0] - 62, 0);
-    expect(stops.from).toBeGreaterThanOrEqual(0);
+  it("never sails from before the river starts", () => {
+    const stops = boatStops(river, 0, 76)!;
+    expect(stops.park).toBeCloseTo(river.nodeLengths[0] - 76, 0);
+    expect(stops.from).toBe(0);
   });
 });
 
