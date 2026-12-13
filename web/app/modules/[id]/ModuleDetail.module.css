@@ -1,12 +1,14 @@
 .page {
-  /* Sticky module header height so sections scrolled into view (#section-N)
-     land cleanly below the header. */
-  --journey-top-space: 76px;
+  /* Sticky module header height + mobile bottom nav reserve so each section
+     fills the visible viewport cleanly and the next section starts off-screen. */
+  --journey-top-space: 82px;
+  --journey-bottom-space: 86px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .page {
-    --journey-top-space: 82px;
+    --journey-top-space: 90px;
+    --journey-bottom-space: 0px;
   }
 }
 

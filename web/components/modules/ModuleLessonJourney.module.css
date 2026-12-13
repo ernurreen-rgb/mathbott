@@ -2,10 +2,15 @@
   width: 100%;
 }
 
-/* --journey-top-space is set by ModuleDetail so a section scrolled into view
-   lands cleanly below the sticky module header. */
+/* Each section fills the visible viewport below the sticky module header
+   (and above MobileNav on phones) so the next section starts cleanly off-screen. */
 .section {
-  scroll-margin-top: var(--journey-top-space, 96px);
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--journey-top-space, 86px));
+  min-height: calc(100dvh - var(--journey-top-space, 86px));
+  padding-bottom: var(--journey-bottom-space, 0px);
+  scroll-margin-top: var(--journey-top-space, 86px);
 }
 
 /* ---------- Lesson trail: nodes on a river, cards beside them ---------- */
@@ -14,10 +19,12 @@
   container: trail / inline-size;
   position: relative;
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  gap: 0.5rem;
+  justify-content: space-evenly;
+  gap: 0.375rem;
   margin: 0;
-  padding: clamp(0.875rem, 2.2vh, 1.5rem) 0 clamp(1.125rem, 2.6vh, 2rem);
+  padding: clamp(0.625rem, 1.8vh, 1.25rem) 0 clamp(0.75rem, 2vh, 1.5rem);
 }
 
 /* The boat waits above the first lesson when that lesson is the current one; without this
@@ -79,18 +86,18 @@
   margin-top: 0;
 }
 
-/* Wide columns: cards alternate on both sides of a centred river and scale vertical spacing
-   with viewport height so a full 5-lesson unit fits on laptop screens without scrolling. */
+/* Wide columns: cards alternate on both sides of a centred river and fill
+   the section viewport evenly via flex space-evenly on .trail. */
 @container trail (min-width: 640px) {
   .row {
     --river-col: 112px;
-    --node-size: clamp(46px, 6.4vh, 58px);
+    --node-size: clamp(46px, 6.2vh, 62px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--river-col) minmax(0, 1fr);
   }
 
   .row + .row {
-    margin-top: clamp(-10px, calc(5.5vh - 38px), 20px);
+    margin-top: 0;
   }
 
   .row[data-side="left"] .rowLink {

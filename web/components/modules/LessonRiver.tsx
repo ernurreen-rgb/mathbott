@@ -41,9 +41,9 @@ function measure(trail: HTMLElement, seed: number, activeIndex: number): Layout 
   const nodeSize = nodeEls[0]?.getBoundingClientRect().height || (wide ? 52 : 46);
   const avgStep =
     nodes.length > 1 ? (nodes[nodes.length - 1].y - nodes[0].y) / (nodes.length - 1) : 104;
-  const water = wide ? Math.round(clamp(avgStep * 0.56, 44, 58)) : 32;
-  const amplitude = wide ? Math.round(clamp(avgStep * 0.34, 20, 36)) : 8;
-  const bottomTail = Math.round(clamp(avgStep * 0.32, 22, 42));
+  const water = wide ? Math.round(clamp(avgStep * 0.54, 44, 60)) : 32;
+  const amplitude = wide ? Math.round(clamp(avgStep * 0.32, 20, 38)) : 8;
+  const bottomTail = Math.round(clamp(avgStep * 0.25, 18, 30));
   const top = -TOP_OVERLAP;
   const bottom = box.height + bottomTail;
   const river = buildRiver(nodes, {
