@@ -13,6 +13,7 @@ import { useRequireAuth } from "@/lib/use-require-auth";
 import { getTaskMcqCorrectCount, parseMcqAnswerLabels } from "@/lib/question-options";
 import { isTaskAnswerComplete } from "@/lib/task-answer";
 import { parseWrittenAnswerSlots } from "@/lib/written-answer";
+import ConfettiBurst from "@/components/student/ConfettiBurst";
 import TaskStatement from "@/components/student/TaskStatement";
 import { LessonDetails, LessonMiniLesson, LessonTask } from "@/types";
 import { consumeFinishedReview, markReviewOpenedFromLesson } from "@/lib/module-review-navigation";
@@ -21,12 +22,18 @@ import StudentAnswerField from "@/components/student/StudentAnswerField";
 import { TaskReportDialog, useTaskReport } from "@/components/student/TaskReportDialog";
 import { isLessonSoundEnabled, playLessonCue, primeLessonSound, setLessonSoundEnabled } from "@/lib/lesson-sound";
 import { pickNextTaskId, pickStepAfterReview, pickTaskOnOpen } from "@/lib/lesson-flow";
+import { confettiPieces } from "@/lib/celebrate";
 import { useI18n } from "@/lib/i18n/provider";
 import { abortAfterTimeout, timedFetch } from "@/lib/request-timing";
 import LessonTaskFooter, { type LessonVerdict } from "./_components/LessonTaskFooter";
 import MiniLessonSummary from "./_components/MiniLessonSummary";
 
 type CheckResult = { correct: boolean; correct_answer?: string | null };
+
+const LESSON_CONFETTI = [
+  ...confettiPieces(18, true, { spread: 1.3 }),
+  ...confettiPieces(14, false, { spread: 1.7, delay: 0.32 }),
+];
 
 function clamp01(n: number) {
   if (Number.isNaN(n)) return 0;
@@ -691,22 +698,26 @@ export default function LessonPage() {
       {showCongrats && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 backdrop-blur-sm px-4">
           <div
-            className="qmu-card w-full max-w-sm p-7 text-center"
+            className="qmu-card qmu-modal-in w-full max-w-sm p-7 text-center"
             style={{
               backgroundColor: "var(--qmu-surface)",
               boxShadow: "0 8px 0 var(--qmu-card-edge), 0 24px 60px rgba(0, 0, 0, 0.28)",
             }}
           >
-            <div
-              className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl animate-bounce motion-reduce:animate-none"
-              style={{
-                backgroundColor: "var(--qmu-gold-soft)",
-                color: "var(--qmu-gold)",
-                border: "2px solid var(--qmu-gold-line)",
-                boxShadow: "0 5px 0 var(--qmu-gold-line)",
-              }}
-            >
-              <Icon name="sparkles" className="h-10 w-10" />
+            <div className="relative mx-auto mb-4 h-20 w-20">
+              {/* A whole lesson gets two waves, wider than a mini-lesson's single burst. */}
+              <ConfettiBurst pieces={LESSON_CONFETTI} />
+              <div
+                className="relative flex h-20 w-20 items-center justify-center rounded-3xl animate-pop-in motion-reduce:animate-none"
+                style={{
+                  backgroundColor: "var(--qmu-gold-soft)",
+                  color: "var(--qmu-gold)",
+                  border: "2px solid var(--qmu-gold-line)",
+                  boxShadow: "0 5px 0 var(--qmu-gold-line)",
+                }}
+              >
+                <Icon name="sparkles" className="h-10 w-10" />
+              </div>
             </div>
             <div className="qmu-display text-2xl font-extrabold" style={{ color: "var(--qmu-fg)" }}>
               {t("lesson.congrats")}

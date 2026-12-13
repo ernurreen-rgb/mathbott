@@ -2,7 +2,14 @@
 
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 
-import { boatStops, buildRiver, type RiverDecoration, type RiverGeometry } from "@/lib/river";
+import {
+  boatSailSeconds,
+  boatStops,
+  buildRiver,
+  type BoatStart,
+  type RiverDecoration,
+  type RiverGeometry,
+} from "@/lib/river";
 import styles from "./ModuleLessonJourney.module.css";
 
 type LessonRiverProps = {
@@ -11,6 +18,8 @@ type LessonRiverProps = {
   /** Index of the current lesson in this section, or -1 when it is elsewhere. */
   activeIndex: number;
   seed: number;
+  /** Set when the student comes back after finishing lessons: the boat sails from there. */
+  voyageStart?: BoatStart | null;
 };
 
 type Layout = {
@@ -115,7 +124,7 @@ function PaperBoat() {
 }
 
 /** A meandering river behind one section's lesson nodes, with a paper boat at the current lesson. */
-export default function LessonRiver({ trailRef, activeIndex, seed }: LessonRiverProps) {
+export default function LessonRiver({ trailRef, activeIndex, seed, voyageStart = null }: LessonRiverProps) {
   const [layout, setLayout] = useState<Layout | null>(null);
   const [inView, setInView] = useState(true);
 
@@ -147,12 +156,13 @@ export default function LessonRiver({ trailRef, activeIndex, seed }: LessonRiver
   if (!layout) return null;
   const { river, width, top, bottom, water } = layout;
   const viewHeight = bottom - top;
-  const boat = boatStops(river, activeIndex, layout.boatGap);
+  const boat = boatStops(river, activeIndex, layout.boatGap, voyageStart);
   const boatStyle = boat
     ? ({
         offsetPath: `path("${river.d}")`,
         "--boat-from": `${boat.from}px`,
         "--boat-park": `${boat.park}px`,
+        "--boat-sail": `${boatSailSeconds(boat.from, boat.park)}s`,
       } as CSSProperties)
     : undefined;
 
@@ -190,7 +200,14 @@ export default function LessonRiver({ trailRef, activeIndex, seed }: LessonRiver
         ))}
       </svg>
       {boat && (
-        <span className={styles.boat} style={boatStyle}>
+        // Keyed by the start, so a new voyage restarts the sail instead of jumping.
+        <span
+          key={boat.from}
+          className={styles.boat}
+          style={boatStyle}
+          data-voyage={voyageStart === null ? undefined : ""}
+        >
+          {voyageStart !== null && <span className={styles.boatWake} />}
           <span className={styles.boatBob}>
             <PaperBoat />
           </span>

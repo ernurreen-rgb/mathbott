@@ -330,7 +330,7 @@ export default function ModuleDetailPage() {
               <div className="qmu-display mt-3 font-extrabold">{t("module.noSections")}</div>
             </div>
           ) : (
-            <ModuleLessonJourney sections={sortedSections} onOpenGuide={openGuide} />
+            <ModuleLessonJourney sections={sortedSections} onOpenGuide={openGuide} moduleId={moduleId} />
           )}
         </div>
       </main>

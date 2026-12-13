@@ -282,7 +282,7 @@ export default function ModulesPage() {
                             style={{ backgroundColor: "var(--qmu-surface)" }}
                           >
                             <div
-                              className="h-full rounded-full transition-[width] duration-500"
+                              className="qmu-fill-in h-full rounded-full"
                               style={{
                                 width: `${heroEntry.pct}%`,
                                 backgroundColor: "var(--qmu-mod-accent)",
@@ -320,7 +320,7 @@ export default function ModulesPage() {
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 auto-rows-fr">
-                    {gridEntries.map(({ mod, visual, pct, done }) => (
+                    {gridEntries.map(({ mod, visual, pct, done }, index) => (
                       <Link
                         key={mod.id}
                         href={`/modules/${mod.id}`}
@@ -336,6 +336,7 @@ export default function ModulesPage() {
                             percent={done ? 100 : pct}
                             size={40}
                             stroke={4}
+                            fillDelayMs={200 + Math.min(index, 8) * 60}
                             color={done ? "var(--qmu-success-solid)" : "var(--qmu-mod-accent)"}
                           />
                         </div>

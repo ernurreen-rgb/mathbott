@@ -1,7 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
-
+import ConfettiBurst from "@/components/student/ConfettiBurst";
 import CountUp from "@/components/student/CountUp";
 import Icon from "@/components/ui/Icon";
 import { confettiPieces } from "@/lib/celebrate";
@@ -46,25 +45,7 @@ export default function MiniLessonSummary({
   return (
     <div className="flex flex-col items-center py-5 text-center md:py-8">
       <span aria-hidden="true" className="relative flex">
-        {celebrate && (
-          <span className="qmu-confetti">
-            {confettiPieces(flawless ? 22 : 16, flawless).map((piece, index) => (
-              <span
-                key={index}
-                data-shape={piece.shape}
-                style={
-                  {
-                    "--dx": `${piece.dx}px`,
-                    "--dy": `${piece.dy}px`,
-                    "--rot": `${piece.rotate}deg`,
-                    "--delay": `${piece.delay}s`,
-                    "--c": piece.color,
-                  } as CSSProperties
-                }
-              />
-            ))}
-          </span>
-        )}
+        {celebrate && <ConfettiBurst pieces={confettiPieces(flawless ? 22 : 16, flawless)} />}
         <span
           className="relative flex h-20 w-20 items-center justify-center rounded-3xl animate-pop-in motion-reduce:animate-none"
           style={

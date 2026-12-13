@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { boatStops, buildRiver, type RiverPoint } from "@/lib/river";
+import { boatSailSeconds, boatStops, buildRiver, planBoatVoyage, type RiverPoint } from "@/lib/river";
 
 const options = { top: -24, bottom: 600, amplitude: 38, width: 60, seed: 0 };
 const nodes: RiverPoint[] = [
@@ -84,6 +84,54 @@ describe("boatStops", () => {
     expect(stops.park).toBeCloseTo(river.nodeLengths[0] - 76, 0);
     expect(stops.from).toBe(0);
   });
+
+  it("sails all the way from the lesson it waited at last time", () => {
+    const stops = boatStops(river, 3, 76, 1)!;
+    expect(stops.from).toBeCloseTo(river.nodeLengths[1] - 76, 0);
+    expect(stops.park).toBeCloseTo(river.nodeLengths[3] - 76, 0);
+  });
+
+  it("sails from the head of the river when it waited in an earlier section", () => {
+    expect(boatStops(river, 2, 76, "head")!.from).toBe(0);
+  });
+
+  it("ignores a start that is not upstream of the current lesson", () => {
+    expect(boatStops(river, 1, 76, 2)).toEqual(boatStops(river, 1, 76));
+    expect(boatStops(river, 1, 76, 1)).toEqual(boatStops(river, 1, 76));
+  });
+
+  it("takes longer for a longer sail, within limits", () => {
+    expect(boatSailSeconds(0, 96)).toBe(2.4);
+    expect(boatSailSeconds(0, 400)).toBeGreaterThan(2.4);
+    expect(boatSailSeconds(0, 5000)).toBe(4.2);
+  });
+});
+
+describe("planBoatVoyage", () => {
+  const sections = [
+    { id: 1, lessons: [{ id: 10 }, { id: 11 }] },
+    { id: 2, lessons: [{ id: 20 }, { id: 21 }, { id: 22 }] },
+  ];
+
+  it("plans nothing on the first visit or when the current lesson has not moved", () => {
+    expect(planBoatVoyage(sections, null, 21)).toBeNull();
+    expect(planBoatVoyage(sections, 21, 21)).toBeNull();
+    expect(planBoatVoyage(sections, 21, null)).toBeNull();
+  });
+
+  it("sails on within a section from the lesson finished since last time", () => {
+    expect(planBoatVoyage(sections, 20, 22)).toEqual({ sectionId: 2, start: 0, finishedLessonId: 20 });
+  });
+
+  it("sails in from the head when the student moved on to the next section", () => {
+    expect(planBoatVoyage(sections, 11, 20)).toEqual({ sectionId: 2, start: "head", finishedLessonId: 11 });
+  });
+
+  it("stays put when the current lesson moved back or the old one is gone", () => {
+    expect(planBoatVoyage(sections, 22, 20)).toBeNull();
+    expect(planBoatVoyage(sections, 20, 11)).toBeNull();
+    expect(planBoatVoyage(sections, 99, 21)).toBeNull();
+  });
 });
 
 describe("river styles", () => {
@@ -95,7 +143,7 @@ describe("river styles", () => {
 
   it("stops every river animation for people who ask for reduced motion", () => {
     const block = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-    for (const name of [".river", ".riverFlow", ".riverGlyph", ".boat", ".boatBob"]) {
+    for (const name of [".river", ".riverFlow", ".riverGlyph", ".boat", ".boatBob", ".justDone", ".boatWake"]) {
       expect(block).toContain(name);
     }
     expect(block).toContain("animation: none");

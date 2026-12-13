@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import LessonTaskFooter, { type LessonVerdict } from "@/app/lessons/[id]/_components/LessonTaskFooter";
 import MiniLessonSummary from "@/app/lessons/[id]/_components/MiniLessonSummary";
+import DonutRing from "@/components/ui/DonutRing";
 import { confettiPieces } from "@/lib/celebrate";
 
 const css = readFileSync(join(__dirname, "..", "app", "qarqyn.css"), "utf8");
@@ -57,6 +58,15 @@ describe("confetti pieces", () => {
     }
   });
 
+  it("fly further and later for a second, wider wave", () => {
+    const near = confettiPieces(10, true);
+    const far = confettiPieces(10, true, { spread: 1.5, delay: 0.3 });
+    far.forEach((piece, i) => {
+      expect(Math.abs(piece.dx)).toBeGreaterThanOrEqual(Math.abs(near[i].dx));
+      expect(piece.delay).toBeCloseTo(near[i].delay + 0.3, 2);
+    });
+  });
+
   it("are mostly gold after a run without mistakes", () => {
     const gold = confettiPieces(20, true).filter((piece) => piece.color.includes("gold"));
     expect(gold.length).toBeGreaterThanOrEqual(8);
@@ -97,6 +107,17 @@ describe("answer verdict footer", () => {
   });
 });
 
+describe("progress ring", () => {
+  it("fills from empty only when asked, starting from its full circumference", () => {
+    const still = renderToStaticMarkup(createElement(DonutRing, { percent: 40, size: 40, stroke: 4 }));
+    const moving = renderToStaticMarkup(createElement(DonutRing, { percent: 40, size: 40, stroke: 4, fillDelayMs: 260 }));
+    expect(still).not.toContain("qmu-ring-fill");
+    expect(moving).toContain("qmu-ring-fill");
+    expect(moving).toContain(`--ring-empty:${2 * Math.PI * 18}`);
+    expect(moving).toContain("--fill-delay:260ms");
+  });
+});
+
 describe("answer and reward styles", () => {
   it("animate only answers checked just now", () => {
     expect(css).toMatch(/\[data-answer-verdict="correct"\] \.qmu-choice\[data-state="correct"\]/);
@@ -107,7 +128,13 @@ describe("answer and reward styles", () => {
     const blocks = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]);
     const rewards = blocks.find((block) => block.includes("qmu-confetti"));
     expect(rewards).toBeDefined();
-    for (const name of ["[data-answer-verdict] .qmu-choice", ".qmu-verdict-shake", ".qmu-fill-in"]) {
+    for (const name of [
+      "[data-answer-verdict] .qmu-choice",
+      ".qmu-verdict-shake",
+      ".qmu-fill-in",
+      ".qmu-ring-fill",
+      ".qmu-modal-in",
+    ]) {
       expect(rewards).toContain(name);
     }
     expect(rewards).toMatch(/animation: none !important/);

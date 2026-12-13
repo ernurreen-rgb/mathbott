@@ -143,18 +143,73 @@ export function buildRiver(nodes: RiverPoint[], options: RiverOptions): RiverGeo
   return { d, nodeLengths, totalLength, decorations };
 }
 
+/** Where the boat starts this visit: a lesson upstream in the same section, or the river's head. */
+export type BoatStart = number | "head";
+
 /**
  * Where the boat waits and where it sails in from. It waits just upstream of the current
- * lesson (the lessons before it are finished and have no circle on the river) and sails in
- * from further upstream, never from before the river starts.
+ * lesson (the lessons before it are finished and have no circle on the river). By default it
+ * sails a short way in; given a start it sails all the way from where it waited last time:
+ * the stop of an earlier lesson, or the head of the river when that lesson was in an earlier
+ * section. It never starts before the river does.
  */
 export function boatStops(
   river: RiverGeometry,
   activeIndex: number,
-  gap: number
+  gap: number,
+  start: BoatStart | null = null
 ): { from: number; park: number } | null {
   if (activeIndex < 0 || activeIndex >= river.nodeLengths.length) return null;
   const park = Math.max(0, river.nodeLengths[activeIndex] - gap);
-  const from = Math.max(0, park - 96);
-  return { from: round(from), park: round(park) };
+  let from = park - 96;
+  if (start === "head") from = 0;
+  else if (start !== null && start >= 0 && start < activeIndex) {
+    from = Math.min(from, river.nodeLengths[start] - gap);
+  }
+  return { from: round(Math.max(0, from)), park: round(park) };
+}
+
+/** Seconds for a sail: the usual short one takes 2.4 s, a long one up to 4.2 s. */
+export function boatSailSeconds(from: number, park: number): number {
+  const seconds = 1.8 + Math.max(0, park - from) / 260;
+  return Math.round(Math.min(4.2, Math.max(2.4, seconds)) * 10) / 10;
+}
+
+type JourneyLessons = { id: number; lessons: { id: number }[] }[];
+
+export type BoatVoyage = {
+  /** The section the boat sails in; only its river gets the long sail. */
+  sectionId: number;
+  start: BoatStart;
+  /** The lesson finished since the last visit, whose card gets a small pop. */
+  finishedLessonId: number;
+};
+
+/**
+ * Plans the boat's sail when the student comes back to a module: from the lesson it waited at
+ * last time to the current one. Nothing when this is the first visit, when the current lesson
+ * has not moved, or when it moved back (progress reset, lessons reordered).
+ */
+export function planBoatVoyage(
+  sections: JourneyLessons,
+  lastLessonId: number | null,
+  activeLessonId: number | null
+): BoatVoyage | null {
+  if (lastLessonId === null || activeLessonId === null || lastLessonId === activeLessonId) return null;
+  const locate = (lessonId: number) => {
+    for (let s = 0; s < sections.length; s++) {
+      const index = sections[s].lessons.findIndex((lesson) => lesson.id === lessonId);
+      if (index >= 0) return { s, index };
+    }
+    return null;
+  };
+  const last = locate(lastLessonId);
+  const active = locate(activeLessonId);
+  if (!last || !active) return null;
+  const sectionId = sections[active.s].id;
+  if (last.s === active.s && last.index < active.index) {
+    return { sectionId, start: last.index, finishedLessonId: lastLessonId };
+  }
+  if (last.s < active.s) return { sectionId, start: "head", finishedLessonId: lastLessonId };
+  return null;
 }

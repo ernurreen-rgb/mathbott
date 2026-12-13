@@ -1,4 +1,4 @@
-import React from "react";
+import type { CSSProperties } from "react";
 
 interface DonutRingProps {
   percent: number;
@@ -7,6 +7,8 @@ interface DonutRingProps {
   color?: string;
   track?: string;
   className?: string;
+  /** Fill from empty when the ring appears; the delay staggers a grid of rings. */
+  fillDelayMs?: number;
 }
 
 export default function DonutRing({
@@ -16,6 +18,7 @@ export default function DonutRing({
   color = "var(--qmu-brand)",
   track = "var(--qmu-ring-track)",
   className = "",
+  fillDelayMs,
 }: DonutRingProps) {
   const clamped = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : 0));
   const radius = (size - stroke) / 2;
@@ -49,6 +52,12 @@ export default function DonutRing({
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
           strokeLinecap="round"
+          className={fillDelayMs === undefined ? undefined : "qmu-ring-fill"}
+          style={
+            fillDelayMs === undefined
+              ? undefined
+              : ({ "--ring-empty": `${circumference}`, "--fill-delay": `${fillDelayMs}ms` } as CSSProperties)
+          }
         />
       )}
     </svg>

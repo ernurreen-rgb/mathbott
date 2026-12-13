@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import Icon from "@/components/ui/Icon";
 import MathText from "@/components/ui/MathText";
@@ -10,8 +10,31 @@ import LessonRiver from "./LessonRiver";
 import styles from "./ModuleLessonJourney.module.css";
 import { useI18n } from "@/lib/i18n/provider";
 import { translate, type MessageKey, type Translate } from "@/lib/i18n/translate";
+import { planBoatVoyage, type BoatVoyage } from "@/lib/river";
 
 const kazakhT: Translate = (key, params) => translate("kk", key, params);
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** Where the boat waited in each module last time: the current lesson of that visit. */
+const boatMemoryKey = (moduleId: number) => `qazmath.boat.${moduleId}`;
+
+const readBoatMemory = (moduleId: number): number | null => {
+  try {
+    const value = Number(window.localStorage.getItem(boatMemoryKey(moduleId)));
+    return Number.isInteger(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeBoatMemory = (moduleId: number, lessonId: number) => {
+  try {
+    window.localStorage.setItem(boatMemoryKey(moduleId), String(lessonId));
+  } catch {
+    // Private mode or full storage: the boat simply sails the usual short way next time.
+  }
+};
 
 export type LessonJourneyStatus = "completed" | "active" | "upcoming" | "locked";
 
@@ -146,10 +169,11 @@ type LessonTrailProps = {
   lessons: LessonSummary[];
   activeLessonId: number | null;
   seed: number;
+  voyage: BoatVoyage | null;
 };
 
 /** One section's lessons: nodes on a river, cards on alternating sides (one side on phones). */
-function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
+function LessonTrail({ lessons, activeLessonId, seed, voyage }: LessonTrailProps) {
   const { t } = useI18n();
   const trailRef = useRef<HTMLOListElement>(null);
   const activeIndex = lessons.findIndex((lesson) => lesson.id === activeLessonId);
@@ -161,7 +185,12 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
       // The current lesson opens the section: leave water above it for the boat.
       data-boat-head={activeIndex === 0 ? "" : undefined}
     >
-      <LessonRiver trailRef={trailRef} activeIndex={activeIndex} seed={seed} />
+      <LessonRiver
+        trailRef={trailRef}
+        activeIndex={activeIndex}
+        seed={seed}
+        voyageStart={voyage?.start ?? null}
+      />
       {lessons.map((lesson, lessonIndex) => {
         const status = getLessonJourneyStatus(lesson, activeLessonId);
         const progress = getLessonDisplayProgress(lesson);
@@ -231,7 +260,9 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
                   </span>
                 ) : status === "completed" ? (
                   <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                    className={`${
+                      voyage?.finishedLessonId === lesson.id ? `${styles.justDone} ` : ""
+                    }flex h-7 w-7 shrink-0 items-center justify-center rounded-full`}
                     style={{
                       backgroundColor: "var(--qmu-success-soft)",
                       border: "2px solid var(--qmu-success-line)",
@@ -260,12 +291,33 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
 type ModuleLessonJourneyProps = {
   sections: Section[];
   onOpenGuide?: (sectionId: number, trigger: HTMLButtonElement) => void;
+  /** Lets the boat remember where it waited, so next visit it sails on from there. */
+  moduleId?: number;
 };
 
-export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLessonJourneyProps) {
+export default function ModuleLessonJourney({ sections, onOpenGuide, moduleId }: ModuleLessonJourneyProps) {
   const { t } = useI18n();
   const sortedSections = sortJourneySections(sections);
   const activeLessonId = getNextJourneyLessonId(sortedSections);
+  const [voyage, setVoyage] = useState<BoatVoyage | null>(null);
+  const plannedRef = useRef(false);
+
+  // Before the first paint (and before the river measures itself), so the boat starts where it
+  // waited last time instead of jumping there.
+  useIsomorphicLayoutEffect(() => {
+    if (!moduleId || activeLessonId === null) return;
+    if (!plannedRef.current) {
+      plannedRef.current = true;
+      const ordered = sortedSections.map((section) => ({
+        id: section.id,
+        lessons: sortJourneyLessons(section.lessons),
+      }));
+      setVoyage(planBoatVoyage(ordered, readBoatMemory(moduleId), activeLessonId));
+    }
+    writeBoatMemory(moduleId, activeLessonId);
+    // sortedSections is rebuilt every render; the current lesson is what matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moduleId, activeLessonId]);
 
   return (
     <div className={`${styles.journey} space-y-6 sm:space-y-8`}>
@@ -331,7 +383,12 @@ export default function ModuleLessonJourney({ sections, onOpenGuide }: ModuleLes
                 {t("journey.noLessons")}
               </div>
             ) : (
-              <LessonTrail lessons={lessons} activeLessonId={activeLessonId} seed={sectionIndex} />
+              <LessonTrail
+                lessons={lessons}
+                activeLessonId={activeLessonId}
+                seed={sectionIndex}
+                voyage={voyage?.sectionId === section.id ? voyage : null}
+              />
             )}
           </section>
         );
