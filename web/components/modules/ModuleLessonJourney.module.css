@@ -20,6 +20,12 @@
   padding: 1.5rem 0 2.5rem;
 }
 
+/* The boat waits above the first lesson when that lesson is the current one; without this
+   room it would hide under the section banner. */
+.trail[data-boat-head] {
+  padding-top: 5.5rem;
+}
+
 /* Phones and narrow columns: the river runs down the left, cards on its right. */
 .row {
   --river-col: 76px;

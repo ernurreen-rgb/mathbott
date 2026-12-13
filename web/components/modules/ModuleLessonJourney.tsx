@@ -155,7 +155,12 @@ function LessonTrail({ lessons, activeLessonId, seed }: LessonTrailProps) {
   const activeIndex = lessons.findIndex((lesson) => lesson.id === activeLessonId);
 
   return (
-    <ol ref={trailRef} className={`${styles.trail} w-full list-none`}>
+    <ol
+      ref={trailRef}
+      className={`${styles.trail} w-full list-none`}
+      // The current lesson opens the section: leave water above it for the boat.
+      data-boat-head={activeIndex === 0 ? "" : undefined}
+    >
       <LessonRiver trailRef={trailRef} activeIndex={activeIndex} seed={seed} />
       {lessons.map((lesson, lessonIndex) => {
         const status = getLessonJourneyStatus(lesson, activeLessonId);
