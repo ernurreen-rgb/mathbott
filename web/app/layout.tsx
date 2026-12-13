@@ -12,16 +12,17 @@ import { apiPath } from "@/lib/api/api-path";
 import { warmUpScript } from "@/lib/warm-up";
 import { THEME_COLOR, hasSessionCookie, themeInitScript } from "@/lib/theme/preference";
 
+// Rubik and Nunito are variable fonts; requesting static weight arrays causes Google Fonts
+// to emit dynamic `/l/font?kit=...` URLs without a file extension, which crashes Next 15.5's
+// `next/font` loader regex. Omitting `weight` serves clean `.woff2` variable bundles instead.
 const qmuDisplayFont = Rubik({
   subsets: ["cyrillic", "cyrillic-ext", "latin"],
-  weight: ["500", "600", "700", "800"],
   variable: "--font-qmu-display",
   display: "swap",
 });
 
 const qmuBodyFont = Nunito({
   subsets: ["cyrillic", "cyrillic-ext", "latin"],
-  weight: ["500", "600", "700", "800"],
   variable: "--font-qmu-body",
   display: "swap",
 });
