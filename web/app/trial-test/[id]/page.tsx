@@ -393,8 +393,16 @@ export default function TrialTestPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">{t("trial.testLoading")}</div>
+      <div className="qmu-page flex min-h-screen items-center justify-center px-4">
+        <div role="status" aria-label={t("trial.testLoading")} className="flex flex-col items-center gap-3">
+          <div
+            className="h-11 w-11 animate-spin rounded-full border-4"
+            style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+          />
+          <span className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+            {t("trial.testLoading")}
+          </span>
+        </div>
       </div>
     );
   }
@@ -402,19 +410,27 @@ export default function TrialTestPage() {
   if (error || !test) {
     const canRetry = Number.isInteger(testId) && testId > 0;
     return (
-      <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0">
+      <div className="qmu-page min-h-screen pb-24 md:pb-0">
         <DesktopNav />
         <main className="md:ml-64 min-h-screen flex items-center justify-center px-4 py-8">
-          <div className="w-full max-w-md glass rounded-3xl shadow-2xl border border-white/30 p-6 text-center space-y-4">
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
+          <div className="qmu-card w-full max-w-md p-6 text-center space-y-5">
+            <div
+              role="alert"
+              className="rounded-2xl px-4 py-3 text-sm font-bold"
+              style={{
+                backgroundColor: "var(--qmu-danger-soft)",
+                border: "2px solid var(--qmu-danger-line)",
+                color: "var(--qmu-danger)",
+              }}
+            >
               {error || t("trial.testLoadFailed")}
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
               {canRetry && (
                 <button
                   type="button"
                   onClick={() => void fetchTest()}
-                  className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm transition-colors"
+                  className="qmu-btn-primary px-5 py-2.5 text-sm"
                 >
                   {t("common.retry")}
                 </button>
@@ -422,7 +438,7 @@ export default function TrialTestPage() {
               <button
                 type="button"
                 onClick={() => router.push("/trial-test")}
-                className="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition-colors"
+                className="qmu-btn-secondary px-5 py-2.5 text-sm"
               >
                 {t("trialHistory.goToTests")}
               </button>
@@ -538,14 +554,24 @@ export default function TrialTestPage() {
           {submitError && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-bold"
+              style={{
+                backgroundColor: "var(--qmu-danger-soft)",
+                border: "2px solid var(--qmu-danger-line)",
+                color: "var(--qmu-danger)",
+              }}
             >
               <span>{submitError}</span>
               <button
                 type="button"
                 onClick={handleFinishTest}
                 disabled={submitting}
-                className="rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                className="qmu-display qmu-tactile rounded-xl px-3.5 py-1.5 text-xs font-extrabold disabled:opacity-50"
+                style={{
+                  backgroundColor: "var(--qmu-danger-solid)",
+                  color: "#ffffff",
+                  boxShadow: "0 3px 0 var(--qmu-danger-edge)",
+                }}
               >
                 {submitting ? t("trial.submitting") : t("quizPlay.resend")}
               </button>

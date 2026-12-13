@@ -1,7 +1,6 @@
 "use client";
 import Icon from "@/components/ui/Icon";
 
-
 import AuthRedirectScreen from "@/components/AuthRedirectScreen";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { useState, useEffect, useCallback } from "react";
@@ -12,6 +11,8 @@ import { tr } from "@/lib/i18n/translate";
 import { TrialTest } from "@/types";
 import DesktopNav from "@/components/DesktopNav";
 import MobileNav from "@/components/MobileNav";
+import MathText from "@/components/ui/MathText";
+import { SkeletonLoader } from "@/components/ui/SkeletonLoader";
 
 export default function TrialTestHistoryPage() {
   const { data: session, status } = useRequireAuth();
@@ -43,7 +44,7 @@ export default function TrialTestHistoryPage() {
   }, [session?.user?.email]);
 
   useEffect(() => {
-    fetchTests();
+    void fetchTests();
   }, [fetchTests]);
 
   if (status === "loading" || !session) {
@@ -51,75 +52,121 @@ export default function TrialTestHistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-math animate-gradient pb-20 md:pb-0 relative">
-      <div className="absolute inset-0 bg-black/5" />
+    <div className="qmu-page min-h-screen pb-24 md:pb-12">
       <DesktopNav />
-      <main className="md:ml-64 flex justify-center px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        <div className="w-full max-w-6xl">
-          <div className="glass rounded-3xl shadow-2xl p-6 border border-white/30 mb-6">
+      <main className="md:ml-64 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mx-auto w-full max-w-4xl space-y-6">
+          <div className="space-y-4">
             <Link
               href="/trial-test"
-              className="text-gray-700 hover:text-gray-900 mb-4 inline-block"
+              className="qmu-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
             >
-              <Icon name="arrowLeft" /> {t("trial.allTests")}
+              <Icon name="arrowLeft" size={16} />
+              <span>{t("trial.allTests")}</span>
             </Link>
-            <h1 className="text-3xl font-bold text-gray-900 mb-6">{t("trial.history")}</h1>
+            <h1
+              className="qmu-display text-2xl sm:text-3xl font-extrabold tracking-tight"
+              style={{ color: "var(--qmu-fg)" }}
+            >
+              {t("trial.history")}
+            </h1>
+          </div>
 
-            {error && (
-              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                {error}
+          {loading ? (
+            <div role="status" aria-label={t("common.loading")} className="space-y-3">
+              {[0, 1, 2].map((index) => (
+                <div key={index} className="qmu-card p-5 flex items-center justify-between gap-4">
+                  <div className="space-y-2 flex-1">
+                    <SkeletonLoader variant="rect" width="55%" height={20} className="rounded-lg" />
+                    <SkeletonLoader variant="rect" width="38%" height={14} className="rounded-md" />
+                  </div>
+                  <SkeletonLoader variant="rect" width={110} height={18} className="rounded-md shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div
+              role="alert"
+              className="flex flex-col items-start gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between"
+              style={{
+                backgroundColor: "var(--qmu-danger-soft)",
+                border: "2px solid var(--qmu-danger-line)",
+                color: "var(--qmu-danger)",
+              }}
+            >
+              <span className="text-sm font-bold">{error}</span>
+              <button
+                type="button"
+                onClick={() => void fetchTests()}
+                className="qmu-btn-primary shrink-0 px-4 py-2 text-sm"
+              >
+                {t("profile.reload")}
+              </button>
+            </div>
+          ) : tests.length === 0 ? (
+            <div className="qmu-card px-6 py-14 text-center space-y-4">
+              <div
+                className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"
+                style={{
+                  backgroundColor: "var(--qmu-brand-soft)",
+                  color: "var(--qmu-brand-ink)",
+                  border: "2px solid var(--qmu-brand-line)",
+                }}
+              >
+                <Icon name="test" size={28} />
               </div>
-            )}
-
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="text-4xl mb-4"><Icon name="loader" className="animate-spin" /></div>
-                <div className="text-gray-600">{t("common.loading")}</div>
-              </div>
-            ) : error ? (
-              <div className="text-center py-8">
-                <button
-                  type="button"
-                  onClick={() => void fetchTests()}
-                  className="rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700"
+              <p className="text-sm sm:text-base font-bold" style={{ color: "var(--qmu-muted)" }}>
+                {t("trialHistory.empty")}
+              </p>
+              <div>
+                <Link
+                  href="/trial-test"
+                  className="qmu-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
                 >
-                  {t("profile.reload")}
-                </button>
-              </div>
-            ) : tests.length === 0 ? (
-              <div className="text-center py-12 text-gray-600">
-                <div className="text-6xl mb-4"><Icon name="test" /></div>
-                <div>{t("trialHistory.empty")}</div>
-                <Link href="/trial-test" className="mt-4 inline-block text-purple-600 font-semibold hover:underline">
-                  {t("trialHistory.goToTests")} <Icon name="arrowRight" />
+                  <span>{t("trialHistory.goToTests")}</span>
+                  <Icon name="arrowRight" size={16} />
                 </Link>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {tests.map((test) => (
-                  <Link
-                    key={test.id}
-                    href={`/trial-test/${test.id}/results`}
-                    className="flex items-center justify-between gap-4 glass rounded-xl p-4 border border-white/30 hover:border-purple-300 transition-all bg-white/70"
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {tests.map((test) => (
+                <Link
+                  key={test.id}
+                  href={`/trial-test/${test.id}/results`}
+                  className="qmu-card-interactive group flex items-center justify-between gap-4 p-4 sm:p-5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qmu-brand-line)]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <h2
+                      className="qmu-display text-base sm:text-lg font-extrabold truncate"
+                      style={{ color: "var(--qmu-fg)" }}
+                    >
+                      {test.title}
+                    </h2>
+                    {test.description?.trim() && (
+                      <p
+                        className="mt-0.5 text-xs sm:text-sm font-semibold truncate"
+                        style={{ color: "var(--qmu-muted)" }}
+                      >
+                        <MathText text={test.description} />
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className="qmu-display inline-flex shrink-0 items-center gap-1.5 text-xs sm:text-sm font-extrabold whitespace-nowrap"
+                    style={{ color: "var(--qmu-brand-ink)" }}
                   >
-                    <div className="flex-1 min-w-0">
-                      <h2 className="text-lg font-semibold text-gray-900 truncate">
-                        {test.title}
-                      </h2>
-                      {test.description && (
-                        <p className="text-sm text-gray-600 truncate mt-0.5">
-                          {test.description}
-                        </p>
-                      )}
-                    </div>
-                    <span className="text-purple-600 font-semibold text-sm whitespace-nowrap">
-                      {t("trialHistory.viewResults")} <Icon name="arrowRight" />
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+                    <span>{t("trialHistory.viewResults")}</span>
+                    <Icon
+                      name="arrowRight"
+                      size={15}
+                      className="transition-transform group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </main>
       <MobileNav currentPage="trial-test" />

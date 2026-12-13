@@ -68,7 +68,7 @@ function AttemptReview({ test, result }: { test: TrialTestDetails; result: Trial
   const scoreBadgeText =
     typeof currentAnswer?.score === "number" && typeof currentAnswer?.max_score === "number"
       ? t("results.statusScore", { status: t(STATUS_LABEL[status]), score: currentAnswer.score, max: currentAnswer.max_score })
-      : STATUS_LABEL[status];
+      : t(STATUS_LABEL[status]);
 
   return (
     <>
@@ -229,17 +229,39 @@ function TrialTestResultsPageContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">{t("review.loading")}</div>
+      <div className="qmu-page flex min-h-screen items-center justify-center px-4">
+        <div role="status" aria-label={t("review.loading")} className="flex flex-col items-center gap-3">
+          <div
+            className="h-11 w-11 animate-spin rounded-full border-4"
+            style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+          />
+          <span className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+            {t("review.loading")}
+          </span>
+        </div>
       </div>
     );
   }
 
   if (error || !test) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded max-w-md">
-          {error || t("history.loadFailed")}
+      <div className="qmu-page flex min-h-screen items-center justify-center px-4">
+        <div className="qmu-card w-full max-w-md p-6 text-center space-y-4">
+          <div
+            role="alert"
+            className="rounded-2xl px-4 py-3 text-sm font-bold"
+            style={{
+              backgroundColor: "var(--qmu-danger-soft)",
+              border: "2px solid var(--qmu-danger-line)",
+              color: "var(--qmu-danger)",
+            }}
+          >
+            {error || t("history.loadFailed")}
+          </div>
+          <Link href="/trial-test" className="qmu-btn-secondary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+            <Icon name="arrowLeft" size={16} />
+            <span>{t("trial.allTests")}</span>
+          </Link>
         </div>
       </div>
     );
@@ -250,7 +272,12 @@ function TrialTestResultsPageContent() {
     ? Math.max(0, Math.min(100, rawPercentage))
     : 0;
   const tone = displayPercentage >= 80 ? "good" : displayPercentage >= 60 ? "mid" : "low";
-  const barColor = tone === "good" ? "#16a34a" : tone === "mid" ? "#eab308" : "#ef4444";
+  const barColor =
+    tone === "good"
+      ? "var(--qmu-success-solid)"
+      : tone === "mid"
+        ? "var(--qmu-gold-solid)"
+        : "var(--qmu-danger-solid)";
 
   return (
     <div className={styles.page}>
@@ -317,10 +344,10 @@ function TrialTestResultsPageContent() {
           ) : (
             <div className={styles.taskCard}>
               <div className={styles.taskBody} style={{ textAlign: "center" }}>
-                <div>{t("results.notFound")}</div>
+                <div className="font-bold" style={{ color: "var(--qmu-muted)" }}>{t("results.notFound")}</div>
                 <Link
                   href={`/trial-test/${testId}`}
-                  className="mx-auto inline-block bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg"
+                  className="qmu-btn-primary mx-auto inline-flex items-center gap-2 px-5 py-2.5 text-sm"
                 >
                   {t("results.startTest")}
                 </Link>
@@ -339,8 +366,16 @@ export default function TrialTestResultsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-xl">{t("review.loading")}</div>
+        <div className="qmu-page flex min-h-screen items-center justify-center px-4">
+          <div role="status" aria-label={t("review.loading")} className="flex flex-col items-center gap-3">
+            <div
+              className="h-11 w-11 animate-spin rounded-full border-4"
+              style={{ borderColor: "var(--qmu-brand-line)", borderTopColor: "var(--qmu-brand)" }}
+            />
+            <span className="text-sm font-bold" style={{ color: "var(--qmu-muted)" }}>
+              {t("review.loading")}
+            </span>
+          </div>
         </div>
       }
     >

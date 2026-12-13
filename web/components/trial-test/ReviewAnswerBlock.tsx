@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import MathRender from "@/components/ui/MathRender";
 import { hasEmptyMcqOptionTexts } from "@/lib/comparison-task";
 import { getTaskMcqCorrectCount, parseMcqAnswerLabels } from "@/lib/question-options";
@@ -57,11 +58,59 @@ const renderSelectChoice = (
   if (!option) return <MathRender inline latex={trimmed} />;
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <span className="font-semibold">{option.label}</span>
+      <span className="qmu-display font-extrabold">{option.label}</span>
       <MathRender inline latex={option.text} />
     </span>
   );
 };
+
+function toneBoxStyle(tone: "correct" | "partial" | "wrong" | "neutral"): CSSProperties {
+  if (tone === "correct") {
+    return {
+      backgroundColor: "var(--qmu-success-soft)",
+      borderColor: "var(--qmu-success-line)",
+      color: "var(--qmu-success)",
+    };
+  }
+  if (tone === "partial") {
+    return {
+      backgroundColor: "var(--qmu-warm-soft)",
+      borderColor: "var(--qmu-warm-line)",
+      color: "var(--qmu-warm)",
+    };
+  }
+  if (tone === "wrong") {
+    return {
+      backgroundColor: "var(--qmu-danger-soft)",
+      borderColor: "var(--qmu-danger-line)",
+      color: "var(--qmu-danger)",
+    };
+  }
+  return {
+    backgroundColor: "var(--qmu-surface)",
+    borderColor: "var(--qmu-border)",
+    color: "var(--qmu-fg)",
+  };
+}
+
+function optionBadgeStyle(tone: "correct" | "wrong" | "neutral"): CSSProperties {
+  if (tone === "correct") {
+    return {
+      backgroundColor: "var(--qmu-success-solid)",
+      color: "#ffffff",
+    };
+  }
+  if (tone === "wrong") {
+    return {
+      backgroundColor: "var(--qmu-danger-solid)",
+      color: "#ffffff",
+    };
+  }
+  return {
+    backgroundColor: "var(--qmu-surface-2)",
+    color: "var(--qmu-fg-2)",
+  };
+}
 
 /** Read-only view of one answered task: the student's choice and, when wrong, the right answer. */
 export function ReviewAnswerBlock({
@@ -81,175 +130,198 @@ export function ReviewAnswerBlock({
   const isCorrect = isReviewResultActuallyCorrect(task, resultAnswer);
   const userMcqLabels = parseMcqAnswerLabels(userAnswerRaw);
   const correctMcqLabels = parseMcqAnswerLabels(correctAnswer);
-  const renderAnswerBlock = () => {
-    if (qt === "mcq" || qt === "mcq6" || qt === "context") {
-      const options = task.options || [];
-      const isWrittenAnswer = getTaskAnswerMode(task) === "written";
-      const writtenAnswers = parseWrittenAnswerSlots(userAnswerRaw, getTaskMcqCorrectCount(task)).filter((item) => item.trim());
-      const isPartial =
-        typeof resultAnswer?.score === "number" &&
-        typeof resultAnswer?.max_score === "number" &&
-        resultAnswer.score > 0 &&
-        resultAnswer.score < resultAnswer.max_score;
-      return (
-        <div className="mt-2 space-y-3">
-          {isWrittenAnswer && (
-            <div
-              className={`rounded-lg border-2 p-3 ${
-                isCorrect
-                  ? "border-green-500 bg-green-100"
-                  : isPartial
-                    ? "border-amber-400 bg-amber-50"
-                    : "border-red-500 bg-red-100"
-              }`}
-            >
-              <div className="mb-1 text-sm font-semibold text-gray-700">{t("reviewBlock.yourAnswer")}</div>
-              <div className="flex flex-wrap gap-3">
-                {writtenAnswers.length > 0 ? (
-                  writtenAnswers.map((answer, index) => (
-                    <MathRender key={`written-review-${index}`} inline latex={answer} />
-                  ))
-                ) : (
-                  <span className="text-sm text-gray-600">{noAnswer}</span>
-                )}
-              </div>
+
+  if (qt === "mcq" || qt === "mcq6" || qt === "context") {
+    const options = task.options || [];
+    const isWrittenAnswer = getTaskAnswerMode(task) === "written";
+    const writtenAnswers = parseWrittenAnswerSlots(userAnswerRaw, getTaskMcqCorrectCount(task)).filter((item) => item.trim());
+    const isPartial =
+      typeof resultAnswer?.score === "number" &&
+      typeof resultAnswer?.max_score === "number" &&
+      resultAnswer.score > 0 &&
+      resultAnswer.score < resultAnswer.max_score;
+    const writtenTone = isCorrect ? "correct" : isPartial ? "partial" : "wrong";
+
+    return (
+      <div className="mt-2 space-y-3">
+        {isWrittenAnswer && (
+          <div className="rounded-2xl border-2 p-3.5" style={toneBoxStyle(writtenTone)}>
+            <div className="qmu-display mb-1.5 text-xs font-extrabold uppercase tracking-wide">
+              {t("reviewBlock.yourAnswer")}
             </div>
-          )}
-          <div className={`grid gap-2 ${hasEmptyMcqOptionTexts(options) ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1"}`}>
-            {options.map((option) => {
+            <div className="flex flex-wrap gap-3 font-semibold" style={{ color: "var(--qmu-fg)" }}>
+              {writtenAnswers.length > 0 ? (
+                writtenAnswers.map((answer, index) => (
+                  <MathRender key={`written-review-${index}`} inline latex={answer} />
+                ))
+              ) : (
+                <span className="text-sm" style={{ color: "var(--qmu-muted)" }}>{noAnswer}</span>
+              )}
+            </div>
+          </div>
+        )}
+        <div className={`grid gap-2.5 ${hasEmptyMcqOptionTexts(options) ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1"}`}>
+          {options.map((option) => {
             const labelUpper = (option.label || "").trim().toUpperCase();
             const isUserChoice = !isWrittenAnswer && userMcqLabels.includes(labelUpper as any);
             const isCorrectOption = correctMcqLabels.includes(labelUpper as any);
             const labelOnly = hasEmptyMcqOptionTexts(options);
-            let style = "bg-gray-50 border-gray-200";
-            if (isUserChoice && (isCorrect || isCorrectOption)) style = "bg-green-100 border-green-500";
-            else if (isUserChoice && !isCorrectOption) style = "bg-red-100 border-red-500";
-            else if (!isUserChoice && isCorrectOption) style = "bg-green-50 border-green-400";
 
-              return (
-                <div
-                  key={option.label}
-                  className={`border-2 rounded-lg p-3 ${labelOnly ? "text-center flex items-center justify-center" : "text-left"} ${style}`}
-                >
-                  {labelOnly ? (
-                    <span className="font-bold text-gray-900">{option.label}</span>
-                  ) : (
-                    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1">
-                      <span className="font-bold text-gray-900 shrink-0">{option.label}</span>
-                      <div className="min-w-0 break-words whitespace-normal">
-                        <MathRender inline latex={option.text} className="text-gray-700" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
-
-    if (qt === "tf") {
-      const options = [
-        { label: t("footer.tfTrue"), value: "true" },
-        { label: t("footer.tfFalse"), value: "false" },
-      ] as const;
-      const userTf = normalizeTfValue(userAnswerRaw);
-      const correctTf = normalizeTfValue(correctAnswer);
-      return (
-        <div className="flex gap-2 mt-2">
-          {options.map((option) => {
-            const isUserChoice = userTf === option.value;
-            const isCorrectOption = correctTf === option.value;
-            let style = "flex-1 border-2 rounded-lg p-3 text-center font-bold border-gray-200 bg-gray-50";
-            if (isUserChoice && (isCorrect || isCorrectOption)) {
-              style = "flex-1 border-2 border-green-500 rounded-lg p-3 text-center font-bold bg-green-100 text-green-800";
-            } else if (isUserChoice && !isCorrect) {
-              style = "flex-1 border-2 border-red-500 rounded-lg p-3 text-center font-bold bg-red-100 text-red-800";
-            } else if (!isCorrect && isCorrectOption) {
-              style = "flex-1 border-2 border-green-400 rounded-lg p-3 text-center font-bold bg-green-100 text-green-800";
+            let tone: "correct" | "wrong" | "neutral" = "neutral";
+            if ((isUserChoice && (isCorrect || isCorrectOption)) || (!isUserChoice && isCorrectOption)) {
+              tone = "correct";
+            } else if (isUserChoice && !isCorrectOption) {
+              tone = "wrong";
             }
-            return (
-              <div key={option.value} className={style}>
-                {option.label}
-              </div>
-            );
-          })}
-        </div>
-      );
-    }
-
-    if (qt === "select") {
-      const options = task.options || [];
-      const subquestions = task.subquestions || [];
-      const userChoices = parseSelectAnswerPair(userAnswerRaw);
-      const correctChoices = parseSelectAnswerPair(correctAnswer);
-      const isWrittenSelectAnswer = getTaskAnswerMode(task) === "written";
-
-      return (
-        <div className="mt-2 space-y-3">
-          {[0, 1].map((index) => {
-            const subquestion = subquestions[index];
-            const userChoice = userChoices[index];
-            const correctChoice = correctChoices[index];
-            const correctOptionText = options.find(
-              (item) => (item.label || "").trim().toUpperCase() === correctChoice.trim().toUpperCase()
-            )?.text;
-            const rowCorrect = Boolean(
-              isCorrect ||
-              (!isWrittenSelectAnswer &&
-                userChoice.trim().toUpperCase() &&
-                userChoice.trim().toUpperCase() === correctChoice.trim().toUpperCase()) ||
-              (isWrittenSelectAnswer &&
-                userChoice.trim() &&
-                (userChoice.trim() === correctChoice.trim() ||
-                  (correctOptionText && userChoice.trim() === correctOptionText.trim())))
-            );
 
             return (
-              <div key={`select-${task.id}-${index}`} className="rounded-lg border border-gray-200 bg-white/80 p-3">
-                <div className="text-sm font-semibold text-gray-700 mb-2">
-                  {String.fromCharCode(65 + index)}.{" "}
-                  {subquestion?.text ? <MathRender inline latex={subquestion.text} /> : t("reviewBlock.questionNth", { n: index + 1 })}
-                </div>
-                <div className="text-sm">
-                  <span className="font-semibold text-gray-700">{t("reviewBlock.yourAnswer")}: </span>
-                  <span className={rowCorrect ? "text-green-700" : "text-red-700"}>
-                    {renderSelectChoice(options, userChoice, noAnswer, isWrittenSelectAnswer)}
+              <div
+                key={option.label}
+                className={`rounded-2xl border-2 p-3.5 ${labelOnly ? "flex items-center justify-center text-center" : "text-left"}`}
+                style={toneBoxStyle(tone)}
+              >
+                {labelOnly ? (
+                  <span
+                    className="qmu-display inline-flex h-8 w-8 items-center justify-center rounded-xl text-sm font-extrabold"
+                    style={optionBadgeStyle(tone)}
+                  >
+                    {option.label}
                   </span>
-                </div>
-                {!rowCorrect && correctChoice && (
-                  <div className="text-sm mt-1">
-                    <span className="font-semibold text-gray-700">{t("quizPlay.correctAnswerLabel")} </span>
-                    <span className="text-green-700">{renderSelectChoice(options, correctChoice, noAnswer, isWrittenSelectAnswer && !correctOptionText)}</span>
+                ) : (
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+                    <span
+                      className="qmu-display inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold"
+                      style={optionBadgeStyle(tone)}
+                    >
+                      {option.label}
+                    </span>
+                    <div
+                      className="min-w-0 break-words whitespace-normal font-semibold"
+                      style={{ color: "var(--qmu-fg)" }}
+                    >
+                      <MathRender inline latex={option.text} />
+                    </div>
                   </div>
                 )}
               </div>
             );
           })}
         </div>
-      );
-    }
-
-    return (
-      <div className="mt-2 space-y-1">
-        <div
-          className={`rounded-lg p-3 border-2 ${
-            isCorrect ? "bg-green-100 border-green-500 text-green-800" : "bg-red-100 border-red-500 text-red-800"
-          }`}
-        >
-          <span className="font-semibold">{t("reviewBlock.yourAnswer")}: </span>
-          {renderMathOrText(userAnswerRaw, userAnswer)}
-        </div>
-        {!isCorrect && correctAnswer && (
-          <div className="rounded-lg p-3 border-2 bg-green-100 border-green-400 text-green-800">
-            <span className="font-semibold">{t("quizPlay.correctAnswerLabel")} </span>
-            {renderMathOrText(correctAnswer, noAnswer)}
-          </div>
-        )}
       </div>
     );
-  };
+  }
 
-  return renderAnswerBlock();
+  if (qt === "tf") {
+    const options = [
+      { label: t("footer.tfTrue"), value: "true" },
+      { label: t("footer.tfFalse"), value: "false" },
+    ] as const;
+    const userTf = normalizeTfValue(userAnswerRaw);
+    const correctTf = normalizeTfValue(correctAnswer);
+
+    return (
+      <div className="mt-2 grid grid-cols-2 gap-3">
+        {options.map((option) => {
+          const isUserChoice = userTf === option.value;
+          const isCorrectOption = correctTf === option.value;
+
+          let tone: "correct" | "wrong" | "neutral" = "neutral";
+          if ((isUserChoice && (isCorrect || isCorrectOption)) || (!isCorrect && isCorrectOption)) {
+            tone = "correct";
+          } else if (isUserChoice && !isCorrect) {
+            tone = "wrong";
+          }
+
+          return (
+            <div
+              key={option.value}
+              className="qmu-display rounded-2xl border-2 p-3.5 text-center text-sm sm:text-base font-extrabold"
+              style={toneBoxStyle(tone)}
+            >
+              {option.label}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (qt === "select") {
+    const options = task.options || [];
+    const subquestions = task.subquestions || [];
+    const userChoices = parseSelectAnswerPair(userAnswerRaw);
+    const correctChoices = parseSelectAnswerPair(correctAnswer);
+    const isWrittenSelectAnswer = getTaskAnswerMode(task) === "written";
+
+    return (
+      <div className="mt-2 space-y-3">
+        {[0, 1].map((index) => {
+          const subquestion = subquestions[index];
+          const userChoice = userChoices[index];
+          const correctChoice = correctChoices[index];
+          const correctOptionText = options.find(
+            (item) => (item.label || "").trim().toUpperCase() === correctChoice.trim().toUpperCase()
+          )?.text;
+          const rowCorrect = Boolean(
+            isCorrect ||
+            (!isWrittenSelectAnswer &&
+              userChoice.trim().toUpperCase() &&
+              userChoice.trim().toUpperCase() === correctChoice.trim().toUpperCase()) ||
+            (isWrittenSelectAnswer &&
+              userChoice.trim() &&
+              (userChoice.trim() === correctChoice.trim() ||
+                (correctOptionText && userChoice.trim() === correctOptionText.trim())))
+          );
+
+          return (
+            <div
+              key={`select-${task.id}-${index}`}
+              className="rounded-2xl border-2 p-4 space-y-2"
+              style={{
+                backgroundColor: "var(--qmu-surface-2)",
+                borderColor: "var(--qmu-border)",
+              }}
+            >
+              <div className="text-sm font-bold" style={{ color: "var(--qmu-fg)" }}>
+                <span className="qmu-display font-extrabold">{String.fromCharCode(65 + index)}.</span>{" "}
+                {subquestion?.text ? <MathRender inline latex={subquestion.text} /> : t("reviewBlock.questionNth", { n: index + 1 })}
+              </div>
+              <div className="text-sm font-semibold">
+                <span style={{ color: "var(--qmu-muted)" }}>{t("reviewBlock.yourAnswer")}: </span>
+                <span style={{ color: rowCorrect ? "var(--qmu-success)" : "var(--qmu-danger)" }}>
+                  {renderSelectChoice(options, userChoice, noAnswer, isWrittenSelectAnswer)}
+                </span>
+              </div>
+              {!rowCorrect && correctChoice && (
+                <div className="text-sm font-semibold">
+                  <span style={{ color: "var(--qmu-muted)" }}>{t("quizPlay.correctAnswerLabel")} </span>
+                  <span style={{ color: "var(--qmu-success)" }}>
+                    {renderSelectChoice(options, correctChoice, noAnswer, isWrittenSelectAnswer && !correctOptionText)}
+                  </span>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2 space-y-2.5">
+      <div
+        className="rounded-2xl border-2 p-3.5 font-semibold"
+        style={toneBoxStyle(isCorrect ? "correct" : "wrong")}
+      >
+        <span className="qmu-display font-extrabold">{t("reviewBlock.yourAnswer")}: </span>
+        <span style={{ color: "var(--qmu-fg)" }}>{renderMathOrText(userAnswerRaw, userAnswer)}</span>
+      </div>
+      {!isCorrect && correctAnswer && (
+        <div className="rounded-2xl border-2 p-3.5 font-semibold" style={toneBoxStyle("correct")}>
+          <span className="qmu-display font-extrabold">{t("quizPlay.correctAnswerLabel")} </span>
+          <span style={{ color: "var(--qmu-fg)" }}>{renderMathOrText(correctAnswer, noAnswer)}</span>
+        </div>
+      )}
+    </div>
+  );
 }
