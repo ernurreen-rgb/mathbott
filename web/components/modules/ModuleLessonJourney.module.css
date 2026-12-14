@@ -80,6 +80,7 @@
 
 .card {
   position: relative;
+  min-height: 92px;
 }
 
 .row + .row {
@@ -112,6 +113,10 @@
   .row[data-side="left"] .nodeCol::after {
     right: auto;
     left: 0;
+  }
+
+  .card {
+    min-height: 96px;
   }
 }
 
