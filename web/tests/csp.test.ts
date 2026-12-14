@@ -98,6 +98,7 @@ describe("CSP header routing", () => {
     "/sw.js",
     "/offline.html",
     "/manifest.webmanifest",
+    "/robots.txt",
   ];
 
   async function cspRules() {

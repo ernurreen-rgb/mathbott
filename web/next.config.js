@@ -32,6 +32,7 @@ const STATIC_CSP_SOURCES = [
   // The CSP of the worker script also governs the worker's own fetches.
   "/sw.js",
   "/manifest.webmanifest",
+  "/robots.txt",
 ];
 const staticContentSecurityPolicy = buildContentSecurityPolicy();
 // The offline page is cached by the service worker and must work with no
