@@ -15,6 +15,7 @@ from utils.math_equivalence import (
     canonicalize_interval_set,
     canonicalize_math_statement,
 )
+from utils.math_engine import are_written_answers_equivalent, has_word_or_unit_conflict
 from utils.math_final_form import matches_key_form
 
 MCQ_ANSWER_LABELS = tuple("ABCDEFGH")
@@ -468,6 +469,32 @@ def _parse_exact_numeric_expression(value: str) -> Optional[Fraction]:
         return None
 
 
+def _written_math_matches(
+    submitted: Any,
+    expected: Any,
+    *,
+    submitted_normalized: Optional[str] = None,
+    expected_normalized: Optional[str] = None,
+) -> bool:
+    """Compare written math answers: instant V1 fast-path + Math Engine 2.0 CAS & unit/word guard."""
+    sub_str = "" if submitted is None else str(submitted).strip()
+    exp_str = "" if expected is None else str(expected).strip()
+    if not sub_str or not exp_str:
+        return sub_str == exp_str
+
+    if has_word_or_unit_conflict(sub_str, exp_str):
+        return False
+
+    sub_norm = submitted_normalized if submitted_normalized is not None else _normalize_written_math_answer(sub_str)
+    exp_norm = expected_normalized if expected_normalized is not None else _normalize_written_math_answer(exp_str)
+    if sub_norm == exp_norm:
+        return _same_written_form(submitted, expected)
+
+    # Fallback to Math Engine 2.0 (radicals, trig, logs, chained inequalities, intervals, systems)
+    # Math Engine 2.0 runs its own AST final-form checker (`enforce_final_form=True`).
+    return are_written_answers_equivalent(sub_str, exp_str, enforce_final_form=True)
+
+
 def _map_written_slots_to_option_labels(
     task: dict,
     raw_answer: Any,
@@ -501,7 +528,14 @@ def _map_written_slots_to_option_labels(
 
         def matches(label: str) -> bool:
             # The written value must be the option itself, not an expression equal to it.
-            return option_values.get(label) == normalized_slot and _same_written_form(slot, option_texts[label])
+            if label not in option_values:
+                return False
+            return _written_math_matches(
+                slot,
+                option_texts[label],
+                submitted_normalized=normalized_slot,
+                expected_normalized=option_values[label],
+            )
 
         preferred: List[str] = []
         if ordered and slot_index < len(correct_labels):
@@ -674,7 +708,14 @@ def _extract_mcq6_user_counts(task: dict, user_answer: Any, expected_labels: Lis
             normalized_slot = _normalize_written_math_answer(slot)
 
             def matches_option(label: str) -> bool:
-                return option_values.get(label) == normalized_slot and _same_written_form(slot, option_texts[label])
+                if label not in option_values:
+                    return False
+                return _written_math_matches(
+                    slot,
+                    option_texts[label],
+                    submitted_normalized=normalized_slot,
+                    expected_normalized=option_values[label],
+                )
 
             matched_correct = next(
                 (label for label in expected_labels if label not in used_labels and matches_option(label)),
@@ -749,8 +790,11 @@ def _grade_select_against_expected(task: dict, user_answer: Any, expected: Any) 
 
         if expected_label in option_values:
             normalized_user = _normalize_written_math_answer(user_slot)
-            if option_values[expected_label] == normalized_user and _same_written_form(
-                user_slot, option_texts[expected_label]
+            if _written_math_matches(
+                user_slot,
+                option_texts[expected_label],
+                submitted_normalized=normalized_user,
+                expected_normalized=option_values[expected_label],
             ):
                 score += 1
                 continue
@@ -798,9 +842,18 @@ def is_task_answer_correct(task: dict, user_answer: Any) -> bool:
         alternatives = []
     expected_answers = [task.get("answer"), *alternatives]
     written = (task.get("question_type") or "input").strip().lower() == "input"
-    return any(
-        normalize_task_answer_for_compare(task, expected, strict_mode=False) == user_normalized
-        and (not written or _same_written_form(user_answer, expected))
-        for expected in expected_answers
-        if expected is not None
-    )
+    for expected in expected_answers:
+        if expected is None:
+            continue
+        expected_normalized = normalize_task_answer_for_compare(task, expected, strict_mode=False)
+        if written:
+            if _written_math_matches(
+                user_answer,
+                expected,
+                submitted_normalized=user_normalized,
+                expected_normalized=expected_normalized,
+            ):
+                return True
+        elif expected_normalized == user_normalized:
+            return True
+    return False
