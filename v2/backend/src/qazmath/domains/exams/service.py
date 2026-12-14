@@ -1,0 +1,459 @@
+"""UNT/ENT Exam Simulator service: catalog, draft autosave, idempotent 0/1/2 grading, mastery & FSRS sync."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from qazmath.core.storage import ObjectStorage
+from qazmath.db.models.bank import Item
+from qazmath.db.models.enums import AttemptContext
+from qazmath.db.models.exams import ExamAttempt, ExamDraft, ExamFolder, ExamSlot, ExamTemplate
+from qazmath.db.models.identity import User
+from qazmath.domains.exams.schemas import (
+    ExamCatalogResponse,
+    ExamDetailResponse,
+    ExamDraftView,
+    ExamFolderView,
+    ExamHistoryItemView,
+    ExamHistoryResponse,
+    ExamResultResponse,
+    ExamSlotView,
+    ExamTemplateSummaryView,
+    GradedExamSlotView,
+)
+from qazmath.domains.learning.service import (
+    build_public_item_view,
+    fetch_topic_names_for_items,
+    item_to_gradable,
+    record_attempt,
+    record_completion_and_streak,
+)
+from qazmath.math_engine import GradingMode, get_item_max_score, grade_answer
+
+
+def _format_expected_answer(item: Item) -> Any:
+    key = item.answer_key or {}
+    if "labels" in key:
+        return key["labels"]
+    if "pairs" in key:
+        return key["pairs"]
+    if "label" in key:
+        return key["label"]
+    return key.get("value")
+
+
+async def list_exam_catalog(db: AsyncSession, *, user_id: int | None) -> ExamCatalogResponse:
+    folders = list(
+        (await db.execute(select(ExamFolder).order_by(ExamFolder.sort_order.asc(), ExamFolder.id.asc())))
+        .scalars()
+        .all()
+    )
+    templates = list(
+        (
+            await db.execute(
+                select(ExamTemplate)
+                .where(ExamTemplate.is_hidden.is_(False))
+                .order_by(ExamTemplate.sort_order.asc(), ExamTemplate.id.asc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    t_ids = [t.id for t in templates]
+
+    slot_counts: dict[int, int] = {}
+    if t_ids:
+        cnt_rows = (
+            await db.execute(
+                select(ExamSlot.exam_template_id, func.count(ExamSlot.id))
+                .where(
+                    ExamSlot.exam_template_id.in_(t_ids),
+                    ExamSlot.deleted_at.is_(None),
+                    ExamSlot.item_id.is_not(None),
+                )
+                .group_by(ExamSlot.exam_template_id)
+            )
+        ).all()
+        slot_counts = {int(tid): int(cnt) for tid, cnt in cnt_rows}
+
+    draft_ids: set[int] = set()
+    best_by_exam: dict[int, tuple[int, float, float, float]] = {}
+    if user_id is not None and t_ids:
+        d_rows = (
+            await db.execute(
+                select(ExamDraft.exam_template_id).where(
+                    ExamDraft.user_id == user_id,
+                    ExamDraft.exam_template_id.in_(t_ids),
+                )
+            )
+        ).scalars()
+        draft_ids = {int(x) for x in d_rows}
+
+        a_rows = (
+            await db.execute(
+                select(ExamAttempt)
+                .where(ExamAttempt.user_id == user_id, ExamAttempt.exam_template_id.in_(t_ids))
+                .order_by(ExamAttempt.completed_at.desc())
+            )
+        ).scalars()
+        for att in a_rows:
+            eid = int(att.exam_template_id)
+            s_val = float(att.score)
+            m_val = float(att.max_score)
+            p_val = float(att.percentage)
+            prev = best_by_exam.get(eid)
+            if prev is None:
+                best_by_exam[eid] = (1, s_val, m_val, p_val)
+            else:
+                cnt, bs, bm, bp = prev
+                if p_val > bp or (p_val == bp and s_val > bs):
+                    best_by_exam[eid] = (cnt + 1, s_val, m_val, p_val)
+                else:
+                    best_by_exam[eid] = (cnt + 1, bs, bm, bp)
+
+    exam_views: list[ExamTemplateSummaryView] = []
+    for t in templates:
+        stats = best_by_exam.get(t.id)
+        exam_views.append(
+            ExamTemplateSummaryView(
+                id=t.id,
+                folder_id=t.folder_id,
+                title=t.title,
+                description=t.description,
+                sort_order=t.sort_order,
+                expected_items_count=t.expected_items_count,
+                actual_items_count=slot_counts.get(t.id, 0),
+                has_draft=(t.id in draft_ids),
+                attempts_count=stats[0] if stats else 0,
+                best_score=stats[1] if stats else None,
+                best_max_score=stats[2] if stats else None,
+                best_percentage=stats[3] if stats else None,
+            )
+        )
+
+    return ExamCatalogResponse(
+        folders=[
+            ExamFolderView(id=f.id, parent_id=f.parent_id, name=f.name, sort_order=f.sort_order)
+            for f in folders
+        ],
+        exams=exam_views,
+    )
+
+
+async def get_exam_detail(
+    db: AsyncSession,
+    *,
+    exam_id: int,
+    user_id: int | None,
+    storage: ObjectStorage,
+) -> ExamDetailResponse | None:
+    tmpl = (
+        await db.execute(
+            select(ExamTemplate).where(ExamTemplate.id == exam_id, ExamTemplate.is_hidden.is_(False))
+        )
+    ).scalar_one_or_none()
+    if tmpl is None:
+        return None
+
+    rows = (
+        await db.execute(
+            select(ExamSlot, Item)
+            .join(Item, Item.id == ExamSlot.item_id)
+            .where(
+                ExamSlot.exam_template_id == exam_id,
+                ExamSlot.deleted_at.is_(None),
+                Item.deleted_at.is_(None),
+            )
+            .order_by(ExamSlot.sort_order.asc(), ExamSlot.id.asc())
+        )
+    ).all()
+
+    item_ids = [int(it.id) for _, it in rows]
+    topics_map = await fetch_topic_names_for_items(db, item_ids)
+
+    slot_views: list[ExamSlotView] = []
+    for idx, (slot, item) in enumerate(rows, start=1):
+        max_pts = float(get_item_max_score(item_to_gradable(item), GradingMode.ENT_PARTIAL))
+        slot_views.append(
+            ExamSlotView(
+                slot_id=slot.id,
+                position=idx,
+                max_score=max_pts,
+                prompt=build_public_item_view(
+                    item,
+                    storage=storage,
+                    topic_names=topics_map.get(item.id, []),
+                    include_solution=False,
+                ),
+            )
+        )
+
+    draft_view: ExamDraftView | None = None
+    if user_id is not None:
+        draft = (
+            await db.execute(
+                select(ExamDraft).where(
+                    ExamDraft.user_id == user_id,
+                    ExamDraft.exam_template_id == exam_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if draft is not None:
+            draft_view = ExamDraftView(
+                exam_id=exam_id,
+                answers=dict(draft.answers or {}),
+                current_index=draft.current_index,
+                updated_at=draft.updated_at,
+            )
+
+    return ExamDetailResponse(
+        id=tmpl.id,
+        title=tmpl.title,
+        description=tmpl.description,
+        expected_items_count=tmpl.expected_items_count,
+        slots=slot_views,
+        draft=draft_view,
+    )
+
+
+async def save_exam_draft(
+    db: AsyncSession,
+    *,
+    user_id: int,
+    exam_id: int,
+    answers: dict[str, Any],
+    current_index: int,
+) -> ExamDraftView | None:
+    exists = (
+        await db.execute(
+            select(ExamTemplate.id).where(ExamTemplate.id == exam_id, ExamTemplate.is_hidden.is_(False))
+        )
+    ).scalar_one_or_none()
+    if exists is None:
+        return None
+
+    now = datetime.now(UTC)
+    stmt = (
+        pg_insert(ExamDraft)
+        .values(
+            user_id=user_id,
+            exam_template_id=exam_id,
+            answers=answers,
+            current_index=current_index,
+            updated_at=now,
+        )
+        .on_conflict_do_update(
+            index_elements=["user_id", "exam_template_id"],
+            set_={"answers": answers, "current_index": current_index, "updated_at": now},
+        )
+    )
+    await db.execute(stmt)
+    return ExamDraftView(exam_id=exam_id, answers=answers, current_index=current_index, updated_at=now)
+
+
+def _attempt_to_result_response(
+    attempt: ExamAttempt,
+    *,
+    exam_title: str,
+    user: User | None = None,
+) -> ExamResultResponse:
+    snap = attempt.review_snapshot if isinstance(attempt.review_snapshot, dict) else {}
+    maybe_items = snap.get("items")
+    raw_items: list[Any] = maybe_items if isinstance(maybe_items, list) else []
+    graded_items: list[GradedExamSlotView] = []
+    for entry in raw_items:
+        if isinstance(entry, dict):
+            graded_items.append(GradedExamSlotView.model_validate(entry))
+    return ExamResultResponse(
+        id=attempt.id,
+        exam_id=attempt.exam_template_id,
+        exam_title=exam_title,
+        score=float(attempt.score),
+        max_score=float(attempt.max_score),
+        percentage=float(attempt.percentage),
+        completed_at=attempt.completed_at,
+        attempt_id=attempt.attempt_id,
+        items=graded_items,
+        streak=user.streak if user is not None else None,
+        total_solved=user.total_solved if user is not None else None,
+    )
+
+
+async def submit_exam(
+    db: AsyncSession,
+    *,
+    user: User,
+    exam_id: int,
+    answers: dict[str, Any],
+    attempt_id: str | None,
+    storage: ObjectStorage,
+) -> ExamResultResponse | None:
+    tmpl = (
+        await db.execute(
+            select(ExamTemplate).where(ExamTemplate.id == exam_id, ExamTemplate.is_hidden.is_(False))
+        )
+    ).scalar_one_or_none()
+    if tmpl is None:
+        return None
+
+    # Idempotency check on (user_id, attempt_id)
+    if attempt_id:
+        existing = (
+            await db.execute(
+                select(ExamAttempt).where(
+                    ExamAttempt.user_id == user.id,
+                    ExamAttempt.attempt_id == attempt_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if existing is not None:
+            return _attempt_to_result_response(existing, exam_title=tmpl.title, user=user)
+
+    rows = (
+        await db.execute(
+            select(ExamSlot, Item)
+            .join(Item, Item.id == ExamSlot.item_id)
+            .where(
+                ExamSlot.exam_template_id == exam_id,
+                ExamSlot.deleted_at.is_(None),
+                Item.deleted_at.is_(None),
+            )
+            .order_by(ExamSlot.sort_order.asc(), ExamSlot.id.asc())
+        )
+    ).all()
+
+    item_ids = [int(it.id) for _, it in rows]
+    topics_map = await fetch_topic_names_for_items(db, item_ids)
+
+    now = datetime.now(UTC)
+    total_score = Decimal("0")
+    total_max = Decimal("0")
+    graded_views: list[GradedExamSlotView] = []
+    per_slot_records: list[tuple[Item, Any, bool, Decimal, Decimal]] = []
+
+    for idx, (slot, item) in enumerate(rows, start=1):
+        sub_val = answers.get(str(slot.id))
+        graded = grade_answer(item_to_gradable(item), sub_val, mode=GradingMode.ENT_PARTIAL)
+        total_score += graded.score
+        total_max += graded.max_score
+        per_slot_records.append((item, sub_val, graded.is_correct, graded.score, graded.max_score))
+        graded_views.append(
+            GradedExamSlotView(
+                slot_id=slot.id,
+                position=idx,
+                item_id=item.id,
+                submitted_answer=sub_val,
+                expected_answer=_format_expected_answer(item),
+                is_correct=graded.is_correct,
+                score=float(graded.score),
+                max_score=float(graded.max_score),
+                reason=graded.reason,
+                solution_image_url=storage.build_public_url(item.solution_image_key),
+                text=item.text,
+                topic_names=topics_map.get(item.id, []),
+            )
+        )
+
+    pct = (
+        (total_score / total_max * Decimal("100")).quantize(Decimal("0.01"))
+        if total_max > 0
+        else Decimal("0.00")
+    )
+
+    exam_attempt = ExamAttempt(
+        user_id=user.id,
+        exam_template_id=exam_id,
+        score=total_score,
+        max_score=total_max,
+        percentage=pct,
+        review_snapshot={"items": [g.model_dump() for g in graded_views]},
+        attempt_id=attempt_id,
+        completed_at=now,
+    )
+    db.add(exam_attempt)
+    await db.flush()
+    await db.refresh(exam_attempt)
+
+    # Record every graded question into unified `attempts`, Mastery Map, FSRS review queue & completions
+    for item, sub_val, is_ok, sc, mx in per_slot_records:
+        await record_attempt(
+            db,
+            user=user,
+            item_id=item.id,
+            variant_id=None,
+            context_type=AttemptContext.EXAM,
+            context_id=exam_attempt.id,
+            submitted_answer=sub_val,
+            is_correct=is_ok,
+            score=sc,
+            max_score=mx,
+            now=now,
+        )
+        if is_ok:
+            await record_completion_and_streak(
+                db,
+                user,
+                completion_key=f"item:{item.id}",
+                item_id=item.id,
+                source="exam",
+                source_ref_id=exam_attempt.id,
+                now=now,
+            )
+
+    # Clean up saved draft on successful submission
+    await db.execute(
+        delete(ExamDraft).where(ExamDraft.user_id == user.id, ExamDraft.exam_template_id == exam_id)
+    )
+    await db.flush()
+    return _attempt_to_result_response(exam_attempt, exam_title=tmpl.title, user=user)
+
+
+async def list_exam_history(db: AsyncSession, *, user_id: int, limit: int = 30) -> ExamHistoryResponse:
+    rows = (
+        await db.execute(
+            select(ExamAttempt, ExamTemplate.title)
+            .join(ExamTemplate, ExamTemplate.id == ExamAttempt.exam_template_id)
+            .where(ExamAttempt.user_id == user_id)
+            .order_by(ExamAttempt.completed_at.desc(), ExamAttempt.id.desc())
+            .limit(limit)
+        )
+    ).all()
+    return ExamHistoryResponse(
+        attempts=[
+            ExamHistoryItemView(
+                id=att.id,
+                exam_id=att.exam_template_id,
+                exam_title=str(title),
+                score=float(att.score),
+                max_score=float(att.max_score),
+                percentage=float(att.percentage),
+                completed_at=att.completed_at,
+            )
+            for att, title in rows
+        ]
+    )
+
+
+async def get_exam_attempt_detail(
+    db: AsyncSession,
+    *,
+    user_id: int,
+    attempt_id: int,
+) -> ExamResultResponse | None:
+    row = (
+        await db.execute(
+            select(ExamAttempt, ExamTemplate.title)
+            .join(ExamTemplate, ExamTemplate.id == ExamAttempt.exam_template_id)
+            .where(ExamAttempt.id == attempt_id, ExamAttempt.user_id == user_id)
+        )
+    ).first()
+    if row is None:
+        return None
+    attempt, title = row
+    return _attempt_to_result_response(attempt, exam_title=str(title))

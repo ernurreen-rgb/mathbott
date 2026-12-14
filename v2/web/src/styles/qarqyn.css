@@ -1,0 +1,107 @@
+/* QazMath V2 Unified Design System — "Қарқын" (Spatial Play). */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --font-qmu-display: "Rubik";
+  --font-qmu-body: "Nunito";
+  --font-qmu-mono: "IBM Plex Mono";
+  --qmu-page: #ffffff;
+  --qmu-surface: #ffffff;
+  --qmu-surface-2: #f1f4f9;
+  --qmu-surface-3: #e6eaf1;
+  --qmu-border: #e2e7ef;
+  --qmu-border-strong: #c3cbd8;
+  --qmu-card-edge: #d6dde8;
+
+  --qmu-fg: #141824;
+  --qmu-fg-2: #363e54;
+  --qmu-muted: #525c73;
+
+  --qmu-brand: #2563eb;
+  --qmu-brand-hover: #1d4ed8;
+  --qmu-brand-edge: #1d4ed8;
+  --qmu-brand-ink: #1d4ed8;
+  --qmu-brand-fg: #ffffff;
+  --qmu-brand-soft: #eff6ff;
+  --qmu-brand-line: #bfdbfe;
+
+  --qmu-warm: #c2410c;
+  --qmu-warm-solid: #c2410c;
+  --qmu-warm-hover: #9a3412;
+  --qmu-warm-edge: #7c2d12;
+  --qmu-warm-soft: #fff7ed;
+  --qmu-warm-line: #fed7aa;
+
+  --qmu-gold: #b45309;
+  --qmu-gold-solid: #f59e0b;
+  --qmu-gold-soft: #fffbeb;
+  --qmu-gold-line: #fde68a;
+
+  --qmu-success: #15803d;
+  --qmu-success-solid: #15803d;
+  --qmu-success-hover: #166534;
+  --qmu-success-edge: #14532d;
+  --qmu-success-soft: #f0fdf4;
+  --qmu-success-line: #bbf7d0;
+
+  --qmu-danger: #b91c1c;
+  --qmu-danger-solid: #dc2626;
+  --qmu-danger-hover: #b91c1c;
+  --qmu-danger-edge: #991b1b;
+  --qmu-danger-soft: #fef2f2;
+  --qmu-danger-line: #fecaca;
+
+  --qmu-ring-track: rgba(20, 24, 36, 0.09);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --qmu-page: #0f1420;
+  --qmu-surface: #182032;
+  --qmu-surface-2: #212c44;
+  --qmu-surface-3: #2a3754;
+  --qmu-border: #2a3754;
+  --qmu-border-strong: #3d4f77;
+  --qmu-card-edge: #0a0e18;
+
+  --qmu-fg: #f5f7ff;
+  --qmu-fg-2: #d2dcf2;
+  --qmu-muted: #9fb0d1;
+
+  --qmu-brand: #2563eb;
+  --qmu-brand-hover: #1d4ed8;
+  --qmu-brand-edge: #1e3a8a;
+  --qmu-brand-ink: #60a5fa;
+  --qmu-brand-fg: #ffffff;
+  --qmu-brand-soft: #1a2a4d;
+  --qmu-brand-line: #2d4c8c;
+
+  --qmu-warm: #fb923c;
+  --qmu-warm-solid: #c2410c;
+  --qmu-warm-hover: #9a3412;
+  --qmu-warm-edge: #7c2d12;
+  --qmu-warm-soft: #311f16;
+  --qmu-warm-line: #643922;
+
+  --qmu-gold: #fbbf24;
+  --qmu-gold-solid: #d97706;
+  --qmu-gold-soft: #2e2514;
+  --qmu-gold-line: #614b1d;
+
+  --qmu-success: #4ade80;
+  --qmu-success-solid: #15803d;
+  --qmu-success-hover: #166534;
+  --qmu-success-edge: #14532d;
+  --qmu-success-soft: #142c22;
+  --qmu-success-line: #21573f;
+
+  --qmu-danger: #f87171;
+  --qmu-danger-solid: #dc2626;
+  --qmu-danger-hover: #b91c1c;
+  --qmu-danger-edge: #7f1d1d;
+  --qmu-danger-soft: #2d161b;
+  --qmu-danger-line: #5c252f;
+
+  --qmu-ring-track: rgba(245, 247, 255, 0.14);
+}

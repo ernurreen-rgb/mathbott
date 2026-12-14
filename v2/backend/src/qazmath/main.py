@@ -14,8 +14,11 @@ from qazmath.core.security import SameOriginCsrfMiddleware
 from qazmath.core.storage import ObjectStorage
 from qazmath.core.telemetry import RequestIdMiddleware, configure_logging, init_sentry
 from qazmath.db.session import DatabaseManager
+from qazmath.domains.curriculum.router import router as curriculum_router
+from qazmath.domains.exams.router import router as exams_router
 from qazmath.domains.identity.router import router as identity_router
 from qazmath.domains.identity.schemas import HealthResponse, ReadyResponse
+from qazmath.domains.learning.router import router as learning_router
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +100,9 @@ def create_app(
         )
 
     application.include_router(identity_router)
+    application.include_router(learning_router)
+    application.include_router(curriculum_router)
+    application.include_router(exams_router)
     return application
 
 

@@ -73,14 +73,44 @@ jobs:
           SESSION_SECRET: ci-test-session-secret-0123456789abcdef0123456789abcdef
           APP_BASE_URL: http://localhost:3000
         run: pytest tests -v --tb=short
-      - name: Verify OpenAPI export succeeds cleanly
+      - name: Verify OpenAPI export matches committed v2/openapi.json (zero drift)
         working-directory: v2/backend
         env:
           ENVIRONMENT: test
           DATABASE_URL: postgresql+asyncpg://qazmath:qazmath_test_password@127.0.0.1:5432/qazmath_v2_test
           REDIS_URL: redis://127.0.0.1:6379/0
           SESSION_SECRET: ci-test-session-secret-0123456789abcdef0123456789abcdef
-        run: python -m qazmath.scripts.export_openapi --output /tmp/qazmath-v2-openapi.json
+        run: |
+          python -m qazmath.scripts.export_openapi --output /tmp/qazmath-v2-openapi.json
+          diff -u ../openapi.json /tmp/qazmath-v2-openapi.json
+
+  web:
+    name: Frontend (Next.js 15, OpenAPI Types, ESLint, Standalone Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: v2/web/package-lock.json
+      - name: Install dependencies
+        working-directory: v2/web
+        run: npm ci
+      - name: Regenerate OpenAPI TypeScript types
+        working-directory: v2/web
+        run: npm run generate:api
+      - name: Strict TypeScript check
+        working-directory: v2/web
+        run: npm run typecheck
+      - name: ESLint (zero warnings)
+        working-directory: v2/web
+        run: npm run lint
+      - name: Production standalone Next.js build
+        working-directory: v2/web
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
 
   etl:
     name: ETL (V1 -> V2 Transformations & Idempotency)
