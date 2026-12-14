@@ -135,6 +135,8 @@ class ReviewQueue(Base):
         ARRAY(BigInteger), nullable=False, default=list, server_default="{}"
     )
     stability_days: Mapped[float] = mapped_column(Float, nullable=False, default=1.0, server_default="1.0")
+    # FSRS-4.5 difficulty; the default is the difficulty of a card first rated Again (w4 + 2 * w5).
+    difficulty: Mapped[float] = mapped_column(Float, nullable=False, default=7.6214, server_default="7.6214")
     repetitions: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     next_review_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(

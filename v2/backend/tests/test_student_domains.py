@@ -36,8 +36,8 @@ from qazmath.db.models.enums import (
 from qazmath.db.models.exams import ExamFolder, ExamSlot, ExamTemplate
 from qazmath.db.models.learning import Attempt, ReviewQueue
 from qazmath.db.session import DatabaseManager
+from qazmath.domains.learning import fsrs
 from qazmath.domains.learning.service import (
-    advance_fsrs_schedule,
     almaty_today,
     build_public_item_view,
 )
@@ -141,57 +141,133 @@ def test_answer_payload_bounds_and_empty_detection() -> None:
     assert has_submitted_answer(["", "A"]) is True
 
 
-def test_fsrs_stability_driven_retrievability_and_post_lapse() -> None:
+def _review_on_time(start: datetime, *, first_delay: timedelta) -> list[fsrs.ReviewSchedule]:
+    """Answer a brand-new card correctly every time it falls due; return every step."""
+    stability, difficulty, reps = fsrs.INITIAL_STABILITY_DAYS, fsrs.INITIAL_DIFFICULTY, 0
+    last = start
+    now = start + first_delay
+    steps: list[fsrs.ReviewSchedule] = []
+    for _ in range(12):
+        step = fsrs.schedule_review(
+            stability_days=stability,
+            difficulty=difficulty,
+            repetitions=reps,
+            last_reviewed_at=last,
+            now=now,
+            is_correct=True,
+        )
+        steps.append(step)
+        if step.next_review_at is None:
+            break
+        stability, difficulty, reps, last, now = (
+            step.stability_days,
+            step.difficulty,
+            step.repetitions,
+            now,
+            step.next_review_at,
+        )
+    return steps
+
+
+def test_fsrs_curve_matches_target_retention() -> None:
+    # FSRS-4.5: at t = S the recall probability is exactly the 0.9 target, so the interval equals S.
+    for stability in (0.5, 3.0, 20.0):
+        assert fsrs.retrievability(stability, stability) == pytest.approx(0.9)
+        assert fsrs.next_interval_days(stability) == pytest.approx(stability)
+    assert fsrs.retrievability(0.0, 5.0) == pytest.approx(1.0)
+    # A new queue card is a card first rated Again: S = w0, D = w4 + 2 * w5.
+    assert pytest.approx(0.4872) == fsrs.INITIAL_STABILITY_DAYS
+    assert pytest.approx(7.6214) == fsrs.INITIAL_DIFFICULTY
+
+
+def test_fsrs_spacing_resolves_a_card_in_weeks_not_days() -> None:
     t0 = datetime(2026, 4, 10, 12, 0, tzinfo=UTC)
+    steps = _review_on_time(t0, first_delay=timedelta(hours=12))
+    intervals = [(s.next_review_at - t0).total_seconds() for s in steps if s.next_review_at is not None]
+    assert steps[-1].status == ReviewStatus.RESOLVED and steps[-1].next_review_at is None
+    assert all(s.status == ReviewStatus.SCHEDULED for s in steps[:-1])
+    assert steps[-1].stability_days >= fsrs.RESOLVED_STABILITY_DAYS
+    # Each correct on-time answer stretches the gap (FSRS grows stability ~2.5-3x here)
+    gaps = [b.stability_days / a.stability_days for a, b in zip(steps, steps[1:], strict=False)]
+    assert all(g > 2.0 for g in gaps)
+    assert len(intervals) == len(steps) - 1
+    total_days = sum(s.stability_days for s in steps[:-1]) + 0.5
+    assert 14.0 <= total_days <= 30.0
+    assert 3 <= len(steps) <= 6
 
-    # First recall after mistake grows initial stability
-    st1, stab1, rep1, next1 = advance_fsrs_schedule(
-        current_stability=1.0,
-        current_repetitions=0,
-        is_correct=True,
-        now=t0,
-        last_reviewed_at=t0 - timedelta(hours=2),
-    )
-    assert st1 == ReviewStatus.SCHEDULED and rep1 == 1 and stab1 > 1.0
-    assert next1 is not None and (next1 - t0).total_seconds() >= 86400
 
-    # Reviewing later (lower retrievability) yields strictly larger stability gain than reviewing immediately
-    _, stab_early, _, _ = advance_fsrs_schedule(
-        current_stability=4.0,
-        current_repetitions=1,
-        is_correct=True,
+def test_fsrs_answering_before_due_barely_helps() -> None:
+    t0 = datetime(2026, 4, 10, 12, 0, tzinfo=UTC)
+    stability, difficulty, reps, last = fsrs.INITIAL_STABILITY_DAYS, fsrs.INITIAL_DIFFICULTY, 0, t0
+    for minute in range(1, 21):
+        now = t0 + timedelta(minutes=minute)
+        step = fsrs.schedule_review(
+            stability_days=stability,
+            difficulty=difficulty,
+            repetitions=reps,
+            last_reviewed_at=last,
+            now=now,
+            is_correct=True,
+        )
+        stability, difficulty, reps, last = step.stability_days, step.difficulty, step.repetitions, now
+    # Twenty correct answers in twenty minutes must not resolve the card
+    assert step.status == ReviewStatus.SCHEDULED
+    assert stability < 1.0 and reps == 20
+
+    early = fsrs.schedule_review(
+        stability_days=4.0,
+        difficulty=6.0,
+        repetitions=1,
+        last_reviewed_at=t0,
         now=t0 + timedelta(hours=6),
-        last_reviewed_at=t0,
-    )
-    _, stab_overdue, _, _ = advance_fsrs_schedule(
-        current_stability=4.0,
-        current_repetitions=1,
         is_correct=True,
+    )
+    overdue = fsrs.schedule_review(
+        stability_days=4.0,
+        difficulty=6.0,
+        repetitions=1,
+        last_reviewed_at=t0,
         now=t0 + timedelta(days=10),
-        last_reviewed_at=t0,
-    )
-    assert stab_overdue > stab_early > 4.0
-
-    # High stability + 3+ reps resolves the review card
-    st_res, stab_res, rep_res, next_res = advance_fsrs_schedule(
-        current_stability=15.0,
-        current_repetitions=2,
         is_correct=True,
-        now=t0 + timedelta(days=15),
-        last_reviewed_at=t0,
     )
-    assert st_res == ReviewStatus.RESOLVED and rep_res == 3 and stab_res >= 15.0 and next_res is None
+    assert overdue.stability_days > early.stability_days > 4.0
 
-    # Failure contracts stability proportionally to current_stability (not a flat constant)
-    stw_high, stabw_high, repw_high, nextw = advance_fsrs_schedule(
-        current_stability=12.0,
-        current_repetitions=2,
-        is_correct=False,
+
+def test_fsrs_lapse_shrinks_stability_and_raises_difficulty() -> None:
+    t0 = datetime(2026, 4, 10, 12, 0, tzinfo=UTC)
+    lapse = fsrs.schedule_review(
+        stability_days=12.0,
+        difficulty=6.0,
+        repetitions=3,
+        last_reviewed_at=t0 - timedelta(days=12),
         now=t0,
-        last_reviewed_at=t0 - timedelta(days=5),
+        is_correct=False,
     )
-    assert stw_high == ReviewStatus.WEAK and repw_high == 0 and stabw_high == 3.0
-    assert nextw is not None and int((nextw - t0).total_seconds()) == 12 * 3600
+    assert lapse.status == ReviewStatus.WEAK and lapse.repetitions == 0
+    assert 0.1 <= lapse.stability_days < 12.0
+    assert lapse.difficulty > 6.0
+    assert lapse.next_review_at is not None
+    assert lapse.next_review_at - t0 == timedelta(days=fsrs.next_interval_days(lapse.stability_days))
+    # A lapse never makes a card stronger than it was, even right after a review
+    fresh = fsrs.schedule_review(
+        stability_days=fsrs.INITIAL_STABILITY_DAYS,
+        difficulty=fsrs.INITIAL_DIFFICULTY,
+        repetitions=0,
+        last_reviewed_at=t0,
+        now=t0,
+        is_correct=False,
+    )
+    assert fresh.stability_days <= fsrs.INITIAL_STABILITY_DAYS
+    assert fresh.difficulty <= fsrs.MAX_DIFFICULTY
+
+
+def test_review_queue_difficulty_default_matches_fsrs_initial_state() -> None:
+    column = ReviewQueue.__table__.c.difficulty
+    assert float(column.server_default.arg) == pytest.approx(fsrs.INITIAL_DIFFICULTY)  # type: ignore[union-attr]
+    migration = (
+        Path(__file__).resolve().parents[1] / "alembic" / "versions" / "0002_review_queue_difficulty.py"
+    )
+    assert f'"{fsrs.INITIAL_DIFFICULTY}"' in migration.read_text(encoding="utf-8")
 
 
 def test_almaty_timezone_midnight_rollover() -> None:
@@ -576,7 +652,9 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
             assert r_rev.status_code == 200
             assert r_rev.json()["is_correct"] is True
             assert r_rev.json()["new_status"] == "scheduled"
-            assert r_rev.json()["stability_days"] > 1.0
+            # Reviewed minutes after the mistake: FSRS keeps the card short-term (under a day)
+            assert 0.0 < r_rev.json()["stability_days"] < 1.0
+            assert r_rev.json()["next_review_at"] is not None
 
             # 8. Dashboard, Report, and Announcement dismiss
             r_dash = await client.get("/api/v2/dashboard")

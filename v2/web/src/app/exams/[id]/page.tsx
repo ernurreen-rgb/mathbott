@@ -119,11 +119,12 @@ export default function ExamSimulatorPage() {
           attempt_id: attemptIdRef.current || undefined,
         },
       });
-      if (error || !data) {
-        submittingRef.current = false;
-        throw new Error("Failed to submit exam");
-      }
+      if (error || !data) throw new Error("Failed to submit exam");
       return data;
+    },
+    // Any failure, including a network error thrown by fetch, turns autosave back on
+    onError: () => {
+      submittingRef.current = false;
     },
     onSuccess: async (res) => {
       await queryClient.invalidateQueries({ queryKey: ["exams"] });

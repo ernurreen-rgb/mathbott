@@ -108,8 +108,8 @@ export interface Messages {
     filterExam: string;
     filterQuiz: string;
     twinBadge: string;
-    fsrsInterval: string;
-    daysUnit: string;
+    intervalHours: string;
+    intervalDays: string;
     resolvedMessage: string;
     scheduledMessage: string;
     weakMessage: string;
@@ -248,11 +248,11 @@ export const MESSAGES: Record<Locale, Messages> = {
       filterExam: "ҰБТ",
       filterQuiz: "Квиздер",
       twinBadge: "Егіз нұсқа",
-      fsrsInterval: "Келесі интервал",
-      daysUnit: "күн",
+      intervalHours: "{n} сағаттан",
+      intervalDays: "{n} күннен",
       resolvedMessage: "Тақырып бекітілді — кезектен сәтті өтті!",
-      scheduledMessage: "Дұрыс! Келесі қайталау жоспарланды.",
-      weakMessage: "Қате — 12 сағаттан кейін қайта ұсынылады.",
+      scheduledMessage: "Дұрыс! Келесі қайталау {interval} кейін.",
+      weakMessage: "Қате — тапсырма {interval} кейін қайта ұсынылады.",
       allCaughtUpTitle: "Бүгінге барлық қателер пысықталды!",
       allCaughtUpBody: "Жаңа сабақ немесе ҰБТ нұсқасын шешіп, біліміңізді шыңдаңыз.",
     },
@@ -386,11 +386,11 @@ export const MESSAGES: Record<Locale, Messages> = {
       filterExam: "ЕНТ",
       filterQuiz: "Квизы",
       twinBadge: "Близнец",
-      fsrsInterval: "Интервал",
-      daysUnit: "дн.",
+      intervalHours: "{n} ч",
+      intervalDays: "{n} дн.",
       resolvedMessage: "Закреплено — задача успешно прошла интервальное повторение!",
-      scheduledMessage: "Верно! Следующее повторение запланировано.",
-      weakMessage: "Ошибка — вернём эту задачу через 12 часов.",
+      scheduledMessage: "Верно! Следующее повторение через {interval}.",
+      weakMessage: "Ошибка — вернём эту задачу через {interval}.",
       allCaughtUpTitle: "На сегодня все ошибки разобраны!",
       allCaughtUpBody: "Переходите к новым урокам или пробному варианту ЕНТ.",
     },

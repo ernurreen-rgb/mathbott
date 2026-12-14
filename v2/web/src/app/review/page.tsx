@@ -7,8 +7,17 @@ import React, { useState } from "react";
 import { ItemPromptCard, type ItemFeedback } from "@/components/ItemPromptCard";
 import { useApp } from "@/components/Providers";
 import { apiClient, type ApiSchemas } from "@/lib/api/client";
+import type { Messages } from "@/lib/i18n/messages";
 
 type ContextFilter = "all" | ApiSchemas["AttemptContext"];
+
+/** Time until the next review, in hours under a day and in days after that. */
+function formatReviewInterval(nextReviewAt: string | null | undefined, texts: Messages["review"]): string {
+  const ms = nextReviewAt ? new Date(nextReviewAt).getTime() - Date.now() : 0;
+  const hours = Math.max(1, Math.round(ms / 3_600_000));
+  if (hours < 24) return texts.intervalHours.replace("{n}", String(hours));
+  return texts.intervalDays.replace("{n}", String(Math.max(1, Math.round(hours / 24))));
+}
 
 export default function ReviewQueuePage() {
   const { t, user, authLoading, refreshAuth } = useApp();
@@ -54,12 +63,11 @@ export default function ReviewQueuePage() {
       return data;
     },
     onSuccess: async (res) => {
+      const interval = formatReviewInterval(res.next_review_at, t.review);
       const msg =
         res.new_status === "resolved"
           ? t.review.resolvedMessage
-          : res.is_correct
-            ? `${t.review.scheduledMessage} (${t.review.fsrsInterval}: ${res.stability_days} ${t.review.daysUnit})`
-            : t.review.weakMessage;
+          : (res.is_correct ? t.review.scheduledMessage : t.review.weakMessage).replace("{interval}", interval);
 
       setFeedback({
         isCorrect: res.is_correct,

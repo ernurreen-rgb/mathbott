@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 
 from fastapi import Depends, HTTPException, Request, status
+from redis.exceptions import RedisError
 
 from qazmath.core.redis import AsyncKVStore
 from qazmath.core.security import get_current_user_optional, get_kv_store
@@ -15,6 +17,8 @@ MAX_SINGLE_ANSWER_CHARS = 512
 MAX_LIST_ANSWER_ITEMS = 16
 MAX_SERIALIZED_ANSWER_BYTES = 2048
 MAX_EXAM_ANSWER_SLOTS = 120
+
+logger = logging.getLogger(__name__)
 
 
 def validate_submitted_answer(value: Any) -> Any:
@@ -95,7 +99,12 @@ def rate_limit_dependency(
             key = f"qm:rl:{bucket}:ip:{ip}"
             limit = anon_limit
 
-        decision = await store.check_rate_limit(key, limit=limit, window_seconds=window_seconds)
+        try:
+            decision = await store.check_rate_limit(key, limit=limit, window_seconds=window_seconds)
+        except (RedisError, OSError):
+            # Fail open: a Redis outage must not turn every answer check into a 500.
+            logger.warning("Rate limiter unavailable for bucket %s; request allowed", bucket, exc_info=True)
+            return
         if not decision.allowed:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,

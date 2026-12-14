@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -20,6 +19,7 @@ from qazmath.db.models.enums import AnswerMode, AttemptContext, ItemStatus, Revi
 from qazmath.db.models.exams import ExamAttempt
 from qazmath.db.models.identity import User
 from qazmath.db.models.learning import Attempt, ItemReport, ReviewQueue, UserTopicMastery
+from qazmath.domains.learning.fsrs import INITIAL_DIFFICULTY, INITIAL_STABILITY_DAYS, schedule_review
 from qazmath.domains.learning.schemas import (
     ActiveAnnouncementView,
     MasteryMapResponse,
@@ -261,35 +261,62 @@ async def enqueue_mistake_for_review(
     source_ref_id: int,
     now: datetime | None = None,
 ) -> None:
-    """Add or reactivate a mistake from Lesson, Exam, or Quiz in the unified FSRS review queue."""
+    """Add a mistake from a Lesson, Exam or Quiz to the review queue, or apply it as a lapse.
+
+    A new card starts in the FSRS state of a first rating Again and is due at once. A card that
+    already exists keeps its memory history: the new mistake is scored as an Again review, and
+    the card becomes due at once again.
+    """
     ts = now or datetime.now(UTC)
-    stmt = (
-        pg_insert(ReviewQueue)
-        .values(
-            user_id=user_id,
-            item_id=item_id,
-            source_context=source_context,
-            source_ref_id=source_ref_id,
-            status=ReviewStatus.PENDING,
-            tried_variant_ids=[],
-            stability_days=1.0,
-            repetitions=0,
-            next_review_at=ts,
-            created_at=ts,
-            updated_at=ts,
-        )
-        .on_conflict_do_update(
-            index_elements=["user_id", "item_id", "source_context", "source_ref_id"],
-            set_={
-                "status": ReviewStatus.PENDING,
-                "repetitions": 0,
-                "stability_days": 1.0,
-                "next_review_at": ts,
-                "updated_at": ts,
-            },
-        )
+    key = (
+        ReviewQueue.user_id == user_id,
+        ReviewQueue.item_id == item_id,
+        ReviewQueue.source_context == source_context,
+        ReviewQueue.source_ref_id == source_ref_id,
     )
-    await db.execute(stmt)
+    inserted = (
+        await db.execute(
+            pg_insert(ReviewQueue)
+            .values(
+                user_id=user_id,
+                item_id=item_id,
+                source_context=source_context,
+                source_ref_id=source_ref_id,
+                status=ReviewStatus.PENDING,
+                tried_variant_ids=[],
+                stability_days=INITIAL_STABILITY_DAYS,
+                difficulty=INITIAL_DIFFICULTY,
+                repetitions=0,
+                next_review_at=ts,
+                created_at=ts,
+                updated_at=ts,
+            )
+            .on_conflict_do_nothing(index_elements=["user_id", "item_id", "source_context", "source_ref_id"])
+            .returning(ReviewQueue.id)
+        )
+    ).scalar_one_or_none()
+    if inserted is not None:
+        return
+
+    card = (
+        await db.execute(
+            select(ReviewQueue).where(*key).with_for_update().execution_options(populate_existing=True)
+        )
+    ).scalar_one()
+    lapse = schedule_review(
+        stability_days=card.stability_days,
+        difficulty=card.difficulty,
+        repetitions=card.repetitions,
+        last_reviewed_at=card.updated_at,
+        now=ts,
+        is_correct=False,
+    )
+    card.status = ReviewStatus.PENDING
+    card.stability_days = lapse.stability_days
+    card.difficulty = lapse.difficulty
+    card.repetitions = 0
+    card.next_review_at = ts
+    card.updated_at = ts
 
 
 async def record_attempt(
@@ -346,50 +373,6 @@ async def record_attempt(
             )
 
     return attempt
-
-
-def advance_fsrs_schedule(
-    *,
-    current_stability: float,
-    current_repetitions: int,
-    is_correct: bool,
-    now: datetime,
-    last_reviewed_at: datetime | None = None,
-) -> tuple[ReviewStatus, float, int, datetime | None]:
-    """FSRS-4.5-based stability and retrievability scheduler (`R(t, S) = (1 + t / (9 * S))^-1`).
-
-    Stability genuinely drives both recall probability and next interval (target retention R = 0.90).
-    """
-    base_s = max(0.5, float(current_stability or 1.0))
-
-    if not is_correct:
-        # Post-lapse stability contraction: retains partial memory trace instead of static constant
-        post_lapse_s = max(0.5, round(base_s * 0.25, 2))
-        return (ReviewStatus.WEAK, post_lapse_s, 0, now + timedelta(hours=12))
-
-    next_reps = current_repetitions + 1
-    if current_repetitions == 0:
-        # First successful recall after a mistake initializes stability based on prior trace
-        next_s = max(1.0, round(base_s * 1.5, 2))
-    else:
-        elapsed_days = (
-            max(0.1, (now - last_reviewed_at).total_seconds() / 86400.0)
-            if last_reviewed_at is not None
-            else base_s
-        )
-        # FSRS forgetting curve: R(t, S) = (1 + t / (9 * S)) ^ -1
-        retrievability = 1.0 / (1.0 + elapsed_days / (9.0 * base_s))
-        # FSRS stability increase after recall (harder recall -> bigger gain; early review -> smaller gain)
-        stability_factor = 1.0 + 1.8 * (base_s**-0.15) * (math.exp((1.0 - retrievability) * 1.6) - 1.0)
-        # Ensure meaningful forward progress even on immediate practice, bounded at 60 days
-        next_s = min(60.0, max(round(base_s + 1.0, 2), round(base_s * stability_factor, 2)))
-
-    if next_reps >= 4 or (next_reps >= 3 and next_s >= 14.0):
-        return (ReviewStatus.RESOLVED, next_s, next_reps, None)
-
-    # At target retention R = 0.90, exact FSRS interval is t = S * (1/0.9 - 1) * 9 = S days
-    interval_days = max(1.0, next_s)
-    return (ReviewStatus.SCHEDULED, next_s, next_reps, now + timedelta(days=interval_days))
 
 
 async def pick_variant_for_review(
@@ -623,17 +606,19 @@ async def submit_review_answer(
         now=now,
     )
 
-    new_status, new_stab, new_reps, next_at = advance_fsrs_schedule(
-        current_stability=rq.stability_days,
-        current_repetitions=rq.repetitions,
-        is_correct=graded.is_correct,
-        now=now,
+    schedule = schedule_review(
+        stability_days=rq.stability_days,
+        difficulty=rq.difficulty,
+        repetitions=rq.repetitions,
         last_reviewed_at=rq.updated_at,
+        now=now,
+        is_correct=graded.is_correct,
     )
-    rq.status = new_status
-    rq.stability_days = new_stab
-    rq.repetitions = new_reps
-    rq.next_review_at = next_at
+    rq.status = schedule.status
+    rq.stability_days = schedule.stability_days
+    rq.difficulty = schedule.difficulty
+    rq.repetitions = schedule.repetitions
+    rq.next_review_at = schedule.next_review_at
     rq.updated_at = now
     if variant is not None and variant.id not in (rq.tried_variant_ids or []):
         rq.tried_variant_ids = [*list(rq.tried_variant_ids or []), variant.id]
@@ -655,10 +640,10 @@ async def submit_review_answer(
         queue_id=rq.id,
         is_correct=graded.is_correct,
         reason=graded.reason,
-        new_status=new_status,
-        stability_days=new_stab,
-        repetitions=new_reps,
-        next_review_at=next_at,
+        new_status=schedule.status,
+        stability_days=schedule.stability_days,
+        repetitions=schedule.repetitions,
+        next_review_at=schedule.next_review_at,
         solution_image_url=storage.build_public_url(sol_key),
         streak=user.streak,
         total_solved=user.total_solved,
