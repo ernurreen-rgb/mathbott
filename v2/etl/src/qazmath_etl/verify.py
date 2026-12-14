@@ -35,16 +35,22 @@ class VerificationReport:
 
 def _table_exists(conn: psycopg.Connection[Any], table: str) -> bool:
     with conn.cursor() as cur:
-        cur.execute("SELECT to_regclass(%s) IS NOT NULL", (f"public.{table}",))
+        cur.execute("SELECT to_regclass(%s) IS NOT NULL AS present", (f"public.{table}",))
         row = cur.fetchone()
-        return bool(row and row[0])
+        if not row:
+            return False
+        val = row["present"] if isinstance(row, dict) else row[0]
+        return bool(val)
 
 
 def _scalar_int(conn: psycopg.Connection[Any], sql: str) -> int:
     with conn.cursor() as cur:
         cur.execute(sql)
         row = cur.fetchone()
-        return int(row[0] or 0) if row else 0
+        if not row:
+            return 0
+        val = next(iter(row.values())) if isinstance(row, dict) else row[0]
+        return int(val or 0)
 
 
 def verify_migration(v1_dsn: str, v2_dsn: str, *, sample_regrade_limit: int = 200) -> VerificationReport:

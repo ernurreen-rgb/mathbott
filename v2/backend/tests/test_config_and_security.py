@@ -104,7 +104,9 @@ class _StubUser:
     admin_role: AdminRole | None = None
 
 
-def test_settings_default_is_fail_closed_production() -> None:
+def test_settings_default_is_fail_closed_production(monkeypatch: pytest.MonkeyPatch) -> None:
+    for var in ("ENVIRONMENT", "DATABASE_URL", "SESSION_SECRET", "APP_BASE_URL"):
+        monkeypatch.delenv(var, raising=False)
     cfg = Settings(_env_file=None)  # type: ignore[call-arg]
     assert cfg.environment == "production"
     assert cfg.is_production is True
