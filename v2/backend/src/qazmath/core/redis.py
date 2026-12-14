@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import builtins
 import math
+import time
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
@@ -115,3 +116,97 @@ class RedisManager:
 
     async def close(self) -> None:
         await self.client.aclose()
+
+
+class InMemoryKVStore:
+    """Dev/test-only in-process AsyncKVStore for `REDIS_URL=memory://` (forbidden in production)."""
+
+    def __init__(self) -> None:
+        self._data: dict[str, tuple[str, float | None]] = {}
+        self._sets: dict[str, tuple[builtins.set[str], float | None]] = {}
+        self._rl: dict[str, tuple[int, float]] = {}
+
+    def _evict_if_expired(self, key: str) -> None:
+        now = time.monotonic()
+        entry = self._data.get(key)
+        if entry is not None and entry[1] is not None and now >= entry[1]:
+            del self._data[key]
+        sentry = self._sets.get(key)
+        if sentry is not None and sentry[1] is not None and now >= sentry[1]:
+            del self._sets[key]
+
+    async def ping(self) -> bool:
+        return True
+
+    async def get(self, key: str) -> str | None:
+        self._evict_if_expired(key)
+        entry = self._data.get(key)
+        return entry[0] if entry is not None else None
+
+    async def set(self, key: str, value: str, *, ex: int | None = None) -> None:
+        exp = time.monotonic() + ex if ex is not None else None
+        self._data[key] = (value, exp)
+
+    async def getdel(self, key: str) -> str | None:
+        val = await self.get(key)
+        self._data.pop(key, None)
+        return val
+
+    async def delete(self, *keys: str) -> int:
+        deleted = 0
+        for key in keys:
+            if key in self._data:
+                del self._data[key]
+                deleted += 1
+            if key in self._sets:
+                del self._sets[key]
+                deleted += 1
+        return deleted
+
+    async def sadd(self, key: str, *members: str) -> int:
+        self._evict_if_expired(key)
+        bucket, exp = self._sets.get(key, (builtins.set(), None))
+        before = len(bucket)
+        bucket.update(members)
+        self._sets[key] = (bucket, exp)
+        return len(bucket) - before
+
+    async def srem(self, key: str, *members: str) -> int:
+        self._evict_if_expired(key)
+        entry = self._sets.get(key)
+        if entry is None:
+            return 0
+        bucket, exp = entry
+        before = len(bucket)
+        bucket.difference_update(members)
+        self._sets[key] = (bucket, exp)
+        return before - len(bucket)
+
+    async def smembers(self, key: str) -> builtins.set[str]:
+        self._evict_if_expired(key)
+        entry = self._sets.get(key)
+        return builtins.set(entry[0]) if entry is not None else builtins.set()
+
+    async def expire(self, key: str, seconds: int) -> None:
+        exp = time.monotonic() + seconds
+        if key in self._data:
+            self._data[key] = (self._data[key][0], exp)
+        if key in self._sets:
+            self._sets[key] = (self._sets[key][0], exp)
+
+    async def check_rate_limit(self, key: str, limit: int, window_seconds: int) -> RateLimitDecision:
+        now = time.monotonic()
+        count, reset_at = self._rl.get(key, (0, now + window_seconds))
+        if now >= reset_at:
+            count, reset_at = 0, now + window_seconds
+        count += 1
+        self._rl[key] = (count, reset_at)
+        allowed = count <= limit
+        return RateLimitDecision(
+            allowed=allowed,
+            remaining=max(0, limit - count),
+            retry_after_seconds=0 if allowed else max(1, math.ceil(reset_at - now)),
+        )
+
+    async def close(self) -> None:
+        return None

@@ -106,14 +106,21 @@ def collect_v1_to_v2_media_key_map(v1_dsn: str) -> dict[str, str]:
     """Map sanitized V2 target keys back to exact V1 S3 source keys for legacy filenames."""
     table_specs: list[tuple[str, str, str]] = [
         ("bank_tasks", "image_filename", "bank"),
+        ("bank_tasks", "solution_filename", "solutions"),
         ("bank_tasks", "solution_image_filename", "solutions"),
         ("tasks", "image_filename", "legacy"),
+        ("tasks", "solution_filename", "solutions"),
         ("tasks", "solution_image_filename", "solutions"),
         ("trial_test_tasks", "image_filename", "legacy"),
+        ("trial_test_tasks", "solution_filename", "solutions"),
         ("trial_test_tasks", "solution_image_filename", "solutions"),
+        ("quizzes", "cover_image", "quiz"),
         ("quizzes", "cover_image_url", "quiz"),
+        ("quiz_questions", "image_filename", "quiz"),
         ("quiz_questions", "image_url", "quiz"),
+        ("task_collections", "title_image", "collections"),
         ("task_collections", "title_image_filename", "collections"),
+        ("task_collections", "background_image", "collections"),
         ("task_collections", "background_image_filename", "collections"),
     ]
     mapping: dict[str, str] = {}

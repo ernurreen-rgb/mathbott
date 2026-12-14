@@ -43,6 +43,18 @@ def _table_exists(conn: psycopg.Connection[Any], table: str) -> bool:
         return bool(val)
 
 
+def _column_exists(conn: psycopg.Connection[Any], table: str, column: str) -> bool:
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = %s AND column_name = %s
+            """,
+            (table, column),
+        )
+        return cur.fetchone() is not None
+
+
 def _scalar_int(conn: psycopg.Connection[Any], sql: str) -> int:
     with conn.cursor() as cur:
         cur.execute(sql)
@@ -81,15 +93,25 @@ def verify_migration(v1_dsn: str, v2_dsn: str, *, sample_regrade_limit: int = 20
         # 2. Bank primary + twin separation invariant
         if _table_exists(v1_conn, "bank_tasks") and _table_exists(v1_conn, "bank_task_twins"):
             v1_bank_total = _scalar_int(v1_conn, "SELECT COUNT(*) FROM bank_tasks")
+            parent_col = (
+                "source_bank_task_id"
+                if _column_exists(v1_conn, "bank_task_twins", "source_bank_task_id")
+                else "parent_task_id"
+            )
+            twin_col = (
+                "twin_bank_task_id"
+                if _column_exists(v1_conn, "bank_task_twins", "twin_bank_task_id")
+                else "twin_task_id"
+            )
             v1_valid_twins = _scalar_int(
                 v1_conn,
-                """
-                SELECT COUNT(DISTINCT t.twin_task_id)
+                f"""
+                SELECT COUNT(DISTINCT t.{twin_col})
                 FROM bank_task_twins t
-                JOIN bank_tasks b_p ON b_p.id = t.parent_task_id
-                JOIN bank_tasks b_t ON b_t.id = t.twin_task_id
-                WHERE t.twin_task_id <> t.parent_task_id
-                """,
+                JOIN bank_tasks b_p ON b_p.id = t.{parent_col}
+                JOIN bank_tasks b_t ON b_t.id = t.{twin_col}
+                WHERE t.{twin_col} <> t.{parent_col}
+                """,  # noqa: S608
             )
             v2_variants = _scalar_int(v2_conn, "SELECT COUNT(*) FROM item_variants")
             v2_bank_items = _scalar_int(v2_conn, "SELECT COUNT(*) FROM items WHERE scope = 'bank'")

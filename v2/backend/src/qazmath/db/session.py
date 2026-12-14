@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -15,15 +17,55 @@ from sqlalchemy.ext.asyncio import (
 from qazmath.core.config import Settings
 
 
+def normalize_asyncpg_url(raw_url: str) -> tuple[str, dict[str, Any]]:
+    """Translate libpq/Neon PostgreSQL URLs into SQLAlchemy `asyncpg` URL + `connect_args`.
+
+    asyncpg rejects libpq query parameters like `sslmode` and `channel_binding`; this helper
+    preserves SSL semantics via `connect_args["ssl"]` so Neon/cloud Postgres URLs work out of the box.
+    """
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+    parsed = urlsplit(url)
+    connect_args: dict[str, Any] = {}
+    kept_params: list[tuple[str, str]] = []
+    for k, v in parse_qsl(parsed.query, keep_blank_values=True):
+        key_lower = k.lower()
+        if key_lower == "sslmode":
+            mode = v.strip().lower()
+            if mode == "disable":
+                connect_args["ssl"] = False
+            elif mode in ("require", "verify-ca", "verify-full", "prefer", "allow"):
+                connect_args["ssl"] = "require"
+        elif key_lower == "channel_binding":
+            # Libpq-only parameter; asyncpg handles SCRAM over TLS automatically
+            continue
+        else:
+            kept_params.append((k, v))
+
+    clean_url = urlunsplit(
+        (
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path,
+            urlencode(kept_params),
+            parsed.fragment,
+        )
+    )
+    return clean_url, connect_args
+
+
 class DatabaseManager:
     """Owns the async SQLAlchemy engine and session factory for the app lifespan."""
 
     def __init__(self, settings: Settings) -> None:
-        url = settings.database_url
-        if url.startswith("postgresql://"):
-            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        url, connect_args = normalize_asyncpg_url(settings.database_url)
         self.engine: AsyncEngine = create_async_engine(
             url,
+            connect_args=connect_args,
             pool_size=settings.db_pool_size,
             max_overflow=settings.db_max_overflow,
             pool_pre_ping=True,

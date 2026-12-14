@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response, status
 
 from qazmath.core.config import Settings, get_settings
-from qazmath.core.redis import AsyncKVStore, RedisManager
+from qazmath.core.redis import AsyncKVStore, InMemoryKVStore, RedisManager
 from qazmath.core.security import SameOriginCsrfMiddleware
 from qazmath.core.storage import ObjectStorage
 from qazmath.core.telemetry import RequestIdMiddleware, configure_logging, init_sentry
@@ -42,7 +42,13 @@ def create_app(
         owns_db = db_manager is None
         owns_redis = kv_store is None
         db = db_manager or DatabaseManager(resolved_settings)
-        redis_store: AsyncKVStore = kv_store or RedisManager(resolved_settings)
+        if kv_store is not None:
+            redis_store: AsyncKVStore = kv_store
+        elif resolved_settings.redis_url == "memory://" and not resolved_settings.is_production:
+            logger.info("Using dev-only InMemoryKVStore (REDIS_URL=memory://)")
+            redis_store = InMemoryKVStore()
+        else:
+            redis_store = RedisManager(resolved_settings)
 
         application.state.settings = resolved_settings
         application.state.db = db

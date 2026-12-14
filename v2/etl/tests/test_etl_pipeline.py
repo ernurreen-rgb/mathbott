@@ -369,6 +369,71 @@ class TestPureTransforms:
         assert extract_v1_source_media_key("../etc/passwd") is None
         assert normalize_media_key("bank/../../secret.png") is None
 
+    def test_real_v1_prod_column_names_twins_collections_users_and_quiz_sessions(self) -> None:
+        users = deduplicate_and_transform_users(
+            [{"id": 1, "email": "admin@qazmath.kz", "last_active": "2026-04-01 12:00:00"}]
+        )
+        assert users.rows[0]["last_active_at"] is not None
+
+        split = split_bank_tasks_and_twins(
+            [
+                {
+                    "id": 100,
+                    "question_type": "input",
+                    "answer": "5",
+                    "text": "2+3",
+                    "solution_filename": "sol_100.png",
+                },
+                {
+                    "id": 101,
+                    "question_type": "input",
+                    "answer": "7",
+                    "text": "3+4",
+                    "solution_filename": "sol_101.png",
+                },
+            ],
+            [{"id": 5, "source_bank_task_id": 100, "twin_bank_task_id": 101, "status": "approved"}],
+            user_id_remap={1: 1},
+        )
+        assert split.items[0]["solution_image_key"] == "solutions/sol_100.png"
+        assert split.variants[0]["parent_item_id"] == 100
+        assert split.variants[0]["legacy_bank_id"] == 101
+        assert split.variants[0]["solution_image_key"] == "solutions/sol_101.png"
+
+        col, items = transform_collection_and_items(
+            {
+                "id": 9,
+                "user_id": 1,
+                "title": "ENT Sheet",
+                "task_ids": [100],
+                "title_image": "cover.png",
+                "background_image": "bg.png",
+            },
+            user_id_remap={1: 1},
+            valid_item_ids={100},
+            twin_bank_to_parent={},
+        )
+        assert col is not None and len(items) == 1
+        assert col["title_image_key"] == "collections/cover.png"
+        assert col["background_image_key"] == "collections/bg.png"
+
+        qs = transform_quiz_sessions(
+            [
+                {
+                    "id": 20,
+                    "quiz_id": 1,
+                    "host_id": 1,
+                    "pin_code": "111222",
+                    "status": "in_progress",
+                    "settings": '{"mode": "solo"}',
+                }
+            ],
+            user_id_remap={1: 1},
+            valid_quiz_ids={1},
+        )
+        assert qs[0]["mode"] == "solo"
+        assert qs[0]["pin_code"] is None
+
 
 class TestMasteryBackfillAndMedia:
     def test_mastery_and_unified_review_queue_cover_lessons_exams_and_quizzes(self) -> None:

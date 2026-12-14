@@ -10,12 +10,32 @@ export default function ProfilePage() {
   const { t, user, authLoading, locale, setLocale, theme, toggleTheme, logout, refreshAuth } = useApp();
   const [nickname, setNickname] = useState("");
   const [savedNotice, setSavedNotice] = useState(false);
+  const [devEmail, setDevEmail] = useState("");
+  const [devLoginError, setDevLoginError] = useState<string | null>(null);
+  const isDevMode = process.env.NODE_ENV !== "production";
 
   useEffect(() => {
     if (user?.nickname) {
       setNickname(user.nickname);
     }
   }, [user?.nickname]);
+
+  const devLoginMutation = useMutation({
+    mutationFn: async (email: string) => {
+      const { data, error } = await apiClient.POST("/api/v2/auth/dev-login", {
+        body: { email },
+      });
+      if (error || !data) throw new Error("Dev login failed");
+      return data;
+    },
+    onSuccess: async () => {
+      setDevLoginError(null);
+      await refreshAuth();
+    },
+    onError: () => {
+      setDevLoginError("Dev login error");
+    },
+  });
 
   const saveNickMutation = useMutation({
     mutationFn: async (nextNick: string) => {
@@ -46,6 +66,38 @@ export default function ProfilePage() {
           <a href="/api/v2/auth/google/start?next=/profile" className="qmu-btn-primary">
             {t.auth.signInGoogle}
           </a>
+          {isDevMode && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (devEmail.trim()) devLoginMutation.mutate(devEmail.trim());
+              }}
+              className="mx-auto mt-4 max-w-sm space-y-2 border-t border-qmu-border pt-4 text-left"
+            >
+              <label htmlFor="dev-email" className="block text-xs font-bold text-qmu-muted">
+                Dev login (local only)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="dev-email"
+                  type="email"
+                  required
+                  value={devEmail}
+                  onChange={(e) => setDevEmail(e.target.value)}
+                  placeholder="student@example.com"
+                  className="flex-1 rounded-xl border border-qmu-border bg-qmu-surface-2 px-3 py-2 text-sm font-semibold text-qmu-fg focus:border-qmu-brand focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={devLoginMutation.isPending || !devEmail.trim()}
+                  className="qmu-btn-secondary"
+                >
+                  {devLoginMutation.isPending ? t.common.loading : "Dev Login"}
+                </button>
+              </div>
+              {devLoginError && <p className="text-xs font-bold text-qmu-danger">{devLoginError}</p>}
+            </form>
+          )}
         </div>
       ) : (
         <div className="qmu-card p-6 space-y-5">

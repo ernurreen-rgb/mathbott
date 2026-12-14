@@ -123,10 +123,13 @@ class Settings(BaseSettings):
         errors: list[str] = []
         if not self.database_url:
             errors.append("DATABASE_URL is required")
-        elif not self.database_url.startswith(("postgresql+asyncpg://", "postgresql://")):
+        elif not self.database_url.startswith(("postgresql+asyncpg://", "postgresql://", "postgres://")):
             errors.append("DATABASE_URL must be a PostgreSQL URL (postgresql+asyncpg://...)")
 
-        if not self.redis_url.startswith(("redis://", "rediss://")):
+        if self.redis_url == "memory://":
+            if self.is_production:
+                errors.append("REDIS_URL=memory:// is strictly forbidden in production")
+        elif not self.redis_url.startswith(("redis://", "rediss://")):
             errors.append("REDIS_URL must be a redis:// or rediss:// URL")
 
         if self.is_production:

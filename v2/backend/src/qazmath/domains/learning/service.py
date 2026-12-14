@@ -375,23 +375,10 @@ async def record_attempt(
     return attempt
 
 
-async def pick_variant_for_review(
-    db: AsyncSession,
-    *,
-    item_id: int,
+def _select_variant_from_pool(
+    variants: list[ItemVariant],
     tried_variant_ids: list[int],
 ) -> ItemVariant | None:
-    """Choose an untried approved number-only twin for mistake review (or None to use primary item)."""
-    stmt = (
-        select(ItemVariant)
-        .where(
-            ItemVariant.parent_item_id == item_id,
-            ItemVariant.status == "approved",
-            ItemVariant.deleted_at.is_(None),
-        )
-        .order_by(ItemVariant.sort_order.asc(), ItemVariant.id.asc())
-    )
-    variants = list((await db.execute(stmt)).scalars().all())
     if not variants:
         return None
     tried_set = set(tried_variant_ids)
@@ -399,6 +386,39 @@ async def pick_variant_for_review(
         if var.id not in tried_set:
             return var
     return variants[0]
+
+
+async def fetch_approved_variants_for_items(
+    db: AsyncSession,
+    item_ids: list[int],
+) -> dict[int, list[ItemVariant]]:
+    """Batch-load approved twins for multiple parent items in one query (eliminates N+1)."""
+    if not item_ids:
+        return {}
+    stmt = (
+        select(ItemVariant)
+        .where(
+            ItemVariant.parent_item_id.in_(item_ids),
+            ItemVariant.status == "approved",
+            ItemVariant.deleted_at.is_(None),
+        )
+        .order_by(ItemVariant.parent_item_id.asc(), ItemVariant.sort_order.asc(), ItemVariant.id.asc())
+    )
+    mapping: dict[int, list[ItemVariant]] = {}
+    for var in (await db.execute(stmt)).scalars().all():
+        mapping.setdefault(int(var.parent_item_id), []).append(var)
+    return mapping
+
+
+async def pick_variant_for_review(
+    db: AsyncSession,
+    *,
+    item_id: int,
+    tried_variant_ids: list[int],
+) -> ItemVariant | None:
+    """Choose an untried approved number-only twin for mistake review (or None to use primary item)."""
+    variants_map = await fetch_approved_variants_for_items(db, [item_id])
+    return _select_variant_from_pool(variants_map.get(item_id, []), tried_variant_ids)
 
 
 async def get_due_reviews_count(db: AsyncSession, user_id: int, *, now: datetime | None = None) -> int:
@@ -485,8 +505,13 @@ async def get_review_queue(
     now = datetime.now(UTC)
     active_statuses = [ReviewStatus.PENDING, ReviewStatus.WEAK, ReviewStatus.SCHEDULED]
 
-    total_active_stmt = (
-        select(func.count(ReviewQueue.id))
+    counts_stmt = (
+        select(
+            func.count(ReviewQueue.id),
+            func.count(ReviewQueue.id).filter(
+                or_(ReviewQueue.next_review_at.is_(None), ReviewQueue.next_review_at <= now)
+            ),
+        )
         .join(Item, Item.id == ReviewQueue.item_id)
         .where(
             ReviewQueue.user_id == user_id,
@@ -495,8 +520,9 @@ async def get_review_queue(
             Item.status == ItemStatus.PUBLISHED,
         )
     )
-    total_active = int((await db.execute(total_active_stmt)).scalar_one() or 0)
-    due_count = await get_due_reviews_count(db, user_id, now=now)
+    total_active_raw, due_count_raw = (await db.execute(counts_stmt)).one()
+    total_active = int(total_active_raw or 0)
+    due_count = int(due_count_raw or 0)
 
     stmt = (
         select(ReviewQueue, Item)
@@ -515,13 +541,14 @@ async def get_review_queue(
     stmt = stmt.order_by(ReviewQueue.next_review_at.asc().nullsfirst(), ReviewQueue.id.asc()).limit(limit)
 
     rows = (await db.execute(stmt)).all()
-    item_ids = [int(item.id) for _, item in rows]
+    item_ids = list({int(item.id) for _, item in rows})
     topics_map = await fetch_topic_names_for_items(db, item_ids)
+    variants_map = await fetch_approved_variants_for_items(db, item_ids)
 
     entries: list[ReviewQueueEntryView] = []
     for rq, item in rows:
-        variant = await pick_variant_for_review(
-            db, item_id=item.id, tried_variant_ids=list(rq.tried_variant_ids or [])
+        variant = _select_variant_from_pool(
+            variants_map.get(int(item.id), []), list(rq.tried_variant_ids or [])
         )
         prompt = build_public_item_view(
             item,

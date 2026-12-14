@@ -221,7 +221,7 @@ def deduplicate_and_transform_users(v1_rows: list[dict[str, Any]]) -> Deduplicat
             if s_date and (latest_streak_on is None or s_date > latest_streak_on):
                 latest_streak_on = s_date
 
-            act = parse_v1_timestamp(row.get("last_active_at"))
+            act = parse_v1_timestamp(row.get("last_active") or row.get("last_active_at"))
             if act and (latest_active is None or act > latest_active):
                 latest_active = act
                 path_val = str(row.get("last_seen_path") or "").strip()
@@ -440,6 +440,21 @@ class SplitBankResult:
     twin_bank_to_variant_id: dict[int, int]  # legacy twin bank_task_id -> new item_variants.id
 
 
+def _twin_ids(tw: dict[str, Any]) -> tuple[int, int] | None:
+    """Read `(parent_id, twin_id)` supporting both real V1 `source_bank_task_id` and legacy aliases."""
+    raw_twin = (
+        tw.get("twin_bank_task_id") if tw.get("twin_bank_task_id") is not None else tw.get("twin_task_id")
+    )
+    raw_parent = (
+        tw.get("source_bank_task_id")
+        if tw.get("source_bank_task_id") is not None
+        else tw.get("parent_task_id")
+    )
+    if raw_twin is None or raw_parent is None:
+        return None
+    return int(raw_parent), int(raw_twin)
+
+
 def split_bank_tasks_and_twins(
     v1_bank_tasks: list[dict[str, Any]],
     v1_twins: list[dict[str, Any]],
@@ -449,11 +464,15 @@ def split_bank_tasks_and_twins(
     """Separate V1 `bank_tasks` into primary `items` and dedicated `item_variants` (twins)."""
     bank_by_id: dict[int, dict[str, Any]] = {int(r["id"]): r for r in v1_bank_tasks}
     twin_meta_by_twin_id: dict[int, dict[str, Any]] = {}
+    twin_parent_by_twin_id: dict[int, int] = {}
     for tw in v1_twins:
-        twin_tid = int(tw["twin_task_id"])
-        parent_tid = int(tw["parent_task_id"])
+        pair = _twin_ids(tw)
+        if pair is None:
+            continue
+        parent_tid, twin_tid = pair
         if twin_tid != parent_tid and parent_tid in bank_by_id and twin_tid in bank_by_id:
             twin_meta_by_twin_id[twin_tid] = tw
+            twin_parent_by_twin_id[twin_tid] = parent_tid
 
     now = datetime.now(UTC)
     items: list[dict[str, Any]] = []
@@ -494,7 +513,8 @@ def split_bank_tasks_and_twins(
                 "answer_key": answer_key,
                 "image_key": normalize_media_key(row.get("image_filename"), default_prefix="bank"),
                 "solution_image_key": normalize_media_key(
-                    row.get("solution_image_filename"), default_prefix="solutions"
+                    row.get("solution_filename") or row.get("solution_image_filename"),
+                    default_prefix="solutions",
                 ),
                 "current_version": version,
                 "is_quant_comp": bool(row.get("is_quant_comp") or row.get("is_quantitative")),
@@ -510,11 +530,11 @@ def split_bank_tasks_and_twins(
     next_variant_id = 1
     for twin_tid in sorted(twin_meta_by_twin_id):
         tw = twin_meta_by_twin_id[twin_tid]
-        parent_id = int(tw["parent_task_id"])
+        parent_id = twin_parent_by_twin_id[twin_tid]
         # Resolve chained twin -> root primary item if any
         hops = 0
-        while parent_id in twin_meta_by_twin_id and hops < 10:
-            parent_id = int(twin_meta_by_twin_id[parent_id]["parent_task_id"])
+        while parent_id in twin_parent_by_twin_id and hops < 10:
+            parent_id = twin_parent_by_twin_id[parent_id]
             hops += 1
         if parent_id not in primary_ids:
             continue
@@ -558,7 +578,8 @@ def split_bank_tasks_and_twins(
                 "answer_key": answer_key,
                 "image_key": normalize_media_key(row.get("image_filename"), default_prefix="bank"),
                 "solution_image_key": normalize_media_key(
-                    row.get("solution_image_filename"), default_prefix="solutions"
+                    row.get("solution_filename") or row.get("solution_image_filename"),
+                    default_prefix="solutions",
                 ),
                 "ai_model": str(tw.get("ai_model")).strip() if tw.get("ai_model") else None,
                 "ai_check_status": ai_status,
@@ -822,9 +843,11 @@ def transform_collection_and_items(
         "title": title,
         "header_text": header,
         "pptx_font": pptx_font,
-        "title_image_key": normalize_media_key(row.get("title_image_filename"), default_prefix="collections"),
+        "title_image_key": normalize_media_key(
+            row.get("title_image") or row.get("title_image_filename"), default_prefix="collections"
+        ),
         "background_image_key": normalize_media_key(
-            row.get("background_image_filename"), default_prefix="collections"
+            row.get("background_image") or row.get("background_image_filename"), default_prefix="collections"
         ),
         "created_at": created_at,
         "updated_at": updated_at,
@@ -875,7 +898,11 @@ def transform_quiz_sessions(
         if quiz_id not in valid_quiz_ids or host_raw not in user_id_remap:
             continue
 
-        mode = str(row.get("mode") or "self_paced").strip().lower()
+        settings_val = safe_json(row.get("settings"), {})
+        if not isinstance(settings_val, dict):
+            settings_val = {}
+
+        mode = str(row.get("mode") or settings_val.get("mode") or "self_paced").strip().lower()
         if mode not in _VALID_QUIZ_MODES:
             mode = "self_paced"
         q_status = str(row.get("status") or "finished").strip().lower()
@@ -892,10 +919,6 @@ def transform_quiz_sessions(
                     q_status = "finished"
                 else:
                     active_pins_seen.add(pin_code)
-
-        settings_val = safe_json(row.get("settings"), {})
-        if not isinstance(settings_val, dict):
-            settings_val = {}
 
         created_at = parse_v1_timestamp(row.get("created_at"), fallback=now) or now
         out.append(

@@ -11,6 +11,7 @@ from fastapi import FastAPI, Response
 from fastapi.dependencies.models import Dependant
 
 from qazmath.core.config import Settings
+from qazmath.core.redis import InMemoryKVStore as RuntimeInMemoryKVStore
 from qazmath.core.redis import RateLimitDecision
 from qazmath.core.security import (
     DbSession,
@@ -24,6 +25,7 @@ from qazmath.core.security import (
 from qazmath.core.storage import ObjectStorage, validate_media_key
 from qazmath.db.models.enums import AdminRole
 from qazmath.db.models.identity import User
+from qazmath.db.session import normalize_asyncpg_url
 from qazmath.domains.identity.service import sanitize_next_path
 from qazmath.main import create_app
 
@@ -382,3 +384,52 @@ def test_all_app_routes_bind_db_session_with_function_scope() -> None:
 
     _walk_routes(app.routes)
     assert checked >= 20
+
+
+def test_normalize_asyncpg_url_handles_neon_sslmode_and_channel_binding() -> None:
+    clean, connect_args = normalize_asyncpg_url(
+        "postgresql://user:pass@ep-demo.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+    )
+    assert clean == "postgresql+asyncpg://user:pass@ep-demo.us-east-2.aws.neon.tech/neondb"
+    assert connect_args == {"ssl": "require"}
+
+    plain, plain_args = normalize_asyncpg_url(
+        "postgres://u:p@localhost:5432/db?sslmode=disable&application_name=v2"
+    )
+    assert plain == "postgresql+asyncpg://u:p@localhost:5432/db?application_name=v2"
+    assert plain_args == {"ssl": False}
+
+
+async def test_memory_kv_allowed_in_development_but_forbidden_in_production() -> None:
+    prod_cfg = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        environment="production",
+        database_url="postgresql+asyncpg://u:p@postgres:5432/qazmath_v2",
+        redis_url="memory://",
+        session_secret="a" * 64,
+        app_base_url="https://qazmath.duckdns.org",
+        google_client_id="cid",
+        google_client_secret="csec",
+    )
+    with pytest.raises(ValueError, match="memory://"):
+        prod_cfg.validate_for_startup()
+
+    dev_cfg = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        environment="development",
+        database_url="postgresql://u:p@ep-demo.neon.tech/neondb?sslmode=require",
+        redis_url="memory://",
+        session_secret="dev-secret-1234567890",
+    )
+    dev_cfg.validate_for_startup()
+
+    kv = RuntimeInMemoryKVStore()
+    assert await kv.ping() is True
+    await kv.set("k1", "v1", ex=60)
+    assert await kv.get("k1") == "v1"
+    assert await kv.getdel("k1") == "v1"
+    assert await kv.get("k1") is None
+    rl = await kv.check_rate_limit("rl:test", 1, 60)
+    assert rl.allowed is True
+    rl2 = await kv.check_rate_limit("rl:test", 1, 60)
+    assert rl2.allowed is False
