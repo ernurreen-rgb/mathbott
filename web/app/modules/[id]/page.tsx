@@ -184,9 +184,9 @@ export default function ModuleDetailPage() {
     <div className={`${styles.page} qmu-page relative min-h-screen overflow-x-clip pb-28 md:pb-12`}>
       <DesktopNav />
 
-      <main className="relative z-10 px-3 pb-8 pt-4 sm:px-6 sm:pt-5 md:ml-64 lg:px-10">
+      <main className="relative z-10 px-3 pb-8 pt-4 sm:px-6 sm:pt-5 md:ml-64 lg:px-8">
         <h1 className="sr-only">{module.name}</h1>
-        <div className="mx-auto w-full max-w-4xl space-y-4">
+        <div className="mx-auto w-full max-w-[984px] space-y-4">
           {module.description?.trim() && (
             <div
               className="rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold leading-snug bg-qmu-surface border-2 border-qmu-border text-qmu-fg-2"

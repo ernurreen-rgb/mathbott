@@ -127,7 +127,7 @@ function MiniProgressMarks({ lesson, status }: { lesson: LessonSummary; status: 
   const filled = totalMini > 0 && totalMini <= 6 ? doneMini : progress > 0 ? Math.ceil(progress * 4) : 0;
 
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-1.5">
+    <span className="mt-1.5 flex flex-wrap items-center gap-2">
       <span
         role="img"
         aria-label={t("journey.lessonProgressAria", { percent: Math.round(progress * 100) })}
@@ -137,7 +137,7 @@ function MiniProgressMarks({ lesson, status }: { lesson: LessonSummary; status: 
           <span
             key={idx}
             aria-hidden="true"
-            className="h-1.5 w-4 rounded-full"
+            className="h-[7px] w-[18px] rounded-full"
             style={{
               backgroundColor:
                 idx < filled
@@ -150,7 +150,7 @@ function MiniProgressMarks({ lesson, status }: { lesson: LessonSummary; status: 
         ))}
       </span>
       <span
-        className={`qmu-mono text-[11px] font-semibold ${(status === "locked") ? "text-qmu-warm" : "text-qmu-muted"}`}
+        className={`qmu-mono text-xs font-semibold ${(status === "locked") ? "text-qmu-warm" : "text-qmu-muted"}`}
       >
         {status === "locked"
           ? t("journey.mistakesFirst")
@@ -227,12 +227,12 @@ function LessonTrail({ lessons, activeLessonId, seed, voyage }: LessonTrailProps
               </span>
 
               <span
-                className={`${styles.card} qmu-tactile flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left transition-colors group-hover:border-qmu-brand ${(status === "active") ? "bg-qmu-brand-soft" : "bg-qmu-surface"} ${(status === "active") ? "shadow-qmu-brand" : "shadow-qmu-sm"}`}
+                className={`${styles.card} qmu-tactile flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 rounded-2xl px-3.5 py-2.5 sm:px-[18px] sm:py-[11px] text-left transition-colors group-hover:border-qmu-brand ${(status === "active") ? "bg-qmu-brand-soft" : "bg-qmu-surface"} ${(status === "active") ? "shadow-qmu-brand" : "shadow-qmu-sm"}`}
                 style={{ border: `2px solid ${status === "active" ? "var(--qmu-brand-line)" : "var(--qmu-border)"}` }}
               >
                 <span className="min-w-0 flex-1">
                   <span
-                    className={`block text-[13.5px] sm:text-[14.5px] font-bold leading-snug ${(status === "locked") ? "text-qmu-muted" : "text-qmu-fg"}`}
+                    className={`block text-[14.5px] sm:text-[16px] font-bold leading-snug ${(status === "locked") ? "text-qmu-muted" : "text-qmu-fg"}`}
                   >
                     <MathText text={title} />
                   </span>
@@ -240,7 +240,7 @@ function LessonTrail({ lessons, activeLessonId, seed, voyage }: LessonTrailProps
                 </span>
                 {status === "active" ? (
                   <span
-                    className="qmu-display shrink-0 rounded-xl px-2.5 py-1 text-xs font-extrabold bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
+                    className="qmu-display shrink-0 rounded-xl px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-[13px] font-extrabold bg-qmu-brand text-qmu-brand-fg shadow-qmu-brand-edge"
                   >
                     {t(progress > 0 ? "journey.continue" : "journey.start")}
                   </span>
@@ -248,14 +248,14 @@ function LessonTrail({ lessons, activeLessonId, seed, voyage }: LessonTrailProps
                   <span
                     className={`${
                       voyage?.finishedLessonId === lesson.id ? `${styles.justDone} ` : ""
-                    }flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-qmu-success-soft border-2 border-qmu-success-line text-qmu-success`}
+                    }flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-qmu-success-soft border-2 border-qmu-success-line text-qmu-success`}
                   >
-                    <Icon name="check" size={16} />
+                    <Icon name="check" size={18} />
                   </span>
                 ) : (
                   <Icon
                     name="chevronRight"
-                    size={18}
+                    size={20}
                     className="shrink-0 transition-transform group-hover:translate-x-0.5 text-qmu-muted"
                   />
                 )}
