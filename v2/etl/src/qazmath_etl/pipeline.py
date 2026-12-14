@@ -665,7 +665,9 @@ def run_migration(*, v1_dsn: str, v2_dsn: str, apply: bool = False) -> Migration
                         user_id=uid,
                         item_id=int(att["item_id"]),
                         context_type="exam",
-                        context_id=ea_id,
+                        # The review queue keys exam mistakes by exam (template), like the V2 exam
+                        # submit does, so retakes of one exam share a card instead of duplicating it.
+                        context_id=et_id,
                         is_correct=bool(att["is_correct"]),
                         created_at=completed_at,
                     )

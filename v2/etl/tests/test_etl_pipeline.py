@@ -174,6 +174,66 @@ class TestPureTransforms:
         assert {a["item_id"] for a in attempts} == {100, 200}
         assert all(a["context_type"] == "exam" for a in attempts)
 
+        # The shape V1 actually saves: `correct`, not `is_correct`; blank slots are skips
+        v1_row = {
+            "answers": json.dumps(
+                {
+                    "601": {
+                        "answer": "B",
+                        "correct": True,
+                        "score": 1,
+                        "max_score": 1,
+                        "correct_answer": "B",
+                    },
+                    "602": {
+                        "answer": "",
+                        "correct": False,
+                        "score": 0,
+                        "max_score": 1,
+                        "correct_answer": None,
+                    },
+                    "603": {"answer": '["", " "]', "correct": False, "score": 0, "max_score": 2},
+                    "604": {"answer": '["A", ""]', "correct": False, "score": 1, "max_score": 2},
+                    "605": {
+                        "answer": "7",
+                        "correct": False,
+                        "score": 0,
+                        "max_score": 1,
+                        "correct_answer": "8",
+                    },
+                    "606": "   ",
+                }
+            ),
+            "completed_at": "2026-04-02T10:00:00Z",
+        }
+        v1_attempts = unpack_trial_test_result_to_attempts(
+            v1_row,
+            user_id=10,
+            exam_attempt_id=89,
+            slot_to_item_id={601: 100, 602: 200, 603: 300, 604: 400, 605: 500, 606: 600},
+        )
+        by_item = {a["item_id"]: a for a in v1_attempts}
+        assert set(by_item) == {100, 400, 500}
+        assert by_item[100]["is_correct"] is True
+        assert by_item[400]["is_correct"] is False and by_item[400]["score"] == 1
+        assert by_item[500]["is_correct"] is False
+
+        # List format: unanswered entries are skipped; no flag means full score is required
+        list_attempts = unpack_trial_test_result_to_attempts(
+            {
+                "answers": [
+                    {"task_id": 701, "answer": "C", "score": 2, "max_score": 2},
+                    {"task_id": 702, "answer": None, "is_correct": False},
+                    {"task_id": 703, "answer": "D", "score": 1, "max_score": 2},
+                ],
+                "completed_at": "2026-04-03T10:00:00Z",
+            },
+            user_id=10,
+            exam_attempt_id=90,
+            slot_to_item_id={701: 100, 702: 200, 703: 300},
+        )
+        assert [(a["item_id"], a["is_correct"]) for a in list_attempts] == [(100, True), (300, False)]
+
         col, items = transform_collection_and_items(
             {"id": 5, "user_id": 10, "title": "Worksheet 1", "task_ids": [101, 100, 999, "bad"]},
             user_id_remap={10: 10},
@@ -451,6 +511,14 @@ def test_live_postgres_v1_to_v2_roundtrip_and_double_run_idempotency() -> None:
                     1, 1, 1, 0, 1, 0,
                     '{"50":{"answer":"9","is_correct":false,"score":0,"max_score":1}}',
                     '2026-03-02 12:00:00'
+                ), (
+                    2, 1, 1, 0, 1, 0,
+                    '{"50":{"answer":"8","correct":false,"score":0,"max_score":1,"correct_answer":"5"}}',
+                    '2026-03-03 12:00:00'
+                ), (
+                    3, 1, 1, 0, 1, 0,
+                    '{"50":{"answer":"","correct":false,"score":0,"max_score":1,"correct_answer":null}}',
+                    '2026-03-04 12:00:00'
                 );
                 INSERT INTO quizzes (id, title, created_by, grade) VALUES (1, 'Quick Quiz', 1, 10);
                 INSERT INTO quiz_questions (id, quiz_id, question_text, question_type, correct_answer)
@@ -479,7 +547,18 @@ def test_live_postgres_v1_to_v2_roundtrip_and_double_run_idempotency() -> None:
         ver = verify_migration(v1_dsn=v1_dsn, v2_dsn=v2_dsn)
         assert ver.ok, f"Verification failed: {ver.to_dict()}"
 
-        # 6. Sanitized legacy V1 media key maps back cleanly for media-sync
+        # 6. Exam retakes share one review card keyed by the exam; a blank answer is no attempt
+        with psycopg.connect(v2_dsn) as v2:
+            exam_attempt_rows = v2.execute(
+                "SELECT context_id FROM attempts WHERE context_type = 'exam' ORDER BY context_id"
+            ).fetchall()
+            assert [r[0] for r in exam_attempt_rows] == [1, 2]
+            exam_review_rows = v2.execute(
+                "SELECT source_ref_id, status FROM review_queue WHERE source_context = 'exam'"
+            ).fetchall()
+            assert exam_review_rows == [(1, "pending")]
+
+        # 7. Sanitized legacy V1 media key maps back cleanly for media-sync
         expected_v2_key = normalize_media_key("bank/12/solution (1).jpg?v=2", default_prefix="bank")
         assert expected_v2_key is not None
         key_map = collect_v1_to_v2_media_key_map(v1_dsn)

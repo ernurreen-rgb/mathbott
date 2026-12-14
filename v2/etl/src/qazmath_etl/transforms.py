@@ -589,6 +589,50 @@ def split_bank_tasks_and_twins(
 # ---------------------------------------------------------------------------
 
 
+def _is_answered_v1_value(value: Any) -> bool:
+    """Mirror V1 `_has_meaningful_trial_answer`: blanks and all-blank multi-part answers are skips."""
+    if value is None:
+        return False
+    if isinstance(value, list):
+        return any(part is not None and str(part).strip() != "" for part in value)
+    text = str(value).strip()
+    if not text:
+        return False
+    if text.startswith("["):
+        try:
+            parsed = json.loads(text)
+        except (TypeError, ValueError):
+            return True
+        if isinstance(parsed, list):
+            return any(part is not None and str(part).strip() != "" for part in parsed)
+    return True
+
+
+def _v1_decimal(value: Any, default: Decimal) -> Decimal:
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        return Decimal(str(value))
+    except (ArithmeticError, ValueError):
+        return default
+
+
+def _grade_v1_answer_entry(entry: dict[str, Any]) -> tuple[bool, Decimal, Decimal]:
+    """Return (is_correct, score, max_score) for one graded V1 answer entry.
+
+    V1 saves `correct` (routes/trial_tests.py); `is_correct` is accepted for older exports.
+    Without either flag the entry counts as correct only when it earned the full score.
+    """
+    max_score = _v1_decimal(entry.get("max_score"), Decimal("1"))
+    flag = entry.get("is_correct", entry.get("correct"))
+    if flag is None:
+        score = _v1_decimal(entry.get("score"), Decimal("0"))
+        return (max_score > 0 and score >= max_score), score, max_score
+    is_correct = bool(flag)
+    score = _v1_decimal(entry.get("score"), Decimal("1") if is_correct else Decimal("0"))
+    return is_correct, score, max_score
+
+
 def unpack_trial_test_result_to_attempts(
     result_row: dict[str, Any],
     *,
@@ -596,76 +640,66 @@ def unpack_trial_test_result_to_attempts(
     exam_attempt_id: int,
     slot_to_item_id: dict[int, int | None],
 ) -> list[dict[str, Any]]:
-    """Unpack V1 `trial_test_results.answers` JSON blob into per-question V2 `attempts` rows."""
+    """Unpack V1 `trial_test_results.answers` JSON blob into per-question V2 `attempts` rows.
+
+    Like the V2 exam submit, only questions the student actually answered become attempts:
+    a blank slot is a skip, not a mistake, so it never reaches mastery or the review queue.
+    """
     raw_answers = safe_json(result_row.get("answers"), {})
     completed_at = parse_v1_timestamp(result_row.get("completed_at"), fallback=datetime.now(UTC))
     rows: list[dict[str, Any]] = []
 
+    def _row(
+        item_id: int | None, submitted: Any, slot_id: int | None, graded: tuple[bool, Decimal, Decimal]
+    ) -> None:
+        is_correct, score, max_score = graded
+        rows.append(
+            {
+                "user_id": user_id,
+                "item_id": item_id,
+                "variant_id": None,
+                "context_type": "exam",
+                "context_id": exam_attempt_id,
+                "participant_id": None,
+                "submitted_answer": {"value": submitted, "slot_id": slot_id},
+                "is_correct": is_correct,
+                "score": score,
+                "max_score": max_score,
+                "duration_ms": None,
+                "created_at": completed_at,
+            }
+        )
+
     if isinstance(raw_answers, dict):
-        # Format A: {"<slot_id>": {"answer": ..., "is_correct": ..., "score": ..., "max_score": ...}}
-        # or {"<trial_test_task_id>": "B"}
+        # Format A (what V1 saves): {"<trial_test_task_id>": {"answer": ..., "correct": ...,
+        # "score": ..., "max_score": ..., "correct_answer": ..., "task": {...}}}
+        # or a bare {"<trial_test_task_id>": "B"} with no grading.
         for key, val in raw_answers.items():
             try:
                 slot_id = int(str(key))
             except ValueError:
                 continue
-            item_id = slot_to_item_id.get(slot_id)
             if isinstance(val, dict):
                 submitted = val.get("answer", val.get("user_answer", ""))
-                is_correct = bool(val.get("is_correct", False))
-                score = Decimal(str(val.get("score", 1 if is_correct else 0)))
-                max_score = Decimal(str(val.get("max_score", 1)))
+                graded = _grade_v1_answer_entry(val)
             else:
                 submitted = val
-                is_correct = False
-                score = Decimal("0")
-                max_score = Decimal("1")
-            rows.append(
-                {
-                    "user_id": user_id,
-                    "item_id": item_id,
-                    "variant_id": None,
-                    "context_type": "exam",
-                    "context_id": exam_attempt_id,
-                    "participant_id": None,
-                    "submitted_answer": {"value": submitted, "slot_id": slot_id},
-                    "is_correct": is_correct,
-                    "score": score,
-                    "max_score": max_score,
-                    "duration_ms": None,
-                    "created_at": completed_at,
-                }
-            )
+                graded = (False, Decimal("0"), Decimal("1"))
+            if not _is_answered_v1_value(submitted):
+                continue
+            _row(slot_to_item_id.get(slot_id), submitted, slot_id, graded)
     elif isinstance(raw_answers, list):
         # Format B: [{"task_id": 12, "answer": "A", "is_correct": true, "score": 2, "max_score": 2}]
         for entry in raw_answers:
             if not isinstance(entry, dict):
                 continue
+            submitted = entry.get("answer", entry.get("user_answer", ""))
+            if not _is_answered_v1_value(submitted):
+                continue
             slot_raw = entry.get("task_id") or entry.get("trial_test_task_id")
             entry_slot_id: int | None = int(slot_raw) if slot_raw is not None else None
             item_id = slot_to_item_id.get(entry_slot_id) if entry_slot_id is not None else None
-            is_correct = bool(entry.get("is_correct", False))
-            score = Decimal(str(entry.get("score", 1 if is_correct else 0)))
-            max_score = Decimal(str(entry.get("max_score", 1)))
-            rows.append(
-                {
-                    "user_id": user_id,
-                    "item_id": item_id,
-                    "variant_id": None,
-                    "context_type": "exam",
-                    "context_id": exam_attempt_id,
-                    "participant_id": None,
-                    "submitted_answer": {
-                        "value": entry.get("answer", entry.get("user_answer", "")),
-                        "slot_id": entry_slot_id,
-                    },
-                    "is_correct": is_correct,
-                    "score": score,
-                    "max_score": max_score,
-                    "duration_ms": None,
-                    "created_at": completed_at,
-                }
-            )
+            _row(item_id, submitted, entry_slot_id, _grade_v1_answer_entry(entry))
     return rows
 
 
