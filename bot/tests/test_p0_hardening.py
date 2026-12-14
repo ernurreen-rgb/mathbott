@@ -113,11 +113,11 @@ class P0MathEngineHardeningTests(unittest.TestCase):
         self.assertEqual(canonicalize_algebraic_expression(r"2\frac{\sqrt{3}}{2}"), canonicalize_algebraic_expression(r"\sqrt{3}"))
 
     def test_latin_words_and_units_are_never_matched_as_anagrams(self):
+        # Two- and three-letter runs are products of variables (see the test below), so only
+        # words of four or more letters are protected from anagram matches.
         for key, answer in [
-            ("ten", "net"),
-            ("cat", "act"),
-            ("dog", "god"),
             ("east", "seat"),
+            ("wolf", "flow"),
             ("2 + east", "2 + seat"),
             ("5mm", "5m^2"),
             ("10cm", "10mc"),
@@ -131,6 +131,25 @@ class P0MathEngineHardeningTests(unittest.TestCase):
         self.assertTrue(is_task_answer_correct(self._input("xy"), "yx"))
         self.assertTrue(is_task_answer_correct(self._input("2ab"), "2ba"))
         self.assertEqual(canonicalize_algebraic_expression("(2x^2 - 2xy)/(xy - x^2)"), "-2")
+
+    def test_letter_products_match_in_any_order(self):
+        # Regression: 066e545 graded these correct answers as wrong.
+        for key, answer in [
+            ("abc", "cab"),
+            ("abc", "bca"),
+            ("abc", "a*b*c"),
+            ("xyz", "zyx"),
+            ("abh", "hba"),
+            ("ah/2", "ha/2"),
+            (r"\frac{ah}{2}", r"\frac{ha}{2}"),
+            ("pa", "ap"),
+        ]:
+            self.assertTrue(is_task_answer_correct(self._input(key), answer), f"{answer!r} must match {key!r}")
+
+        # Unit abbreviations right after a number are still units, not variables.
+        self.assertTrue(is_task_answer_correct(self._input("5 ha"), "5ha"))
+        self.assertFalse(is_task_answer_correct(self._input("5ha"), "5ah"))
+        self.assertFalse(is_task_answer_correct(self._input("abc"), "abd"))
 
     def test_exponent_precheck_blocks_huge_allocation_fast(self):
         started = time.perf_counter()

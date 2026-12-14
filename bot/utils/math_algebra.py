@@ -13,7 +13,9 @@ _MAX_RADICAL_TRIAL_DIVISOR = 10_000
 _MAX_RADICAL_PRIME_FACTORS = 4
 _MIXED_WHOLE_RE = re.compile(r"(?<![A-Za-z0-9_.,^])(\d+)\s*$")
 _POSITIVE_INT_RE = re.compile(r"^\d+$")
-_BARE_WORD_RE = re.compile(r"^[A-Za-z]{3,}$")
+# A bare run of four or more Latin letters is read as a word ("east" must not match "seat").
+# Two or three letters stay a product of variables, so "abc" matches "cab" and "xyz" matches "zyx".
+_BARE_WORD_RE = re.compile(r"^[A-Za-z]{4,}$")
 
 
 def looks_like_comma_collection(value: str) -> bool:
@@ -135,11 +137,17 @@ def _replace_superscripts(value: str) -> str:
 
 
 _RESERVED_MATH_WORDS = {
-    "abs", "and", "arccos", "arcctg", "arcsin", "arctan", "arctg", "cbrt", "cl", "cm", "cos",
-    "cosh", "cot", "csc", "ctg", "deg", "det", "dl", "dm", "exp", "false", "gcd", "ha", "hr",
-    "hz", "inf", "infty", "kg", "km", "kw", "lcm", "lg", "lim", "ln", "log", "max", "mg", "min",
-    "mixfrac", "ml", "mm", "mod", "mw", "nan", "no", "none", "not", "null", "or", "pa", "root",
+    "abs", "and", "arccos", "arcctg", "arcsin", "arctan", "arctg", "cbrt", "cos",
+    "cosh", "cot", "csc", "ctg", "deg", "det", "exp", "false", "gcd",
+    "inf", "infty", "lcm", "lg", "lim", "ln", "log", "max", "min",
+    "mixfrac", "mod", "nan", "no", "none", "not", "null", "or", "root",
     "sec", "sin", "sinh", "sqrt", "tan", "tanh", "tg", "true", "yes",
+}
+
+# Unit abbreviations count as units only right after a number ("10cm", "5 ha"). Anywhere else they
+# are products of single-letter variables, so "ha/2" (a triangle's area) still equals "ah/2".
+_UNIT_WORDS = {
+    "cl", "cm", "dl", "dm", "ha", "hr", "hz", "kg", "km", "kw", "mg", "ml", "mm", "mw", "pa",
 }
 
 
@@ -156,12 +164,14 @@ def _tokenize_with_implicit_multiplication(value: str) -> Optional[str]:
         if name:
             token = name.group(0)
             lowered = token.lower()
+            is_unit = lowered in _UNIT_WORDS and bool(tokens) and tokens[-1][0] == "number"
             if (
                 len(token) >= 2
                 and len(token) <= 3
                 and token.isalpha()
                 and lowered not in _ALLOWED_LONG_NAMES
                 and lowered not in _RESERVED_MATH_WORDS
+                and not is_unit
             ):
                 for ch in token:
                     tokens.append(("name", ch))
