@@ -28,6 +28,10 @@ export default function ExamSimulatorPage() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [draftStatus, setDraftStatus] = useState<"idle" | "saving" | "saved">("idle");
   const hydratedRef = useRef(false);
+  const dirtyRef = useRef(false);
+  const submittingRef = useRef(false);
+  const draftTimerRef = useRef<number | null>(null);
+  const draftAbortRef = useRef<AbortController | null>(null);
   const attemptIdRef = useRef<string>("");
 
   useEffect(() => {
@@ -60,22 +64,54 @@ export default function ExamSimulatorPage() {
     }
   }, [examQuery.data]);
 
-  // Debounced autosave draft when signed in
+  // Debounced autosave draft ONLY after user edits (never on initial page load or after submit)
   useEffect(() => {
-    if (!user || !hydratedRef.current || !examQuery.data) return;
+    if (!user || !hydratedRef.current || !dirtyRef.current || submittingRef.current || !examQuery.data) {
+      return;
+    }
+    const hasAnyAnswer = Object.values(answers).some(isAnswered);
+    if (!hasAnyAnswer && !examQuery.data.draft) {
+      return;
+    }
+
     setDraftStatus("saving");
     const timer = window.setTimeout(async () => {
-      const { error } = await apiClient.PUT("/api/v2/exams/{exam_id}/draft", {
-        params: { path: { exam_id: examId } },
-        body: { answers, current_index: currentIdx },
-      });
-      if (!error) setDraftStatus("saved");
+      if (submittingRef.current) return;
+      draftAbortRef.current?.abort();
+      const controller = new AbortController();
+      draftAbortRef.current = controller;
+      try {
+        const { error } = await apiClient.PUT("/api/v2/exams/{exam_id}/draft", {
+          params: { path: { exam_id: examId } },
+          body: { answers, current_index: currentIdx },
+          signal: controller.signal,
+        });
+        if (!error && !submittingRef.current) {
+          setDraftStatus("saved");
+        }
+      } catch {
+        // Ignore aborted autosave when user submits immediately
+      }
     }, 900);
-    return () => window.clearTimeout(timer);
+    draftTimerRef.current = timer;
+    return () => {
+      window.clearTimeout(timer);
+      if (draftTimerRef.current === timer) {
+        draftTimerRef.current = null;
+      }
+    };
   }, [answers, currentIdx, examId, user, examQuery.data]);
 
   const submitMutation = useMutation({
     mutationFn: async () => {
+      // Cancel pending/in-flight autosave so a stale draft PUT can never recreate the draft after submit
+      submittingRef.current = true;
+      if (draftTimerRef.current !== null) {
+        window.clearTimeout(draftTimerRef.current);
+        draftTimerRef.current = null;
+      }
+      draftAbortRef.current?.abort();
+
       const { data, error } = await apiClient.POST("/api/v2/exams/{exam_id}/submit", {
         params: { path: { exam_id: examId } },
         body: {
@@ -83,7 +119,10 @@ export default function ExamSimulatorPage() {
           attempt_id: attemptIdRef.current || undefined,
         },
       });
-      if (error || !data) throw new Error("Failed to submit exam");
+      if (error || !data) {
+        submittingRef.current = false;
+        throw new Error("Failed to submit exam");
+      }
       return data;
     },
     onSuccess: async (res) => {
@@ -195,12 +234,13 @@ export default function ExamSimulatorPage() {
       <ItemPromptCard
         prompt={slot.prompt}
         value={answers[String(slot.slot_id)] ?? ""}
-        onChange={(nextVal) =>
+        onChange={(nextVal) => {
+          dirtyRef.current = true;
           setAnswers((prev) => ({
             ...prev,
             [String(slot.slot_id)]: nextVal,
-          }))
-        }
+          }));
+        }}
         reportSurface="exam"
         contextRefId={slot.slot_id}
         badge={`#${slot.position} · ${slot.max_score} ${t.common.pointsShort}`}

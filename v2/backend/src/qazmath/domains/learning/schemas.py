@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from qazmath.core.limits import validate_submitted_answer
 from qazmath.db.models.enums import AnswerMode, AttemptContext, DifficultyLevel, ItemKind, ReviewStatus
 
 
@@ -85,6 +86,11 @@ class ReviewSubmitRequest(BaseModel):
     submitted_answer: Any
     variant_id: int | None = None
     duration_ms: int | None = Field(default=None, ge=0, le=3_600_000)
+
+    @field_validator("submitted_answer")
+    @classmethod
+    def _validate_answer(cls, value: Any) -> Any:
+        return validate_submitted_answer(value)
 
 
 class ReviewSubmitResponse(BaseModel):

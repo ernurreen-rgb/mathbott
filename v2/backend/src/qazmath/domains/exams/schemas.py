@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from qazmath.core.limits import validate_exam_answers_map
 from qazmath.domains.learning.schemas import PublicItemView
 
 
@@ -64,10 +65,20 @@ class SaveExamDraftRequest(BaseModel):
     answers: dict[str, Any] = Field(default_factory=dict)
     current_index: int = Field(default=0, ge=0)
 
+    @field_validator("answers")
+    @classmethod
+    def _validate_answers(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return validate_exam_answers_map(value)
+
 
 class SubmitExamRequest(BaseModel):
     answers: dict[str, Any] = Field(default_factory=dict)
     attempt_id: str | None = Field(default=None, min_length=1, max_length=128)
+
+    @field_validator("answers")
+    @classmethod
+    def _validate_answers(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return validate_exam_answers_map(value)
 
 
 class GradedExamSlotView(BaseModel):

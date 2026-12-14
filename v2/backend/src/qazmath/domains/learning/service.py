@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -15,7 +16,7 @@ from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.announcements import Announcement, AnnouncementDismissal
 from qazmath.db.models.bank import Item, ItemTopic, ItemVariant, Topic
 from qazmath.db.models.curriculum import UserItemCompletion
-from qazmath.db.models.enums import AttemptContext, ReviewStatus
+from qazmath.db.models.enums import AnswerMode, AttemptContext, ItemStatus, ReviewStatus
 from qazmath.db.models.exams import ExamAttempt
 from qazmath.db.models.identity import User
 from qazmath.db.models.learning import Attempt, ItemReport, ReviewQueue, UserTopicMastery
@@ -55,7 +56,8 @@ def build_public_item_view(
     src_payload = variant.payload if variant is not None else item.payload
     raw_options = src_payload.get("options") if isinstance(src_payload, dict) else []
     options: list[OptionView] = []
-    if isinstance(raw_options, list):
+    # Never leak choice option texts (including the correct answer) over the wire in WRITTEN mode
+    if item.answer_mode == AnswerMode.CHOICES and isinstance(raw_options, list):
         for opt in raw_options:
             if isinstance(opt, dict) and opt.get("label"):
                 options.append(OptionView(label=str(opt["label"]), text=str(opt.get("text") or "")))
@@ -304,6 +306,7 @@ async def record_attempt(
     max_score: Decimal,
     duration_ms: int | None = None,
     participant_id: int | None = None,
+    review_source_ref_id: int | None = None,
     now: datetime | None = None,
 ) -> Attempt:
     """Append an attempt, update Student Mastery Map, and enqueue mistakes into FSRS review queue."""
@@ -338,7 +341,7 @@ async def record_attempt(
                 user_id=user.id,
                 item_id=item_id,
                 source_context=context_type,
-                source_ref_id=context_id,
+                source_ref_id=review_source_ref_id if review_source_ref_id is not None else context_id,
                 now=ts,
             )
 
@@ -351,24 +354,42 @@ def advance_fsrs_schedule(
     current_repetitions: int,
     is_correct: bool,
     now: datetime,
+    last_reviewed_at: datetime | None = None,
 ) -> tuple[ReviewStatus, float, int, datetime | None]:
-    """Deterministic FSRS spaced-repetition progression for mistake review."""
+    """FSRS-4.5-based stability and retrievability scheduler (`R(t, S) = (1 + t / (9 * S))^-1`).
+
+    Stability genuinely drives both recall probability and next interval (target retention R = 0.90).
+    """
+    base_s = max(0.5, float(current_stability or 1.0))
+
     if not is_correct:
-        return (ReviewStatus.WEAK, 1.0, 0, now + timedelta(hours=12))
+        # Post-lapse stability contraction: retains partial memory trace instead of static constant
+        post_lapse_s = max(0.5, round(base_s * 0.25, 2))
+        return (ReviewStatus.WEAK, post_lapse_s, 0, now + timedelta(hours=12))
 
     next_reps = current_repetitions + 1
-    if next_reps == 1:
-        next_stab = 1.0
-        return (ReviewStatus.SCHEDULED, next_stab, next_reps, now + timedelta(days=1))
-    if next_reps == 2:
-        next_stab = 3.0
-        return (ReviewStatus.SCHEDULED, next_stab, next_reps, now + timedelta(days=3))
-    if next_reps == 3:
-        next_stab = 7.0
-        return (ReviewStatus.SCHEDULED, next_stab, next_reps, now + timedelta(days=7))
+    if current_repetitions == 0:
+        # First successful recall after a mistake initializes stability based on prior trace
+        next_s = max(1.0, round(base_s * 1.5, 2))
+    else:
+        elapsed_days = (
+            max(0.1, (now - last_reviewed_at).total_seconds() / 86400.0)
+            if last_reviewed_at is not None
+            else base_s
+        )
+        # FSRS forgetting curve: R(t, S) = (1 + t / (9 * S)) ^ -1
+        retrievability = 1.0 / (1.0 + elapsed_days / (9.0 * base_s))
+        # FSRS stability increase after recall (harder recall -> bigger gain; early review -> smaller gain)
+        stability_factor = 1.0 + 1.8 * (base_s**-0.15) * (math.exp((1.0 - retrievability) * 1.6) - 1.0)
+        # Ensure meaningful forward progress even on immediate practice, bounded at 60 days
+        next_s = min(60.0, max(round(base_s + 1.0, 2), round(base_s * stability_factor, 2)))
 
-    next_stab = min(60.0, max(14.0, round(current_stability * 2.2, 2)))
-    return (ReviewStatus.RESOLVED, next_stab, next_reps, None)
+    if next_reps >= 4 or (next_reps >= 3 and next_s >= 14.0):
+        return (ReviewStatus.RESOLVED, next_s, next_reps, None)
+
+    # At target retention R = 0.90, exact FSRS interval is t = S * (1/0.9 - 1) * 9 = S days
+    interval_days = max(1.0, next_s)
+    return (ReviewStatus.SCHEDULED, next_s, next_reps, now + timedelta(days=interval_days))
 
 
 async def pick_variant_for_review(
@@ -399,10 +420,16 @@ async def pick_variant_for_review(
 
 async def get_due_reviews_count(db: AsyncSession, user_id: int, *, now: datetime | None = None) -> int:
     ts = now or datetime.now(UTC)
-    stmt = select(func.count(ReviewQueue.id)).where(
-        ReviewQueue.user_id == user_id,
-        ReviewQueue.status.in_([ReviewStatus.PENDING, ReviewStatus.WEAK, ReviewStatus.SCHEDULED]),
-        or_(ReviewQueue.next_review_at.is_(None), ReviewQueue.next_review_at <= ts),
+    stmt = (
+        select(func.count(ReviewQueue.id))
+        .join(Item, Item.id == ReviewQueue.item_id)
+        .where(
+            ReviewQueue.user_id == user_id,
+            ReviewQueue.status.in_([ReviewStatus.PENDING, ReviewStatus.WEAK, ReviewStatus.SCHEDULED]),
+            or_(ReviewQueue.next_review_at.is_(None), ReviewQueue.next_review_at <= ts),
+            Item.deleted_at.is_(None),
+            Item.status == ItemStatus.PUBLISHED,
+        )
     )
     return int((await db.execute(stmt)).scalar_one() or 0)
 
@@ -475,9 +502,15 @@ async def get_review_queue(
     now = datetime.now(UTC)
     active_statuses = [ReviewStatus.PENDING, ReviewStatus.WEAK, ReviewStatus.SCHEDULED]
 
-    total_active_stmt = select(func.count(ReviewQueue.id)).where(
-        ReviewQueue.user_id == user_id,
-        ReviewQueue.status.in_(active_statuses),
+    total_active_stmt = (
+        select(func.count(ReviewQueue.id))
+        .join(Item, Item.id == ReviewQueue.item_id)
+        .where(
+            ReviewQueue.user_id == user_id,
+            ReviewQueue.status.in_(active_statuses),
+            Item.deleted_at.is_(None),
+            Item.status == ItemStatus.PUBLISHED,
+        )
     )
     total_active = int((await db.execute(total_active_stmt)).scalar_one() or 0)
     due_count = await get_due_reviews_count(db, user_id, now=now)
@@ -489,6 +522,7 @@ async def get_review_queue(
             ReviewQueue.user_id == user_id,
             ReviewQueue.status.in_(active_statuses),
             Item.deleted_at.is_(None),
+            Item.status == ItemStatus.PUBLISHED,
         )
     )
     if source_context is not None:
@@ -544,7 +578,12 @@ async def submit_review_answer(
     stmt = (
         select(ReviewQueue, Item)
         .join(Item, Item.id == ReviewQueue.item_id)
-        .where(ReviewQueue.id == queue_id, ReviewQueue.user_id == user.id)
+        .where(
+            ReviewQueue.id == queue_id,
+            ReviewQueue.user_id == user.id,
+            Item.deleted_at.is_(None),
+            Item.status == ItemStatus.PUBLISHED,
+        )
     )
     row = (await db.execute(stmt)).first()
     if row is None:
@@ -585,6 +624,7 @@ async def submit_review_answer(
         current_repetitions=rq.repetitions,
         is_correct=graded.is_correct,
         now=now,
+        last_reviewed_at=rq.updated_at,
     )
     rq.status = new_status
     rq.stability_days = new_stab

@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from qazmath.core.limits import rate_limit_dependency
 from qazmath.core.security import get_current_user_optional, get_db_session
 from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.identity import User
@@ -68,7 +69,11 @@ async def get_lesson(
     return detail
 
 
-@router.post("/api/v2/lesson-items/{lesson_item_id}/check", response_model=LessonCheckResponse)
+@router.post(
+    "/api/v2/lesson-items/{lesson_item_id}/check",
+    response_model=LessonCheckResponse,
+    dependencies=[Depends(rate_limit_dependency(bucket="lesson_check", auth_limit=60, anon_limit=20))],
+)
 async def check_lesson_item(
     lesson_item_id: int,
     body: LessonCheckRequest,

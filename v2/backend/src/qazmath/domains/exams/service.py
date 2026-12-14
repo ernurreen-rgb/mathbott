@@ -8,11 +8,13 @@ from typing import Any
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from qazmath.core.limits import has_submitted_answer
 from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.bank import Item
-from qazmath.db.models.enums import AttemptContext
+from qazmath.db.models.enums import AttemptContext, ItemStatus
 from qazmath.db.models.exams import ExamAttempt, ExamDraft, ExamFolder, ExamSlot, ExamTemplate
 from qazmath.db.models.identity import User
 from qazmath.domains.exams.schemas import (
@@ -72,10 +74,12 @@ async def list_exam_catalog(db: AsyncSession, *, user_id: int | None) -> ExamCat
         cnt_rows = (
             await db.execute(
                 select(ExamSlot.exam_template_id, func.count(ExamSlot.id))
+                .join(Item, Item.id == ExamSlot.item_id)
                 .where(
                     ExamSlot.exam_template_id.in_(t_ids),
                     ExamSlot.deleted_at.is_(None),
-                    ExamSlot.item_id.is_not(None),
+                    Item.deleted_at.is_(None),
+                    Item.status == ItemStatus.PUBLISHED,
                 )
                 .group_by(ExamSlot.exam_template_id)
             )
@@ -169,6 +173,7 @@ async def get_exam_detail(
                 ExamSlot.exam_template_id == exam_id,
                 ExamSlot.deleted_at.is_(None),
                 Item.deleted_at.is_(None),
+                Item.status == ItemStatus.PUBLISHED,
             )
             .order_by(ExamSlot.sort_order.asc(), ExamSlot.id.asc())
         )
@@ -239,6 +244,17 @@ async def save_exam_draft(
         return None
 
     now = datetime.now(UTC)
+    has_any_answer = any(has_submitted_answer(val) for val in answers.values())
+    if not has_any_answer:
+        # Never persist an empty draft that would mark an unopened exam as "Resume"
+        await db.execute(
+            delete(ExamDraft).where(
+                ExamDraft.user_id == user_id,
+                ExamDraft.exam_template_id == exam_id,
+            )
+        )
+        return ExamDraftView(exam_id=exam_id, answers={}, current_index=current_index, updated_at=now)
+
     stmt = (
         pg_insert(ExamDraft)
         .values(
@@ -323,6 +339,7 @@ async def submit_exam(
                 ExamSlot.exam_template_id == exam_id,
                 ExamSlot.deleted_at.is_(None),
                 Item.deleted_at.is_(None),
+                Item.status == ItemStatus.PUBLISHED,
             )
             .order_by(ExamSlot.sort_order.asc(), ExamSlot.id.asc())
         )
@@ -335,25 +352,28 @@ async def submit_exam(
     total_score = Decimal("0")
     total_max = Decimal("0")
     graded_views: list[GradedExamSlotView] = []
-    per_slot_records: list[tuple[Item, Any, bool, Decimal, Decimal]] = []
+    # Only slots where the student actually entered an answer go to attempts/mastery/review_queue
+    attempted_slot_records: list[tuple[Item, Any, bool, Decimal, Decimal]] = []
 
     for idx, (slot, item) in enumerate(rows, start=1):
         sub_val = answers.get(str(slot.id))
+        answered = has_submitted_answer(sub_val)
         graded = grade_answer(item_to_gradable(item), sub_val, mode=GradingMode.ENT_PARTIAL)
         total_score += graded.score
         total_max += graded.max_score
-        per_slot_records.append((item, sub_val, graded.is_correct, graded.score, graded.max_score))
+        if answered:
+            attempted_slot_records.append((item, sub_val, graded.is_correct, graded.score, graded.max_score))
         graded_views.append(
             GradedExamSlotView(
                 slot_id=slot.id,
                 position=idx,
                 item_id=item.id,
-                submitted_answer=sub_val,
+                submitted_answer=sub_val if answered else None,
                 expected_answer=_format_expected_answer(item),
                 is_correct=graded.is_correct,
                 score=float(graded.score),
                 max_score=float(graded.max_score),
-                reason=graded.reason,
+                reason=graded.reason if answered else "unanswered",
                 solution_image_url=storage.build_public_url(item.solution_image_key),
                 text=item.text,
                 topic_names=topics_map.get(item.id, []),
@@ -376,12 +396,30 @@ async def submit_exam(
         attempt_id=attempt_id,
         completed_at=now,
     )
-    db.add(exam_attempt)
-    await db.flush()
+    try:
+        # SAVEPOINT handles concurrent duplicate (user_id, attempt_id) cleanly without 500
+        async with db.begin_nested():
+            db.add(exam_attempt)
+            await db.flush()
+    except IntegrityError:
+        if attempt_id:
+            existing_concurrent = (
+                await db.execute(
+                    select(ExamAttempt).where(
+                        ExamAttempt.user_id == user.id,
+                        ExamAttempt.attempt_id == attempt_id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if existing_concurrent is not None:
+                return _attempt_to_result_response(existing_concurrent, exam_title=tmpl.title, user=user)
+        raise
+
     await db.refresh(exam_attempt)
 
-    # Record every graded question into unified `attempts`, Mastery Map, FSRS review queue & completions
-    for item, sub_val, is_ok, sc, mx in per_slot_records:
+    # Record ONLY actually answered slots in attempts, Mastery Map & FSRS review queue;
+    # use exam_id (template) as review_source_ref_id so retaking the same exam never duplicates queue rows.
+    for item, sub_val, is_ok, sc, mx in attempted_slot_records:
         await record_attempt(
             db,
             user=user,
@@ -389,6 +427,7 @@ async def submit_exam(
             variant_id=None,
             context_type=AttemptContext.EXAM,
             context_id=exam_attempt.id,
+            review_source_ref_id=exam_id,
             submitted_answer=sub_val,
             is_correct=is_ok,
             score=sc,

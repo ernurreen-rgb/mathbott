@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from qazmath.core.limits import rate_limit_dependency
 from qazmath.core.security import get_current_user_optional, get_db_session, require_authenticated_user
 from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.identity import User
@@ -81,7 +82,11 @@ async def get_exam(
     return detail
 
 
-@router.put("/api/v2/exams/{exam_id}/draft", response_model=ExamDraftView)
+@router.put(
+    "/api/v2/exams/{exam_id}/draft",
+    response_model=ExamDraftView,
+    dependencies=[Depends(rate_limit_dependency(bucket="exam_draft", auth_limit=90, anon_limit=10))],
+)
 async def put_exam_draft(
     exam_id: int,
     body: SaveExamDraftRequest,
@@ -100,7 +105,11 @@ async def put_exam_draft(
     return draft
 
 
-@router.post("/api/v2/exams/{exam_id}/submit", response_model=ExamResultResponse)
+@router.post(
+    "/api/v2/exams/{exam_id}/submit",
+    response_model=ExamResultResponse,
+    dependencies=[Depends(rate_limit_dependency(bucket="exam_submit", auth_limit=20, anon_limit=5))],
+)
 async def post_exam_submit(
     exam_id: int,
     body: SubmitExamRequest,

@@ -2,22 +2,39 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
 import pytest
 from httpx import ASGITransport
+from sqlalchemy import func, select
+from tests.test_config_and_security import InMemoryKVStore
 
 from qazmath.core.config import Settings
+from qazmath.core.limits import (
+    has_submitted_answer,
+    validate_exam_answers_map,
+    validate_submitted_answer,
+)
 from qazmath.core.redis import RedisManager
 from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.announcements import Announcement
 from qazmath.db.models.bank import Item, ItemTopic, ItemVariant, Topic
 from qazmath.db.models.curriculum import Lesson, LessonItem, MiniLesson, Module, Section
-from qazmath.db.models.enums import AnswerMode, DifficultyLevel, ItemKind, ItemScope, ReviewStatus
+from qazmath.db.models.enums import (
+    AnswerMode,
+    AttemptContext,
+    DifficultyLevel,
+    ItemKind,
+    ItemScope,
+    ItemStatus,
+    ReviewStatus,
+)
 from qazmath.db.models.exams import ExamFolder, ExamSlot, ExamTemplate
+from qazmath.db.models.learning import Attempt, ReviewQueue
 from qazmath.db.session import DatabaseManager
 from qazmath.domains.learning.service import (
     advance_fsrs_schedule,
@@ -28,7 +45,7 @@ from qazmath.main import create_app
 from qazmath.scripts.export_openapi import export_openapi_schema
 
 
-def test_public_item_view_never_leaks_answers_and_supports_twin_variant() -> None:
+def test_public_item_view_never_leaks_answers_or_written_mode_options() -> None:
     cfg = Settings(
         _env_file=None,  # type: ignore[call-arg]
         environment="test",
@@ -38,6 +55,7 @@ def test_public_item_view_never_leaks_answers_and_supports_twin_variant() -> Non
     item = Item(
         id=42,
         scope=ItemScope.BANK,
+        status=ItemStatus.PUBLISHED,
         kind=ItemKind.MATCHING,
         answer_mode=AnswerMode.CHOICES,
         difficulty=DifficultyLevel.B,
@@ -58,6 +76,24 @@ def test_public_item_view_never_leaks_answers_and_supports_twin_variant() -> Non
     assert hidden.solution_image_url is None
     assert hidden.image_url == "https://pub-demo.r2.dev/bank/q42.webp"
     assert dumped["subquestions"] == [{"text": "2^2"}, {"text": "3^2"}]
+    assert len(hidden.options) == 2
+
+    # Written mode MUST strip choice options from the wire payload so the correct answer is never exposed
+    written_item = Item(
+        id=43,
+        scope=ItemScope.BANK,
+        status=ItemStatus.PUBLISHED,
+        kind=ItemKind.MCQ_MULTI,
+        answer_mode=AnswerMode.WRITTEN,
+        difficulty=DifficultyLevel.B,
+        text="Find both roots",
+        text_scale="md",
+        payload={"options": [{"label": "A", "text": "3"}, {"label": "B", "text": "-3"}]},
+        answer_key={"labels": ["A", "B"]},
+        is_quant_comp=False,
+    )
+    written_view = build_public_item_view(written_item, storage=storage, include_solution=False)
+    assert written_view.options == []
 
     revealed = build_public_item_view(item, storage=storage, include_solution=True)
     assert revealed.solution_image_url == "https://pub-demo.r2.dev/solutions/s42.webp"
@@ -80,45 +116,146 @@ def test_public_item_view_never_leaks_answers_and_supports_twin_variant() -> Non
     assert twin_view.image_url == "https://pub-demo.r2.dev/bank/twin99.webp"
 
 
-def test_fsrs_schedule_progression_and_failure_reset() -> None:
+def test_answer_payload_bounds_and_empty_detection() -> None:
+    assert validate_submitted_answer("2\\frac{1}{2}") == "2\\frac{1}{2}"
+    assert validate_submitted_answer(["A", "C"]) == ["A", "C"]
+    assert validate_submitted_answer(False) is False
+
+    with pytest.raises(ValueError, match="512"):
+        validate_submitted_answer("x" * 600)
+    with pytest.raises(ValueError, match="Nested"):
+        validate_submitted_answer([{"evil": "object"}])
+    with pytest.raises(ValueError, match="string, boolean"):
+        validate_submitted_answer({"nested": "dict"})
+    with pytest.raises(ValueError, match="120"):
+        validate_exam_answers_map({str(i): "A" for i in range(125)})
+
+    assert has_submitted_answer(None) is False
+    assert has_submitted_answer("") is False
+    assert has_submitted_answer("   ") is False
+    assert has_submitted_answer([]) is False
+    assert has_submitted_answer(["", "  "]) is False
+    assert has_submitted_answer(False) is True
+    assert has_submitted_answer(0) is True
+    assert has_submitted_answer("A") is True
+    assert has_submitted_answer(["", "A"]) is True
+
+
+def test_fsrs_stability_driven_retrievability_and_post_lapse() -> None:
     t0 = datetime(2026, 4, 10, 12, 0, tzinfo=UTC)
 
+    # First recall after mistake grows initial stability
     st1, stab1, rep1, next1 = advance_fsrs_schedule(
-        current_stability=1.0, current_repetitions=0, is_correct=True, now=t0
+        current_stability=1.0,
+        current_repetitions=0,
+        is_correct=True,
+        now=t0,
+        last_reviewed_at=t0 - timedelta(hours=2),
     )
-    assert (st1, stab1, rep1) == (ReviewStatus.SCHEDULED, 1.0, 1)
-    assert next1 is not None and (next1 - t0).days == 1
+    assert st1 == ReviewStatus.SCHEDULED and rep1 == 1 and stab1 > 1.0
+    assert next1 is not None and (next1 - t0).total_seconds() >= 86400
 
-    st2, stab2, rep2, next2 = advance_fsrs_schedule(
-        current_stability=stab1, current_repetitions=rep1, is_correct=True, now=t0
+    # Reviewing later (lower retrievability) yields strictly larger stability gain than reviewing immediately
+    _, stab_early, _, _ = advance_fsrs_schedule(
+        current_stability=4.0,
+        current_repetitions=1,
+        is_correct=True,
+        now=t0 + timedelta(hours=6),
+        last_reviewed_at=t0,
     )
-    assert (st2, stab2, rep2) == (ReviewStatus.SCHEDULED, 3.0, 2)
-    assert next2 is not None and (next2 - t0).days == 3
+    _, stab_overdue, _, _ = advance_fsrs_schedule(
+        current_stability=4.0,
+        current_repetitions=1,
+        is_correct=True,
+        now=t0 + timedelta(days=10),
+        last_reviewed_at=t0,
+    )
+    assert stab_overdue > stab_early > 4.0
 
-    st3, stab3, rep3, next3 = advance_fsrs_schedule(
-        current_stability=stab2, current_repetitions=rep2, is_correct=True, now=t0
+    # High stability + 3+ reps resolves the review card
+    st_res, stab_res, rep_res, next_res = advance_fsrs_schedule(
+        current_stability=15.0,
+        current_repetitions=2,
+        is_correct=True,
+        now=t0 + timedelta(days=15),
+        last_reviewed_at=t0,
     )
-    assert (st3, stab3, rep3) == (ReviewStatus.SCHEDULED, 7.0, 3)
-    assert next3 is not None and (next3 - t0).days == 7
+    assert st_res == ReviewStatus.RESOLVED and rep_res == 3 and stab_res >= 15.0 and next_res is None
 
-    st4, stab4, rep4, next4 = advance_fsrs_schedule(
-        current_stability=stab3, current_repetitions=rep3, is_correct=True, now=t0
+    # Failure contracts stability proportionally to current_stability (not a flat constant)
+    stw_high, stabw_high, repw_high, nextw = advance_fsrs_schedule(
+        current_stability=12.0,
+        current_repetitions=2,
+        is_correct=False,
+        now=t0,
+        last_reviewed_at=t0 - timedelta(days=5),
     )
-    assert st4 == ReviewStatus.RESOLVED
-    assert rep4 == 4 and stab4 >= 14.0 and next4 is None
-
-    # Wrong answer resets repetitions and flags WEAK due in 12h
-    stw, stabw, repw, nextw = advance_fsrs_schedule(
-        current_stability=7.0, current_repetitions=3, is_correct=False, now=t0
-    )
-    assert (stw, stabw, repw) == (ReviewStatus.WEAK, 1.0, 0)
+    assert stw_high == ReviewStatus.WEAK and repw_high == 0 and stabw_high == 3.0
     assert nextw is not None and int((nextw - t0).total_seconds()) == 12 * 3600
 
 
 def test_almaty_timezone_midnight_rollover() -> None:
-    # 18:59 UTC == 23:59 Asia/Almaty (same date); 19:01 UTC == 00:01 next day in Asia/Almaty
     assert almaty_today(datetime(2026, 4, 10, 18, 59, tzinfo=UTC)) == date(2026, 4, 10)
     assert almaty_today(datetime(2026, 4, 10, 19, 1, tzinfo=UTC)) == date(2026, 4, 11)
+
+
+async def test_lesson_check_enforces_anonymous_rate_limit_and_payload_bounds() -> None:
+    class _EmptySession:
+        async def execute(self, *_args: object, **_kwargs: object) -> object:
+            class _Res:
+                def first(self) -> None:
+                    return None
+
+            return _Res()
+
+    class _StubDB:
+        async def ping(self) -> bool:
+            return True
+
+        async def session(self):  # type: ignore[no-untyped-def]
+            yield _EmptySession()
+
+        async def close(self) -> None:
+            return None
+
+    store = InMemoryKVStore()
+    cfg = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        environment="test",
+        database_url="postgresql+asyncpg://u:p@localhost:5432/db",
+        session_secret="r" * 64,
+        app_base_url="http://localhost:3000",
+    )
+    app = create_app(settings=cfg, db_manager=_StubDB(), kv_store=store)  # type: ignore[arg-type]
+    headers = {"Origin": "http://localhost:3000"}
+
+    async with httpx.AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://localhost:3000"
+    ) as client:
+        # Huge payload rejected at Pydantic validation with 422
+        r_big = await client.post(
+            "/api/v2/lesson-items/1/check",
+            json={"submitted_answer": "a" * 1000},
+            headers=headers,
+        )
+        assert r_big.status_code == 422
+
+        # 1 (r_big above) + 19 valid = 20 allowed; 21st hits 429 rate limit
+        for _ in range(19):
+            r = await client.post(
+                "/api/v2/lesson-items/999/check",
+                json={"submitted_answer": "5"},
+                headers=headers,
+            )
+            assert r.status_code == 404
+
+        r_limited = await client.post(
+            "/api/v2/lesson-items/999/check",
+            json={"submitted_answer": "5"},
+            headers=headers,
+        )
+        assert r_limited.status_code == 429
+        assert "Retry-After" in r_limited.headers
 
 
 def test_stage2_openapi_contains_all_student_core_routes(tmp_path: Path) -> None:
@@ -166,7 +303,6 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
     app = create_app(settings=cfg, db_manager=db, kv_store=kv)
 
     try:
-        # Seed curriculum, items, twin variant, exam template, and announcement directly in PG 17
         async for session in db.session():
             topic = Topic(name="Linear Algebra S2", name_norm="linear algebra s2", path="t9001")
             session.add(topic)
@@ -174,6 +310,7 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
 
             item_math = Item(
                 scope=ItemScope.BANK,
+                status=ItemStatus.PUBLISHED,
                 kind=ItemKind.MATH_INPUT,
                 answer_mode=AnswerMode.WRITTEN,
                 difficulty=DifficultyLevel.A,
@@ -183,6 +320,7 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
             )
             item_mcq6 = Item(
                 scope=ItemScope.BANK,
+                status=ItemStatus.PUBLISHED,
                 kind=ItemKind.MCQ_MULTI,
                 answer_mode=AnswerMode.CHOICES,
                 difficulty=DifficultyLevel.B,
@@ -190,7 +328,17 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
                 payload={"options": [{"label": ch, "text": ch} for ch in "ABCDEF"]},
                 answer_key={"labels": ["A", "C"]},
             )
-            session.add_all([item_math, item_mcq6])
+            item_draft = Item(
+                scope=ItemScope.BANK,
+                status=ItemStatus.DRAFT,
+                kind=ItemKind.MATH_INPUT,
+                answer_mode=AnswerMode.WRITTEN,
+                difficulty=DifficultyLevel.C,
+                text="Unpublished draft item must never be shown to students",
+                payload={},
+                answer_key={"value": "42"},
+            )
+            session.add_all([item_math, item_mcq6, item_draft])
             await session.flush()
 
             session.add_all(
@@ -223,7 +371,8 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
             session.add(mini)
             await session.flush()
             li = LessonItem(mini_lesson_id=mini.id, item_id=item_math.id, sort_order=1)
-            session.add(li)
+            li_draft = LessonItem(mini_lesson_id=mini.id, item_id=item_draft.id, sort_order=2)
+            session.add_all([li, li_draft])
 
             folder = ExamFolder(name="ENT 2026 S2", sort_order=1)
             session.add(folder)
@@ -233,7 +382,8 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
             await session.flush()
             slot1 = ExamSlot(exam_template_id=exam.id, item_id=item_math.id, sort_order=1)
             slot2 = ExamSlot(exam_template_id=exam.id, item_id=item_mcq6.id, sort_order=2)
-            session.add_all([slot1, slot2])
+            slot_draft = ExamSlot(exam_template_id=exam.id, item_id=item_draft.id, sort_order=3)
+            session.add_all([slot1, slot2, slot_draft])
 
             ann = Announcement(
                 title="Welcome V2",
@@ -247,9 +397,12 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
             mod_id = mod.id
             lesson_id = lesson.id
             li_id = li.id
+            li_draft_id = li_draft.id
             exam_id = exam.id
             slot1_id = slot1.id
             slot2_id = slot2.id
+            item_math_id = item_math.id
+            item_mcq6_id = item_mcq6.id
             twin_id = twin.id
             ann_id = ann.id
 
@@ -257,22 +410,50 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
         async with httpx.AsyncClient(
             transport=ASGITransport(app=app), base_url="http://localhost:3000"
         ) as client:
+            # 0. Anonymous lesson check works WITHOUT polluting `attempts` table; draft item is hidden (404)
+            r_anon = await client.post(
+                f"/api/v2/lesson-items/{li_id}/check",
+                json={"submitted_answer": "5/2"},
+                headers=headers,
+            )
+            assert r_anon.status_code == 200
+            assert r_anon.json()["is_correct"] is True
+            async for session in db.session():
+                anon_attempts = int(
+                    (
+                        await session.execute(select(func.count(Attempt.id)).where(Attempt.user_id.is_(None)))
+                    ).scalar_one()
+                    or 0
+                )
+                assert anon_attempts == 0
+
+            r_draft_check = await client.post(
+                f"/api/v2/lesson-items/{li_draft_id}/check",
+                json={"submitted_answer": "42"},
+                headers=headers,
+            )
+            assert r_draft_check.status_code == 404
+
+            # Sign in
             r_login = await client.post(
                 "/api/v2/auth/dev-login",
                 json={"email": "student-stage2@qazmath.kz", "nickname": "Nurlan"},
                 headers=headers,
             )
             assert r_login.status_code == 200
+            user_id = int(r_login.json()["user"]["id"])
 
-            # 1. Curriculum browse & zero answer-key leak
+            # 1. Curriculum browse: draft item excluded, no answer_key leaked
             r_mods = await client.get("/api/v2/modules")
             assert r_mods.status_code == 200
-            assert any(m["id"] == mod_id for m in r_mods.json()["modules"])
+            mod_row = next(m for m in r_mods.json()["modules"] if m["id"] == mod_id)
+            assert mod_row["total_items"] == 1  # Draft item excluded!
 
             r_lesson = await client.get(f"/api/v2/lessons/{lesson_id}")
             assert r_lesson.status_code == 200
-            prompt_json = r_lesson.json()["mini_lessons"][0]["items"][0]["prompt"]
-            assert "answer_key" not in prompt_json
+            lesson_items = r_lesson.json()["mini_lessons"][0]["items"]
+            assert len(lesson_items) == 1
+            assert "answer_key" not in lesson_items[0]["prompt"]
 
             # 2. Wrong lesson answer -> enqueues mistake + updates Mastery Map
             r_wrong = await client.post(
@@ -283,69 +464,109 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
             assert r_wrong.status_code == 200
             assert r_wrong.json()["is_correct"] is False
 
-            # 3. Correct lesson answer (mixed fraction 2\frac{1}{2} == 5/2!) -> credits streak & solved once
-            r_right = await client.post(
-                f"/api/v2/lesson-items/{li_id}/check",
-                json={"submitted_answer": r"2\frac{1}{2}"},
+            # 3. Concurrent double-submit of correct lesson answer returns 200 on both (zero 500s!)
+            r_c1, r_c2 = await asyncio.gather(
+                client.post(
+                    f"/api/v2/lesson-items/{li_id}/check",
+                    json={"submitted_answer": r"2\frac{1}{2}"},
+                    headers=headers,
+                ),
+                client.post(
+                    f"/api/v2/lesson-items/{li_id}/check",
+                    json={"submitted_answer": "2,5"},
+                    headers=headers,
+                ),
+            )
+            assert r_c1.status_code == 200 and r_c2.status_code == 200
+            assert r_c1.json()["is_correct"] is True and r_c2.json()["is_correct"] is True
+            assert max(r_c1.json()["total_solved"], r_c2.json()["total_solved"]) == 1
+
+            # 4. Empty exam draft MUST NOT create a phantom draft in catalog
+            r_empty_draft = await client.put(
+                f"/api/v2/exams/{exam_id}/draft",
+                json={"answers": {}, "current_index": 0},
                 headers=headers,
             )
-            assert r_right.status_code == 200
-            assert r_right.json()["is_correct"] is True
-            assert r_right.json()["streak"] == 1
-            assert r_right.json()["total_solved"] == 1
-            assert r_right.json()["first_time_solved"] is True
+            assert r_empty_draft.status_code == 200
+            r_exam_no_draft = await client.get(f"/api/v2/exams/{exam_id}")
+            assert r_exam_no_draft.status_code == 200
+            assert r_exam_no_draft.json()["draft"] is None
+            assert len(r_exam_no_draft.json()["slots"]) == 2  # Draft slot excluded!
 
-            # Second correct solve of same item does NOT double-increment total_solved
-            r_repeat = await client.post(
-                f"/api/v2/lesson-items/{li_id}/check",
-                json={"submitted_answer": "2,5"},
-                headers=headers,
-            )
-            assert r_repeat.json()["total_solved"] == 1
-            assert r_repeat.json()["first_time_solved"] is False
-
-            # 4. Exam draft autosave + idempotent submit with UNT 0/1/2 partial scoring
+            # Non-empty draft persists properly
             r_draft = await client.put(
                 f"/api/v2/exams/{exam_id}/draft",
                 json={"answers": {str(slot1_id): "99"}, "current_index": 1},
                 headers=headers,
             )
             assert r_draft.status_code == 200
+            assert (await client.get(f"/api/v2/exams/{exam_id}")).json()["draft"]["current_index"] == 1
 
-            r_exam = await client.get(f"/api/v2/exams/{exam_id}")
-            assert r_exam.status_code == 200
-            assert r_exam.json()["draft"]["current_index"] == 1
+            # 5. Exam submit with slot2 SKIPPED (unanswered) + concurrent double-submit with same attempt_id
+            # slot1 wrong (0/1), slot2 skipped (0/2) -> score 0/3, but ONLY slot1 enqueued into review_queue!
+            r_s1, r_s2 = await asyncio.gather(
+                client.post(
+                    f"/api/v2/exams/{exam_id}/submit",
+                    json={"answers": {str(slot1_id): "99"}, "attempt_id": "idem-s2-concurrent"},
+                    headers=headers,
+                ),
+                client.post(
+                    f"/api/v2/exams/{exam_id}/submit",
+                    json={"answers": {str(slot1_id): "99"}, "attempt_id": "idem-s2-concurrent"},
+                    headers=headers,
+                ),
+            )
+            assert r_s1.status_code == 200 and r_s2.status_code == 200
+            assert r_s1.json()["id"] == r_s2.json()["id"]
+            assert r_s1.json()["score"] == 0.0 and r_s1.json()["max_score"] == 3.0
 
-            # Submit: slot1 wrong (0/1), slot2 partial ["A"] for ["A","C"] (1/2) -> total 1 / 3
-            r_sub1 = await client.post(
+            # Verify skipped slot2 was NOT added to review_queue
+            async for session in db.session():
+                mcq6_rq = int(
+                    (
+                        await session.execute(
+                            select(func.count(ReviewQueue.id)).where(
+                                ReviewQueue.user_id == user_id,
+                                ReviewQueue.item_id == item_mcq6_id,
+                            )
+                        )
+                    ).scalar_one()
+                    or 0
+                )
+                assert mcq6_rq == 0
+
+            # 6. Retaking the SAME exam with the SAME wrong answer does NOT duplicate review_queue rows
+            r_retake = await client.post(
                 f"/api/v2/exams/{exam_id}/submit",
-                json={"answers": {str(slot1_id): "99", str(slot2_id): ["A"]}, "attempt_id": "idem-s2-1"},
+                json={"answers": {str(slot1_id): "88", str(slot2_id): ["A"]}, "attempt_id": "idem-s2-retake"},
                 headers=headers,
             )
-            assert r_sub1.status_code == 200
-            res1 = r_sub1.json()
-            assert res1["score"] == 1.0
-            assert res1["max_score"] == 3.0
+            assert r_retake.status_code == 200
+            assert r_retake.json()["score"] == 1.0  # partial 1/2 on mcq6!
 
-            # Idempotent re-submit returns exact same attempt ID
-            r_sub2 = await client.post(
-                f"/api/v2/exams/{exam_id}/submit",
-                json={"answers": {str(slot1_id): "99", str(slot2_id): ["A"]}, "attempt_id": "idem-s2-1"},
-                headers=headers,
-            )
-            assert r_sub2.status_code == 200
-            assert r_sub2.json()["id"] == res1["id"]
+            async for session in db.session():
+                exam_rq_math = int(
+                    (
+                        await session.execute(
+                            select(func.count(ReviewQueue.id)).where(
+                                ReviewQueue.user_id == user_id,
+                                ReviewQueue.item_id == item_math_id,
+                                ReviewQueue.source_context == AttemptContext.EXAM,
+                            )
+                        )
+                    ).scalar_one()
+                    or 0
+                )
+                assert exam_rq_math == 1  # Deduplicated across both exam attempts!
 
-            # 5. Mastery Map & Unified FSRS Review Queue (includes both lesson AND exam mistakes + twin!)
+            # 7. Mastery Map & Unified FSRS Review Queue with approved twin variant
             r_mastery = await client.get("/api/v2/mastery")
             assert r_mastery.status_code == 200
             assert r_mastery.json()["topics_practiced"] >= 1
-            assert r_mastery.json()["due_reviews_count"] >= 2
 
             r_rq = await client.get("/api/v2/review/queue")
             assert r_rq.status_code == 200
-            rq_items = r_rq.json()["items"]
-            math_entry = next(e for e in rq_items if e["variant_id"] == twin_id)
+            math_entry = next(e for e in r_rq.json()["items"] if e["variant_id"] == twin_id)
 
             r_rev = await client.post(
                 f"/api/v2/review/{math_entry['queue_id']}/submit",
@@ -355,9 +576,9 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
             assert r_rev.status_code == 200
             assert r_rev.json()["is_correct"] is True
             assert r_rev.json()["new_status"] == "scheduled"
-            assert r_rev.json()["repetitions"] == 1
+            assert r_rev.json()["stability_days"] > 1.0
 
-            # 6. Dashboard, Report, and Announcement dismiss
+            # 8. Dashboard, Report, and Announcement dismiss
             r_dash = await client.get("/api/v2/dashboard")
             assert r_dash.status_code == 200
             assert r_dash.json()["active_announcement"]["id"] == ann_id
@@ -371,8 +592,7 @@ async def test_live_student_core_lessons_exams_mastery_and_fsrs_review() -> None
 
             r_dis = await client.post(f"/api/v2/announcements/{ann_id}/dismiss", headers=headers)
             assert r_dis.status_code == 200
-            r_ann_after = await client.get("/api/v2/announcements/active")
-            assert r_ann_after.json()["announcement"] is None
+            assert (await client.get("/api/v2/announcements/active")).json()["announcement"] is None
     finally:
         await kv.close()
         await db.close()

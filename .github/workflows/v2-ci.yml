@@ -97,9 +97,11 @@ jobs:
       - name: Install dependencies
         working-directory: v2/web
         run: npm ci
-      - name: Regenerate OpenAPI TypeScript types
+      - name: Regenerate OpenAPI TypeScript types and verify zero drift
         working-directory: v2/web
-        run: npm run generate:api
+        run: |
+          npm run generate:api
+          git diff --exit-code src/lib/api/schema.d.ts
       - name: Strict TypeScript check
         working-directory: v2/web
         run: npm run typecheck

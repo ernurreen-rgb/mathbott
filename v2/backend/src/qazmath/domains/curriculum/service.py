@@ -5,7 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from qazmath.core.storage import ObjectStorage
@@ -18,7 +19,7 @@ from qazmath.db.models.curriculum import (
     Section,
     UserLessonProgress,
 )
-from qazmath.db.models.enums import AttemptContext
+from qazmath.db.models.enums import AttemptContext, ItemStatus
 from qazmath.db.models.identity import User
 from qazmath.domains.curriculum.schemas import (
     LessonCheckResponse,
@@ -73,7 +74,13 @@ async def list_modules(db: AsyncSession, *, user_id: int | None) -> ModuleListRe
     l_items = list(
         (
             await db.execute(
-                select(LessonItem).where(LessonItem.deleted_at.is_(None), LessonItem.item_id.is_not(None))
+                select(LessonItem)
+                .join(Item, Item.id == LessonItem.item_id)
+                .where(
+                    LessonItem.deleted_at.is_(None),
+                    Item.deleted_at.is_(None),
+                    Item.status == ItemStatus.PUBLISHED,
+                )
             )
         )
         .scalars()
@@ -181,10 +188,13 @@ async def get_module_detail(
         list(
             (
                 await db.execute(
-                    select(LessonItem).where(
+                    select(LessonItem)
+                    .join(Item, Item.id == LessonItem.item_id)
+                    .where(
                         LessonItem.deleted_at.is_(None),
-                        LessonItem.item_id.is_not(None),
                         LessonItem.mini_lesson_id.in_(mini_ids),
+                        Item.deleted_at.is_(None),
+                        Item.status == ItemStatus.PUBLISHED,
                     )
                 )
             )
@@ -309,6 +319,7 @@ async def get_lesson_detail(
                     LessonItem.mini_lesson_id.in_(mini_ids),
                     LessonItem.deleted_at.is_(None),
                     Item.deleted_at.is_(None),
+                    Item.status == ItemStatus.PUBLISHED,
                 )
                 .order_by(LessonItem.sort_order.asc(), LessonItem.id.asc())
             )
@@ -392,6 +403,7 @@ async def check_lesson_item_answer(
                 LessonItem.id == lesson_item_id,
                 LessonItem.deleted_at.is_(None),
                 Item.deleted_at.is_(None),
+                Item.status == ItemStatus.PUBLISHED,
             )
         )
     ).first()
@@ -402,49 +414,48 @@ async def check_lesson_item_answer(
     graded = grade_answer(item_to_gradable(item), submitted_answer, mode=GradingMode.BINARY)
     now = datetime.now(UTC)
 
-    await record_attempt(
-        db,
-        user=user,
-        item_id=item.id,
-        variant_id=None,
-        context_type=AttemptContext.LESSON,
-        context_id=lesson_item.id,
-        submitted_answer=submitted_answer,
-        is_correct=graded.is_correct,
-        score=graded.score,
-        max_score=graded.max_score,
-        duration_ms=duration_ms,
-        now=now,
-    )
-
     first_time_solved = False
     new_status = "completed" if graded.is_correct else "in_progress"
+
+    # Never persist anonymous guest checks into `attempts` (prevents DB flooding)
     if user is not None:
+        await record_attempt(
+            db,
+            user=user,
+            item_id=item.id,
+            variant_id=None,
+            context_type=AttemptContext.LESSON,
+            context_id=lesson_item.id,
+            submitted_answer=submitted_answer,
+            is_correct=graded.is_correct,
+            score=graded.score,
+            max_score=graded.max_score,
+            duration_ms=duration_ms,
+            now=now,
+        )
+
         if graded.is_correct:
-            existing = (
-                await db.execute(
-                    select(UserLessonProgress).where(
-                        UserLessonProgress.user_id == user.id,
-                        UserLessonProgress.lesson_item_id == lesson_item.id,
-                    )
+            # Atomic UPSERT eliminates IntegrityError 500 under concurrent double-submits
+            upsert_completed = (
+                pg_insert(UserLessonProgress)
+                .values(
+                    user_id=user.id,
+                    lesson_item_id=lesson_item.id,
+                    status="completed",
+                    completed_at=now,
+                    created_at=now,
+                    updated_at=now,
                 )
-            ).scalar_one_or_none()
-            if existing is None:
-                db.add(
-                    UserLessonProgress(
-                        user_id=user.id,
-                        lesson_item_id=lesson_item.id,
-                        status="completed",
-                        completed_at=now,
-                        created_at=now,
-                        updated_at=now,
-                    )
+                .on_conflict_do_update(
+                    index_elements=["user_id", "lesson_item_id"],
+                    set_={
+                        "status": "completed",
+                        "completed_at": func.coalesce(UserLessonProgress.completed_at, now),
+                        "updated_at": now,
+                    },
                 )
-            else:
-                existing.status = "completed"
-                if existing.completed_at is None:
-                    existing.completed_at = now
-                existing.updated_at = now
+            )
+            await db.execute(upsert_completed)
 
             first_time_solved = await record_completion_and_streak(
                 db,
@@ -456,26 +467,28 @@ async def check_lesson_item_answer(
                 now=now,
             )
         else:
-            existing = (
+            upsert_in_progress = (
+                pg_insert(UserLessonProgress)
+                .values(
+                    user_id=user.id,
+                    lesson_item_id=lesson_item.id,
+                    status="in_progress",
+                    created_at=now,
+                    updated_at=now,
+                )
+                .on_conflict_do_nothing(index_elements=["user_id", "lesson_item_id"])
+            )
+            await db.execute(upsert_in_progress)
+            existing_status = (
                 await db.execute(
-                    select(UserLessonProgress).where(
+                    select(UserLessonProgress.status).where(
                         UserLessonProgress.user_id == user.id,
                         UserLessonProgress.lesson_item_id == lesson_item.id,
                     )
                 )
             ).scalar_one_or_none()
-            if existing is None:
-                db.add(
-                    UserLessonProgress(
-                        user_id=user.id,
-                        lesson_item_id=lesson_item.id,
-                        status="in_progress",
-                        created_at=now,
-                        updated_at=now,
-                    )
-                )
-            else:
-                new_status = existing.status
+            if existing_status is not None:
+                new_status = str(existing_status)
         await db.flush()
 
     return LessonCheckResponse(

@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from qazmath.core.limits import rate_limit_dependency
 from qazmath.core.security import get_db_session, require_authenticated_user
 from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.enums import AttemptContext
@@ -74,7 +75,11 @@ async def review_queue(
     )
 
 
-@router.post("/api/v2/review/{queue_id}/submit", response_model=ReviewSubmitResponse)
+@router.post(
+    "/api/v2/review/{queue_id}/submit",
+    response_model=ReviewSubmitResponse,
+    dependencies=[Depends(rate_limit_dependency(bucket="review_submit", auth_limit=60, anon_limit=10))],
+)
 async def review_submit(
     queue_id: int,
     body: ReviewSubmitRequest,
@@ -96,7 +101,12 @@ async def review_submit(
     return result
 
 
-@router.post("/api/v2/reports", response_model=ReportCreatedResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/api/v2/reports",
+    response_model=ReportCreatedResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit_dependency(bucket="reports", auth_limit=20, anon_limit=5))],
+)
 async def submit_item_report(
     body: CreateReportRequest,
     user: User = Depends(require_authenticated_user),

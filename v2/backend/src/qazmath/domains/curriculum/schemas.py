@@ -5,8 +5,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from qazmath.core.limits import validate_submitted_answer
 from qazmath.domains.learning.schemas import PublicItemView
 
 
@@ -97,6 +98,11 @@ class LessonDetailResponse(BaseModel):
 class LessonCheckRequest(BaseModel):
     submitted_answer: Any
     duration_ms: int | None = Field(default=None, ge=0, le=3_600_000)
+
+    @field_validator("submitted_answer")
+    @classmethod
+    def _validate_answer(cls, value: Any) -> Any:
+        return validate_submitted_answer(value)
 
 
 class LessonCheckResponse(BaseModel):
