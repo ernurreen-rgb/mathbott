@@ -1178,7 +1178,11 @@ class Sprint3RegressionTests(unittest.TestCase):
         self.assertNotIn("answer", public)
 
     def test_constructor_hides_quantitative_comparison_tasks(self):
-        from repositories.bank.crud import BankTaskCrudMixin, NOT_QUANTITATIVE_COMPARISON_SQL
+        from repositories.bank.crud import (
+            BankTaskCrudMixin,
+            NOT_QUANTITATIVE_COMPARISON_SQL,
+            _NOT_QUANT_WITH_CTES_SQL,
+        )
         from repositories.bank.helpers import BankTaskHelpersMixin
         from routes.constructor import _is_quantitative_comparison_task
 
@@ -1237,7 +1241,13 @@ class Sprint3RegressionTests(unittest.TestCase):
 
         executed_sql.clear()
         asyncio.run(repo.list_topics(exclude_quantitative_comparison=True))
-        self.assertTrue(any(NOT_QUANTITATIVE_COMPARISON_SQL in sql for sql in executed_sql))
+        self.assertTrue(
+            any(
+                (_NOT_QUANT_WITH_CTES_SQL in sql and "quant_topic_ids" in sql)
+                or NOT_QUANTITATIVE_COMPARISON_SQL in sql
+                for sql in executed_sql
+            )
+        )
 
         self.assertTrue(_is_quantitative_comparison_task({"text": "[[A]] 2^5\n[[B]] 5^2"}))
         self.assertTrue(_is_quantitative_comparison_task({"text": "Теңдеу", "topics": ["Сандық сипаттамаларын салыстыру"]}))

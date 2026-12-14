@@ -49,6 +49,35 @@ NOT_QUANTITATIVE_COMPARISON_SQL = """(
 )"""
 
 
+_QUANT_CTES_SQL = """WITH quant_topic_ids AS MATERIALIZED (
+    SELECT id FROM bank_topics
+    WHERE name_norm LIKE '%сандық сипаттама%' OR name_norm LIKE '%количественн%характеристик%'
+),
+quant_source_ids AS MATERIALIZED (
+    SELECT id FROM bank_sources
+    WHERE name_norm LIKE '%сандық сипаттама%' OR name_norm LIKE '%количественн%характеристик%'
+)
+"""
+
+_NOT_QUANT_WITH_CTES_SQL = """(
+    NOT (bt.text LIKE '%[[A]]%' AND bt.text LIKE '%[[B]]%')
+    AND LOWER(bt.text COLLATE "pg_c_utf8") NOT LIKE '%сандық сипаттама%'
+    AND LOWER(bt.text COLLATE "pg_c_utf8") NOT LIKE '%количественн%характеристик%'
+    AND NOT EXISTS (
+        SELECT 1
+        FROM bank_task_topic_map qm
+        WHERE qm.bank_task_id = bt.id
+          AND qm.topic_id IN (SELECT id FROM quant_topic_ids)
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM bank_task_source_map qsm
+        WHERE qsm.bank_task_id = bt.id
+          AND qsm.source_id IN (SELECT id FROM quant_source_ids)
+    )
+)"""
+
+
 class BankTaskCrudMixin:
     async def list_tasks(
         self,
@@ -1036,7 +1065,18 @@ class BankTaskCrudMixin:
         async with self._connection() as db:
             normalized_query = self._normalize_topic(query or "")
             limit_clause = "\n                    LIMIT ?" if limit is not None else ""
-            extra_task_clause = f"\n                          AND {NOT_QUANTITATIVE_COMPARISON_SQL}" if exclude_quantitative_comparison else ""
+            if exclude_quantitative_comparison:
+                cte_prefix = _QUANT_CTES_SQL
+                self_filter = (
+                    "NOT EXISTS (SELECT 1 FROM quant_topic_ids qt WHERE qt.id = t.id)\n                      AND "
+                    if kind == "topic"
+                    else "NOT EXISTS (SELECT 1 FROM quant_source_ids qs WHERE qs.id = t.id)\n                      AND "
+                )
+                extra_task_clause = f"\n                          AND {_NOT_QUANT_WITH_CTES_SQL}"
+            else:
+                cte_prefix = ""
+                self_filter = ""
+                extra_task_clause = ""
             active_clause = f"""EXISTS (
                         SELECT 1
                         FROM {map_table} m
@@ -1048,18 +1088,18 @@ class BankTaskCrudMixin:
             if normalized_query:
                 like_value = self._contains_like_pattern(normalized_query)
                 sql = f"""
-                    SELECT t.name
+                    {cte_prefix}SELECT t.name
                     FROM {item_table} t
-                    WHERE t.name_norm LIKE ? ESCAPE '\\'
+                    WHERE {self_filter}t.name_norm LIKE ? ESCAPE '\\'
                       AND {active_clause}
                     ORDER BY LOWER(t.name COLLATE "pg_c_utf8") ASC{limit_clause}
                 """
                 params: List[Any] = [like_value]
             else:
                 sql = f"""
-                    SELECT t.name
+                    {cte_prefix}SELECT t.name
                     FROM {item_table} t
-                    WHERE {active_clause}
+                    WHERE {self_filter}{active_clause}
                     ORDER BY LOWER(t.name COLLATE "pg_c_utf8") ASC{limit_clause}
                 """
                 params = []
@@ -1093,11 +1133,14 @@ class BankTaskCrudMixin:
         """Active topics with their optional parent topic name. Falls back cleanly before migration 0025."""
         normalized_query = self._normalize_topic(query or "")
         limit_clause = "\n                    LIMIT ?" if limit is not None else ""
-        extra_task_clause = (
-            f"\n                          AND {NOT_QUANTITATIVE_COMPARISON_SQL}"
-            if exclude_quantitative_comparison
-            else ""
-        )
+        if exclude_quantitative_comparison:
+            cte_prefix = _QUANT_CTES_SQL
+            self_filter = "NOT EXISTS (SELECT 1 FROM quant_topic_ids qt WHERE qt.id = t.id)\n                  AND "
+            extra_task_clause = f"\n                          AND {_NOT_QUANT_WITH_CTES_SQL}"
+        else:
+            cte_prefix = ""
+            self_filter = ""
+            extra_task_clause = ""
         active_clause = f"""EXISTS (
                         SELECT 1
                         FROM bank_task_topic_map m
@@ -1108,20 +1151,20 @@ class BankTaskCrudMixin:
                     )"""
         if normalized_query:
             sql = f"""
-                SELECT t.name, p.name AS parent_name
+                {cte_prefix}SELECT t.name, p.name AS parent_name
                 FROM bank_topics t
                 LEFT JOIN bank_topics p ON p.id = t.parent_id
-                WHERE t.name_norm LIKE ? ESCAPE '\\'
+                WHERE {self_filter}t.name_norm LIKE ? ESCAPE '\\'
                   AND {active_clause}
                 ORDER BY LOWER(t.name COLLATE "pg_c_utf8") ASC{limit_clause}
             """
             params: List[Any] = [self._contains_like_pattern(normalized_query)]
         else:
             sql = f"""
-                SELECT t.name, p.name AS parent_name
+                {cte_prefix}SELECT t.name, p.name AS parent_name
                 FROM bank_topics t
                 LEFT JOIN bank_topics p ON p.id = t.parent_id
-                WHERE {active_clause}
+                WHERE {self_filter}{active_clause}
                 ORDER BY LOWER(t.name COLLATE "pg_c_utf8") ASC{limit_clause}
             """
             params = []

@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 class TrialTestRepository(TrialFolderMixin, BaseRepository):
     """Repository for trial test operations."""
 
+    _cache_invalidate_prefix = "trial_tests:"
+
     _TRIAL_TASK_SELECT = """
         SELECT
             ttt.id,

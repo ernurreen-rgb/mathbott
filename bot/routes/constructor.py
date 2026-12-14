@@ -22,6 +22,7 @@ from repositories.task_collection_repository import (
     TaskCollectionLimitError,
 )
 from utils.admin_roles import normalize_admin_role
+from utils.cache import cache
 from utils.file_storage import delete_image_file_async, save_image_upload
 
 logger = logging.getLogger(__name__)
@@ -253,10 +254,17 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
         db: Database = Depends(get_db),
         q: Optional[str] = Query(None, max_length=80),
     ):
+        q_norm = " ".join((q or "").strip().split()).lower()
+        cache_key = f"constructor:topics:{q_norm}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
         nodes = await db.bank_tasks.list_topics_with_parents(
             query=q, limit=None, exclude_quantitative_comparison=True
         )
-        return {"items": [node["name"] for node in nodes], "tree": nodes}
+        result = {"items": [node["name"] for node in nodes], "tree": nodes}
+        cache.set(cache_key, result, ttl=120)
+        return result
 
     @app.get("/api/constructor/sources")
     @limiter.limit("60/minute")
@@ -266,7 +274,18 @@ def setup_constructor_routes(app: FastAPI, db: Database, limiter: Limiter):
         db: Database = Depends(get_db),
         q: Optional[str] = Query(None, max_length=80),
     ):
-        return {"items": await db.bank_tasks.list_sources(query=q, limit=None, exclude_quantitative_comparison=True)}
+        q_norm = " ".join((q or "").strip().split()).lower()
+        cache_key = f"constructor:sources:{q_norm}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
+        result = {
+            "items": await db.bank_tasks.list_sources(
+                query=q, limit=None, exclude_quantitative_comparison=True
+            )
+        }
+        cache.set(cache_key, result, ttl=120)
+        return result
 
     @app.get("/api/constructor/collections")
     @limiter.limit("60/minute")

@@ -58,7 +58,13 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
 
     @app.get("/api/trial-tests/folders")
     async def get_trial_test_folders(db: Database = Depends(get_db)):
-        return await db.trial_tests.get_trial_test_folders(include_hidden=False)
+        cache_key = "trial_tests:folders:public"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
+        folders = await db.trial_tests.get_trial_test_folders(include_hidden=False)
+        cache.set(cache_key, folders, ttl=120)
+        return folders
     
     @app.get("/api/trial-tests")
     async def get_trial_tests(
@@ -80,7 +86,13 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
                     return []
                 all_tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id, include_hidden=True)
                 return [t for t in all_tests if t.get("id") in attempted_ids]
+            cat_key = (category or "").strip().lower()
+            cache_key = f"trial_tests:list:public:{folder_id or ''}:{cat_key}"
+            cached = cache.get(cache_key)
+            if cached is not None:
+                return cached
             tests = await db.trial_tests.get_trial_tests(category=category, folder_id=folder_id, include_hidden=False)
+            cache.set(cache_key, tests, ttl=120)
             return tests
         except HTTPException:
             raise
@@ -92,7 +104,13 @@ def setup_trial_tests_routes(app: FastAPI, db: Database, limiter: Limiter):
     async def get_trial_test_categories(db: Database = Depends(get_db)):
         """Return list of categories (folders) with visible test counts."""
         try:
-            return await db.trial_tests.get_trial_test_categories(include_hidden=False)
+            cache_key = "trial_tests:categories:public"
+            cached = cache.get(cache_key)
+            if cached is not None:
+                return cached
+            categories = await db.trial_tests.get_trial_test_categories(include_hidden=False)
+            cache.set(cache_key, categories, ttl=120)
+            return categories
         except Exception as e:
             logger.error(f"Error getting trial test categories: {e}", exc_info=True)
             raise HTTPException(status_code=500, detail="Internal server error")

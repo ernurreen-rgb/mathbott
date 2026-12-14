@@ -1,6 +1,7 @@
 """
 Routes for users
 """
+import asyncio
 import logging
 from typing import Optional
 from fastapi import Depends, HTTPException, Query, Request
@@ -77,18 +78,29 @@ def setup_users_routes(app, db, limiter: Limiter):
             if admin_email and normalized_email == admin_email.lower():
                 logger.info(f"User {normalized_email} created as admin")
 
-        is_admin = await db.users.is_admin(email=normalized_email)
-        
-        # Get user achievements (optionally refresh; default off for speed)
-        achievements = await db.achievements.get_user_achievements(user["id"])
+        is_admin = bool(user.get("is_admin"))
+
+        field_set = set(requested_fields) if requested_fields is not None else None
+        need_achievements = refresh_achievements or field_set is None or "achievements" in field_set
+        need_recent_activity = field_set is None or "recent_activity_timestamps" in field_set
+
+        achievements = []
+        recent_activity_timestamps = []
         if refresh_achievements:
             try:
                 await db.check_and_unlock_achievements(user["id"])
-                achievements = await db.achievements.get_user_achievements(user["id"])
             except Exception as e:
                 logger.error(f"Error checking achievements: {e}", exc_info=True)
 
-        recent_activity_timestamps = await db.users.get_recent_activity_timestamps(user["id"])
+        if need_achievements and need_recent_activity:
+            achievements, recent_activity_timestamps = await asyncio.gather(
+                db.achievements.get_user_achievements(user["id"]),
+                db.users.get_recent_activity_timestamps(user["id"]),
+            )
+        elif need_achievements:
+            achievements = await db.achievements.get_user_achievements(user["id"])
+        elif need_recent_activity:
+            recent_activity_timestamps = await db.users.get_recent_activity_timestamps(user["id"])
         
         # Normalize last_streak_date for the frontend (string YYYY-MM-DD or null)
         last_streak_date_value = user.get("last_streak_date")

@@ -92,6 +92,9 @@ class PostgresTestCase(unittest.IsolatedAsyncioTestCase):
     environment: dict = {}
 
     async def asyncSetUp(self):
+        from utils.cache import cache
+
+        cache.clear()
         self.database_url = await asyncio.to_thread(create_database, self.database_prefix)
         self.addCleanup(drop_database, self.database_url)
         environment = patch.dict(os.environ, {

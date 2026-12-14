@@ -8,6 +8,7 @@ import logging
 from typing import Optional, Dict
 from contextlib import asynccontextmanager
 from weakref import WeakKeyDictionary, WeakValueDictionary
+from utils.cache import cache
 
 logger = logging.getLogger(__name__)
 _SQL_IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -108,6 +109,11 @@ class BaseRepository:
                 try:
                     yield conn
                     await conn.commit()
+                    if lock_key == "bank_tasks":
+                        cache.invalidate_pattern("constructor:")
+                    invalidate_prefix = getattr(self, "_cache_invalidate_prefix", None)
+                    if invalidate_prefix and not str(lock_key or "").startswith("user:"):
+                        cache.invalidate_pattern(invalidate_prefix)
                 except BaseException:
                     await conn.rollback()
                     raise

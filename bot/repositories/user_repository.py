@@ -107,22 +107,35 @@ class UserRepository(BaseRepository):
             return
         track_pages = await self._has_page_visit_tracking(db)
         if track_pages:
+            # Single atomic round-trip: update last_active/last_seen_path and conditionally append
+            # a deduplicated page visit using idx_user_page_visits_user_time (user_id, visited_at DESC, id DESC).
             await db.execute(
-                "UPDATE users SET last_active = mathbot_datetime('now'), last_seen_path = ? WHERE id = ?",
-                (clean_path, user_id),
-            )
-            async with db.execute(
-                "SELECT path, visited_at FROM user_page_visits WHERE user_id = ? ORDER BY id DESC LIMIT 1",
-                (user_id,),
-            ) as visit_cursor:
-                last_visit = await visit_cursor.fetchone()
-            last_path = last_visit["path"] if last_visit else None
-            last_visited_at = last_visit["visited_at"] if last_visit else None
-            if _should_log_page_visit(last_path, last_visited_at, clean_path):
-                await db.execute(
-                    "INSERT INTO user_page_visits (user_id, path) VALUES (?, ?)",
-                    (user_id, clean_path),
+                f"""
+                WITH updated_user AS (
+                    UPDATE users
+                    SET last_active = mathbot_datetime('now'), last_seen_path = ?
+                    WHERE id = ?
+                    RETURNING id
+                ),
+                last_visit AS (
+                    SELECT path, visited_at
+                    FROM user_page_visits
+                    WHERE user_id = ?
+                    ORDER BY visited_at DESC, id DESC
+                    LIMIT 1
                 )
+                INSERT INTO user_page_visits (user_id, path)
+                SELECT u.id, ?
+                FROM updated_user u
+                LEFT JOIN last_visit lv ON TRUE
+                WHERE lv.path IS NULL
+                   OR lv.path <> ?
+                   OR mathbot_timestamp(lv.visited_at) IS NULL
+                   OR mathbot_timestamp(lv.visited_at)
+                      <= mathbot_timestamp('now') - interval '{int(_VISIT_PATH_DEDUPE_SECONDS)} seconds'
+                """,
+                (clean_path, user_id, user_id, clean_path, clean_path),
+            )
         else:
             await db.execute("UPDATE users SET last_active = mathbot_datetime('now') WHERE id = ?", (user_id,))
 
