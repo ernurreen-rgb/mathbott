@@ -500,11 +500,37 @@ async def list_exam_history(db: AsyncSession, *, user_id: int, limit: int = 30) 
     )
 
 
+async def fill_missing_solution_urls(
+    db: AsyncSession, result: ExamResultResponse, storage: ObjectStorage
+) -> ExamResultResponse:
+    """Give review items without a stored solution URL the item's current solution image.
+
+    Attempts migrated from V1 never stored one (the ETL does not know the public media URL).
+    """
+    missing_ids = {entry.item_id for entry in result.items if entry.solution_image_url is None}
+    if not missing_ids:
+        return result
+    keys = dict(
+        (
+            await db.execute(
+                select(Item.id, Item.solution_image_key).where(
+                    Item.id.in_(missing_ids), Item.solution_image_key.is_not(None)
+                )
+            )
+        ).all()
+    )
+    for entry in result.items:
+        if entry.solution_image_url is None and keys.get(entry.item_id):
+            entry.solution_image_url = storage.build_public_url(keys[entry.item_id])
+    return result
+
+
 async def get_exam_attempt_detail(
     db: AsyncSession,
     *,
     user_id: int,
     attempt_id: int,
+    storage: ObjectStorage,
 ) -> ExamResultResponse | None:
     row = (
         await db.execute(
@@ -516,4 +542,6 @@ async def get_exam_attempt_detail(
     if row is None:
         return None
     attempt, title = row
-    return _attempt_to_result_response(attempt, exam_title=str(title))
+    return await fill_missing_solution_urls(
+        db, _attempt_to_result_response(attempt, exam_title=str(title)), storage
+    )

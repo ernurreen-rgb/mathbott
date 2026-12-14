@@ -56,8 +56,9 @@ async def get_my_exam_attempt(
     attempt_id: int,
     db: DbSession,
     user: User = Depends(require_authenticated_user),
+    storage: ObjectStorage = Depends(_get_storage),
 ) -> ExamResultResponse:
-    res = await get_exam_attempt_detail(db, user_id=user.id, attempt_id=attempt_id)
+    res = await get_exam_attempt_detail(db, user_id=user.id, attempt_id=attempt_id, storage=storage)
     if res is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exam attempt not found")
     return res

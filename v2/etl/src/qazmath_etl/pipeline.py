@@ -18,6 +18,7 @@ from qazmath_etl.backfill_mastery import (
     compute_review_queue_from_attempts,
 )
 from qazmath_etl.transforms import (
+    build_v2_exam_review_snapshot,
     compute_topic_ltree_rows,
     deduplicate_and_transform_users,
     normalize_media_key,
@@ -415,6 +416,7 @@ def run_migration(*, v1_dsn: str, v2_dsn: str, apply: bool = False) -> Migration
 
     exam_slots_rows: list[dict[str, Any]] = []
     slot_to_item_id: dict[int, int | None] = {}
+    slot_sort_order: dict[int, int] = {}
     for slot in raw_tt_tasks:
         et_id = int(slot["trial_test_id"])
         if et_id not in valid_exam_template_ids:
@@ -434,6 +436,7 @@ def run_migration(*, v1_dsn: str, v2_dsn: str, apply: bool = False) -> Migration
             valid_item_ids.add(synth_id)
             resolved_item = synth_id
         slot_to_item_id[sid] = resolved_item
+        slot_sort_order[sid] = int(slot.get("sort_order") or 0)
         cb_raw = slot.get("created_by")
         exam_slots_rows.append(
             {
@@ -620,6 +623,8 @@ def run_migration(*, v1_dsn: str, v2_dsn: str, apply: bool = False) -> Migration
 
     # B. Exam results -> exam_attempts + unpacked per-question `attempts`
     exam_attempts_rows: list[dict[str, Any]] = []
+    # V1 result blobs become V2 per-question review snapshots once item topics are known (below)
+    exam_results_for_snapshot: list[tuple[dict[str, Any], dict[str, Any]]] = []
     seen_attempt_keys: set[tuple[int, str]] = set()
     for res in raw_tt_results:
         uid = u_remap.get(int(res["user_id"])) if res.get("user_id") is not None else None
@@ -635,24 +640,21 @@ def run_migration(*, v1_dsn: str, v2_dsn: str, apply: bool = False) -> Migration
         score_d = Decimal(str(res.get("score") or 0))
         max_d = Decimal(str(res.get("total") or res.get("max_score") or 0))
         pct_d = Decimal(str(res.get("percentage") or 0))
-        review_snap = safe_json(res.get("answers"), {})
-        if not isinstance(review_snap, dict):
-            review_snap = {"items": review_snap}
         completed_at = parse_v1_timestamp(res.get("completed_at"), fallback=now) or now
 
-        exam_attempts_rows.append(
-            {
-                "id": ea_id,
-                "user_id": uid,
-                "exam_template_id": et_id,
-                "score": score_d,
-                "max_score": max_d,
-                "percentage": pct_d,
-                "review_snapshot": review_snap,
-                "attempt_id": raw_aid,
-                "completed_at": completed_at,
-            }
-        )
+        exam_attempt_row: dict[str, Any] = {
+            "id": ea_id,
+            "user_id": uid,
+            "exam_template_id": et_id,
+            "score": score_d,
+            "max_score": max_d,
+            "percentage": pct_d,
+            "review_snapshot": {"items": []},
+            "attempt_id": raw_aid,
+            "completed_at": completed_at,
+        }
+        exam_attempts_rows.append(exam_attempt_row)
+        exam_results_for_snapshot.append((exam_attempt_row, res))
         unpacked = unpack_trial_test_result_to_attempts(
             res, user_id=uid, exam_attempt_id=ea_id, slot_to_item_id=slot_to_item_id
         )
@@ -724,6 +726,23 @@ def run_migration(*, v1_dsn: str, v2_dsn: str, apply: bool = False) -> Migration
             seen_it.add((iid, tid))
             item_topics_rows.append({"item_id": iid, "topic_id": tid})
             item_to_topics.setdefault(iid, []).append(tid)
+
+    # Per-question review of migrated exam results, in the V2 format (topics ordered like the API)
+    topic_sort_key = {int(t["id"]): (str(t["path"]), int(t["id"])) for t in topics_rows}
+    topic_name_by_id = {int(t["id"]): str(t["name"]) for t in topics_rows}
+    topic_names_by_item = {
+        iid: [topic_name_by_id[t] for t in sorted(tids, key=lambda t: topic_sort_key[t])]
+        for iid, tids in item_to_topics.items()
+    }
+    items_by_id = {int(it["id"]): it for it in items_rows}
+    for exam_attempt_row, res in exam_results_for_snapshot:
+        exam_attempt_row["review_snapshot"] = build_v2_exam_review_snapshot(
+            res,
+            slot_to_item_id=slot_to_item_id,
+            slot_sort_order=slot_sort_order,
+            items_by_id=items_by_id,
+            topic_names_by_item=topic_names_by_item,
+        )
 
     item_sources_rows: list[dict[str, Any]] = []
     seen_is: set[tuple[int, int]] = set()

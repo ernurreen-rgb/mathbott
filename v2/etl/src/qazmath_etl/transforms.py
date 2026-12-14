@@ -633,41 +633,35 @@ def _grade_v1_answer_entry(entry: dict[str, Any]) -> tuple[bool, Decimal, Decima
     return is_correct, score, max_score
 
 
-def unpack_trial_test_result_to_attempts(
-    result_row: dict[str, Any],
-    *,
-    user_id: int,
-    exam_attempt_id: int,
-    slot_to_item_id: dict[int, int | None],
-) -> list[dict[str, Any]]:
-    """Unpack V1 `trial_test_results.answers` JSON blob into per-question V2 `attempts` rows.
+@dataclass(frozen=True, slots=True)
+class V1ExamAnswer:
+    """One question of a V1 `trial_test_results.answers` blob, graded the way V1 graded it."""
 
-    Like the V2 exam submit, only questions the student actually answered become attempts:
-    a blank slot is a skip, not a mistake, so it never reaches mastery or the review queue.
-    """
-    raw_answers = safe_json(result_row.get("answers"), {})
-    completed_at = parse_v1_timestamp(result_row.get("completed_at"), fallback=datetime.now(UTC))
-    rows: list[dict[str, Any]] = []
+    slot_id: int | None
+    submitted: Any
+    answered: bool
+    is_correct: bool
+    score: Decimal
+    max_score: Decimal
 
-    def _row(
-        item_id: int | None, submitted: Any, slot_id: int | None, graded: tuple[bool, Decimal, Decimal]
-    ) -> None:
+
+def parse_v1_exam_answers(raw: Any) -> list[V1ExamAnswer]:
+    """Read every question of a V1 exam result blob, answered or not, in blob order."""
+    raw_answers = safe_json(raw, {})
+    out: list[V1ExamAnswer] = []
+
+    def _add(slot_id: int | None, submitted: Any, graded: tuple[bool, Decimal, Decimal]) -> None:
+        answered = _is_answered_v1_value(submitted)
         is_correct, score, max_score = graded
-        rows.append(
-            {
-                "user_id": user_id,
-                "item_id": item_id,
-                "variant_id": None,
-                "context_type": "exam",
-                "context_id": exam_attempt_id,
-                "participant_id": None,
-                "submitted_answer": {"value": submitted, "slot_id": slot_id},
-                "is_correct": is_correct,
-                "score": score,
-                "max_score": max_score,
-                "duration_ms": None,
-                "created_at": completed_at,
-            }
+        out.append(
+            V1ExamAnswer(
+                slot_id=slot_id,
+                submitted=submitted if answered else None,
+                answered=answered,
+                is_correct=is_correct and answered,
+                score=score if answered else Decimal("0"),
+                max_score=max_score,
+            )
         )
 
     if isinstance(raw_answers, dict):
@@ -680,27 +674,121 @@ def unpack_trial_test_result_to_attempts(
             except ValueError:
                 continue
             if isinstance(val, dict):
-                submitted = val.get("answer", val.get("user_answer", ""))
-                graded = _grade_v1_answer_entry(val)
+                _add(slot_id, val.get("answer", val.get("user_answer", "")), _grade_v1_answer_entry(val))
             else:
-                submitted = val
-                graded = (False, Decimal("0"), Decimal("1"))
-            if not _is_answered_v1_value(submitted):
-                continue
-            _row(slot_to_item_id.get(slot_id), submitted, slot_id, graded)
+                _add(slot_id, val, (False, Decimal("0"), Decimal("1")))
     elif isinstance(raw_answers, list):
         # Format B: [{"task_id": 12, "answer": "A", "is_correct": true, "score": 2, "max_score": 2}]
         for entry in raw_answers:
             if not isinstance(entry, dict):
                 continue
-            submitted = entry.get("answer", entry.get("user_answer", ""))
-            if not _is_answered_v1_value(submitted):
-                continue
             slot_raw = entry.get("task_id") or entry.get("trial_test_task_id")
-            entry_slot_id: int | None = int(slot_raw) if slot_raw is not None else None
-            item_id = slot_to_item_id.get(entry_slot_id) if entry_slot_id is not None else None
-            _row(item_id, submitted, entry_slot_id, _grade_v1_answer_entry(entry))
+            try:
+                entry_slot_id: int | None = int(slot_raw) if slot_raw is not None else None
+            except (TypeError, ValueError):
+                entry_slot_id = None
+            _add(
+                entry_slot_id,
+                entry.get("answer", entry.get("user_answer", "")),
+                _grade_v1_answer_entry(entry),
+            )
+    return out
+
+
+def unpack_trial_test_result_to_attempts(
+    result_row: dict[str, Any],
+    *,
+    user_id: int,
+    exam_attempt_id: int,
+    slot_to_item_id: dict[int, int | None],
+) -> list[dict[str, Any]]:
+    """Unpack V1 `trial_test_results.answers` JSON blob into per-question V2 `attempts` rows.
+
+    Like the V2 exam submit, only questions the student actually answered become attempts:
+    a blank slot is a skip, not a mistake, so it never reaches mastery or the review queue.
+    """
+    completed_at = parse_v1_timestamp(result_row.get("completed_at"), fallback=datetime.now(UTC))
+    rows: list[dict[str, Any]] = []
+    for ans in parse_v1_exam_answers(result_row.get("answers")):
+        if not ans.answered:
+            continue
+        rows.append(
+            {
+                "user_id": user_id,
+                "item_id": slot_to_item_id.get(ans.slot_id) if ans.slot_id is not None else None,
+                "variant_id": None,
+                "context_type": "exam",
+                "context_id": exam_attempt_id,
+                "participant_id": None,
+                "submitted_answer": {"value": ans.submitted, "slot_id": ans.slot_id},
+                "is_correct": ans.is_correct,
+                "score": ans.score,
+                "max_score": ans.max_score,
+                "duration_ms": None,
+                "created_at": completed_at,
+            }
+        )
     return rows
+
+
+def format_expected_answer(answer_key: Any) -> Any:
+    """Same display value as V2 `exams.service._format_expected_answer` for an item answer key."""
+    key = answer_key if isinstance(answer_key, dict) else {}
+    for field_name in ("labels", "pairs", "label"):
+        if field_name in key:
+            return key[field_name]
+    return key.get("value")
+
+
+def build_v2_exam_review_snapshot(
+    result_row: dict[str, Any],
+    *,
+    slot_to_item_id: dict[int, int | None],
+    slot_sort_order: dict[int, int],
+    items_by_id: dict[int, dict[str, Any]],
+    topic_names_by_item: dict[int, list[str]],
+) -> dict[str, Any]:
+    """Turn a V1 result blob into the V2 `exam_attempts.review_snapshot` ({"items": [...]}).
+
+    Each entry has the fields of V2 `GradedExamSlotView`, so a migrated attempt shows the same
+    per-question review as a V2 one. V1 grading (correctness and score) is kept as it was.
+    `solution_image_url` is left empty: the API fills it from the item when the result is opened.
+    Questions whose slot or item no longer exists are left out.
+    """
+    entries: list[tuple[int, int, V1ExamAnswer, dict[str, Any]]] = []
+    seen_slots: set[int] = set()
+    for ans in parse_v1_exam_answers(result_row.get("answers")):
+        if ans.slot_id is None or ans.slot_id in seen_slots:
+            continue
+        item_id = slot_to_item_id.get(ans.slot_id)
+        item = items_by_id.get(item_id) if item_id is not None else None
+        if item is None:
+            continue
+        seen_slots.add(ans.slot_id)
+        entries.append((slot_sort_order.get(ans.slot_id, 0), ans.slot_id, ans, item))
+
+    items: list[dict[str, Any]] = []
+    for position, (_sort, slot_id, ans, item) in enumerate(
+        sorted(entries, key=lambda e: (e[0], e[1])), start=1
+    ):
+        item_id = int(item["id"])
+        items.append(
+            {
+                "slot_id": slot_id,
+                "position": position,
+                "item_id": item_id,
+                "submitted_answer": ans.submitted,
+                "expected_answer": format_expected_answer(item.get("answer_key")),
+                "is_correct": ans.is_correct,
+                "score": float(ans.score),
+                "max_score": float(ans.max_score),
+                "reason": "v1_graded" if ans.answered else "unanswered",
+                "solution_image_url": None,
+                "text": str(item.get("text") or ""),
+                "topic_names": list(topic_names_by_item.get(item_id, [])),
+            }
+        )
+    return {"items": items}
 
 
 # ---------------------------------------------------------------------------

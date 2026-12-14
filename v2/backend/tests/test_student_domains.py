@@ -36,6 +36,8 @@ from qazmath.db.models.enums import (
 from qazmath.db.models.exams import ExamFolder, ExamSlot, ExamTemplate
 from qazmath.db.models.learning import Attempt, ReviewQueue
 from qazmath.db.session import DatabaseManager
+from qazmath.domains.exams.schemas import ExamResultResponse
+from qazmath.domains.exams.service import fill_missing_solution_urls
 from qazmath.domains.learning import fsrs
 from qazmath.domains.learning.service import (
     almaty_today,
@@ -268,6 +270,65 @@ def test_review_queue_difficulty_default_matches_fsrs_initial_state() -> None:
         Path(__file__).resolve().parents[1] / "alembic" / "versions" / "0002_review_queue_difficulty.py"
     )
     assert f'"{fsrs.INITIAL_DIFFICULTY}"' in migration.read_text(encoding="utf-8")
+
+
+async def test_exam_result_gets_solution_images_missing_from_migrated_snapshots() -> None:
+    storage = ObjectStorage(
+        Settings(
+            _env_file=None,  # type: ignore[call-arg]
+            environment="test",
+            media_public_base_url="https://pub-demo.r2.dev",
+        )
+    )
+    slot = {
+        "position": 1,
+        "is_correct": False,
+        "score": 0.0,
+        "max_score": 1.0,
+        "reason": "unanswered",
+        "text": "2+2",
+    }
+    result = ExamResultResponse.model_validate(
+        {
+            "id": 1,
+            "exam_id": 1,
+            "exam_title": "ENT",
+            "score": 0,
+            "max_score": 3,
+            "percentage": 0,
+            "completed_at": datetime(2026, 3, 2, tzinfo=UTC),
+            "items": [
+                {**slot, "slot_id": 1, "item_id": 10},  # migrated from V1: no URL stored
+                {**slot, "slot_id": 2, "item_id": 11, "solution_image_url": "https://cdn.example/kept.png"},
+                {**slot, "slot_id": 3, "item_id": 12},  # item has no solution image at all
+            ],
+        }
+    )
+    asked: list[object] = []
+
+    class _Session:
+        async def execute(self, stmt: object) -> object:
+            asked.append(stmt)
+
+            class _Rows:
+                def all(self) -> list[tuple[int, str]]:
+                    return [(10, "solutions/10.png")]
+
+            return _Rows()
+
+    filled = await fill_missing_solution_urls(_Session(), result, storage)  # type: ignore[arg-type]
+    urls = [entry.solution_image_url for entry in filled.items]
+    assert urls[0] == storage.build_public_url("solutions/10.png") and urls[0] is not None
+    assert urls[1] == "https://cdn.example/kept.png"
+    assert urls[2] is None
+    assert len(asked) == 1
+
+    # Nothing missing: no database round trip
+    asked.clear()
+    await fill_missing_solution_urls(
+        _Session(), filled.model_copy(update={"items": filled.items[1:2]}), storage
+    )  # type: ignore[arg-type]
+    assert asked == []
 
 
 def test_almaty_timezone_midnight_rollover() -> None:

@@ -22,9 +22,11 @@ from qazmath_etl.backfill_mastery import (
 from qazmath_etl.media_sync import collect_v1_to_v2_media_key_map, validate_and_convert_webp
 from qazmath_etl.pipeline import run_migration
 from qazmath_etl.transforms import (
+    build_v2_exam_review_snapshot,
     compute_topic_ltree_rows,
     deduplicate_and_transform_users,
     extract_v1_source_media_key,
+    format_expected_answer,
     normalize_media_key,
     normalize_v1_task_content,
     parse_v1_date,
@@ -243,6 +245,56 @@ class TestPureTransforms:
         assert col is not None
         # Twin 101 resolved to 100, duplicate 100 skipped, missing 999 skipped
         assert items == [{"collection_id": 5, "item_id": 100, "position": 0}]
+
+    def test_v1_exam_result_becomes_v2_per_question_review(self) -> None:
+        res_row = {
+            "answers": json.dumps(
+                {
+                    "502": {
+                        "answer": "",
+                        "correct": False,
+                        "score": 0,
+                        "max_score": 1,
+                        "correct_answer": None,
+                    },
+                    "501": {"answer": '["A", "C"]', "correct": False, "score": 1, "max_score": 2},
+                    "503": {"answer": "12", "correct": True, "score": 1, "max_score": 1},
+                    "999": {"answer": "5", "correct": True, "score": 1, "max_score": 1},
+                }
+            )
+        }
+        snap = build_v2_exam_review_snapshot(
+            res_row,
+            slot_to_item_id={501: 100, 502: 200, 503: 300},
+            slot_sort_order={501: 2, 502: 1, 503: 2},
+            items_by_id={
+                100: {"id": 100, "text": "Pick two", "answer_key": {"labels": ["A", "B"]}},
+                200: {"id": 200, "text": "2 + 3 = ?", "answer_key": {"value": "5"}},
+                300: {"id": 300, "text": "3 * 4 = ?", "answer_key": {"value": "12"}},
+            },
+            topic_names_by_item={200: ["Algebra", "Sums"]},
+        )
+        items = snap["items"]
+        # Slot 999 no longer exists; the rest follow the exam order (sort_order, then slot id)
+        assert [(i["position"], i["slot_id"]) for i in items] == [(1, 502), (2, 501), (3, 503)]
+        blank, partial, right = items
+        assert blank["submitted_answer"] is None and blank["reason"] == "unanswered"
+        assert blank["is_correct"] is False and blank["score"] == 0.0
+        assert blank["expected_answer"] == "5" and blank["topic_names"] == ["Algebra", "Sums"]
+        assert partial["submitted_answer"] == '["A", "C"]' and partial["expected_answer"] == ["A", "B"]
+        assert partial["is_correct"] is False and (partial["score"], partial["max_score"]) == (1.0, 2.0)
+        assert right["is_correct"] is True and right["text"] == "3 * 4 = ?"
+        assert all(i["solution_image_url"] is None for i in items)
+        json.dumps(snap)  # stored as JSONB
+
+        assert format_expected_answer({"pairs": {"1": "A"}}) == {"1": "A"}
+        assert format_expected_answer({"label": "B", "value": "x"}) == "B"
+        assert format_expected_answer(None) is None
+
+        # The V2 API must accept every migrated entry as it is
+        schemas = pytest.importorskip("qazmath.domains.exams.schemas")
+        for entry in items:
+            schemas.GradedExamSlotView.model_validate(entry)
 
     def test_quiz_sessions_enforce_null_solo_pin_and_active_pin_uniqueness(self) -> None:
         raw = [
@@ -557,6 +609,16 @@ def test_live_postgres_v1_to_v2_roundtrip_and_double_run_idempotency() -> None:
                 "SELECT source_ref_id, status FROM review_queue WHERE source_context = 'exam'"
             ).fetchall()
             assert exam_review_rows == [(1, "pending")]
+            snapshots = v2.execute("SELECT id, review_snapshot FROM exam_attempts ORDER BY id").fetchall()
+            assert [r[0] for r in snapshots] == [1, 2, 3]
+            first = snapshots[0][1]["items"]
+            assert len(first) == 1
+            assert first[0]["slot_id"] == 50 and first[0]["position"] == 1 and first[0]["item_id"] == 10
+            assert first[0]["submitted_answer"] == "9" and first[0]["is_correct"] is False
+            assert first[0]["text"] == "2 + 3 = ?" and first[0]["expected_answer"] == "5"
+            assert first[0]["topic_names"] == ["Algebra"]
+            blank = snapshots[2][1]["items"][0]
+            assert blank["submitted_answer"] is None and blank["reason"] == "unanswered"
 
         # 7. Sanitized legacy V1 media key maps back cleanly for media-sync
         expected_v2_key = normalize_media_key("bank/12/solution (1).jpg?v=2", default_prefix="bank")
