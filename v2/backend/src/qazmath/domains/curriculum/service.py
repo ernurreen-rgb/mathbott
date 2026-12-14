@@ -40,7 +40,7 @@ from qazmath.domains.learning.service import (
     record_attempt,
     record_completion_and_streak,
 )
-from qazmath.math_engine import GradingMode, grade_answer
+from qazmath.math_engine import GradingMode, grade_answer_async
 
 
 def _pct(done: int, total: int) -> int:
@@ -411,7 +411,7 @@ async def check_lesson_item_answer(
         return None
     lesson_item, item = row
 
-    graded = grade_answer(item_to_gradable(item), submitted_answer, mode=GradingMode.BINARY)
+    graded = await grade_answer_async(item_to_gradable(item), submitted_answer, mode=GradingMode.BINARY)
     now = datetime.now(UTC)
 
     first_time_solved = False

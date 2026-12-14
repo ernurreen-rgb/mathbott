@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
@@ -36,7 +37,7 @@ from qazmath.domains.learning.service import (
     record_attempt,
     record_completion_and_streak,
 )
-from qazmath.math_engine import GradingMode, get_item_max_score, grade_answer
+from qazmath.math_engine import GradingMode, get_item_max_score, grade_answer_async
 
 
 def _format_expected_answer(item: Item) -> Any:
@@ -355,10 +356,30 @@ async def submit_exam(
     # Only slots where the student actually entered an answer go to attempts/mastery/review_queue
     attempted_slot_records: list[tuple[Item, Any, bool, Decimal, Decimal]] = []
 
-    for idx, (slot, item) in enumerate(rows, start=1):
+    async def _grade_slot(slot_obj: ExamSlot, item_obj: Item) -> Any:
+        sub_val = answers.get(str(slot_obj.id))
+        if not has_submitted_answer(sub_val):
+            from qazmath.math_engine.types import GradeResult
+
+            return GradeResult(
+                is_correct=False,
+                score=Decimal("0"),
+                max_score=get_item_max_score(item_to_gradable(item_obj), GradingMode.ENT_PARTIAL),
+                reason="unanswered",
+                normalized_submitted=None,
+            )
+        return await grade_answer_async(
+            item_to_gradable(item_obj),
+            sub_val,
+            mode=GradingMode.ENT_PARTIAL,
+        )
+
+    # Grade answered exam slots via the isolated timeout-guarded worker pool concurrently
+    graded_results = await asyncio.gather(*(_grade_slot(slot, item) for slot, item in rows))
+
+    for idx, ((slot, item), graded) in enumerate(zip(rows, graded_results, strict=True), start=1):
         sub_val = answers.get(str(slot.id))
         answered = has_submitted_answer(sub_val)
-        graded = grade_answer(item_to_gradable(item), sub_val, mode=GradingMode.ENT_PARTIAL)
         total_score += graded.score
         total_max += graded.max_score
         if answered:

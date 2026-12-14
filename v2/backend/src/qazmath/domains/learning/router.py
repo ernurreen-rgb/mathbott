@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from qazmath.core.limits import rate_limit_dependency
-from qazmath.core.security import get_db_session, require_authenticated_user
+from qazmath.core.security import DbSession, require_authenticated_user
 from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.enums import AttemptContext
 from qazmath.db.models.identity import User
@@ -41,28 +40,28 @@ def _get_storage(request: Request) -> ObjectStorage:
 
 @router.get("/api/v2/dashboard", response_model=StudentDashboardResponse)
 async def student_dashboard(
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> StudentDashboardResponse:
     return await get_student_dashboard(db, user)
 
 
 @router.get("/api/v2/mastery", response_model=MasteryMapResponse)
 async def mastery_map(
+    db: DbSession,
     weak_only: bool = Query(default=False),
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> MasteryMapResponse:
     return await get_mastery_map(db, user.id, weak_only=weak_only)
 
 
 @router.get("/api/v2/review/queue", response_model=ReviewQueueResponse)
 async def review_queue(
+    db: DbSession,
     context: AttemptContext | None = Query(default=None),
     include_upcoming: bool = Query(default=False),
     limit: int = Query(default=20, ge=1, le=50),
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
     storage: ObjectStorage = Depends(_get_storage),
 ) -> ReviewQueueResponse:
     return await get_review_queue(
@@ -83,8 +82,8 @@ async def review_queue(
 async def review_submit(
     queue_id: int,
     body: ReviewSubmitRequest,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
     storage: ObjectStorage = Depends(_get_storage),
 ) -> ReviewSubmitResponse:
     result = await submit_review_answer(
@@ -98,6 +97,7 @@ async def review_submit(
     )
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review queue entry not found")
+    await db.commit()
     return result
 
 
@@ -109,8 +109,8 @@ async def review_submit(
 )
 async def submit_item_report(
     body: CreateReportRequest,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> ReportCreatedResponse:
     rep = await create_item_report(
         db,
@@ -120,13 +120,14 @@ async def submit_item_report(
         context_ref_id=body.context_ref_id,
         message=body.message,
     )
+    await db.commit()
     return ReportCreatedResponse(id=rep.id, status=rep.status, created_at=rep.created_at)
 
 
 @router.get("/api/v2/announcements/active", response_model=ActiveAnnouncementResponse)
 async def active_announcement(
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> ActiveAnnouncementResponse:
     ann = await get_active_announcement(db, user.id)
     return ActiveAnnouncementResponse(announcement=ann)
@@ -135,10 +136,11 @@ async def active_announcement(
 @router.post("/api/v2/announcements/{announcement_id}/dismiss", response_model=DismissAnnouncementResponse)
 async def dismiss_active_announcement(
     announcement_id: int,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> DismissAnnouncementResponse:
     ok = await dismiss_announcement(db, user_id=user.id, announcement_id=announcement_id)
     if not ok:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found")
+    await db.commit()
     return DismissAnnouncementResponse(ok=True)

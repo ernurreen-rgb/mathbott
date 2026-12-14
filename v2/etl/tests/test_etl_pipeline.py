@@ -19,11 +19,13 @@ from qazmath_etl.backfill_mastery import (
     compute_mastery_rows,
     compute_review_queue_from_attempts,
 )
-from qazmath_etl.media_sync import validate_and_convert_webp
+from qazmath_etl.media_sync import collect_v1_to_v2_media_key_map, validate_and_convert_webp
 from qazmath_etl.pipeline import run_migration
 from qazmath_etl.transforms import (
     compute_topic_ltree_rows,
     deduplicate_and_transform_users,
+    extract_v1_source_media_key,
+    normalize_media_key,
     normalize_v1_task_content,
     parse_v1_date,
     parse_v1_timestamp,
@@ -216,6 +218,45 @@ class TestPureTransforms:
         assert by_id[3]["status"] == "lobby"
         assert by_id[2]["status"] == "finished"
 
+    def test_legacy_media_keys_extract_source_and_normalize_deterministically(self) -> None:
+        import re
+
+        safe_re = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9/_\-.]{1,254}$")
+
+        # Clean keys stay untouched
+        assert extract_v1_source_media_key("bank/q12.webp") == "bank/q12.webp"
+        assert normalize_media_key("bank/q12.webp") == "bank/q12.webp"
+
+        # Legacy spaces, parens, and ?v=2 query suffix
+        raw_legacy = "bank/12/solution (1).jpg?v=2"
+        assert extract_v1_source_media_key(raw_legacy) == "bank/12/solution (1).jpg"
+        norm1 = normalize_media_key(raw_legacy)
+        norm2 = normalize_media_key("bank/12/solution (1).jpg?v=99")
+        assert norm1 is not None
+        assert norm1 == norm2  # deterministic and query-invariant
+        assert safe_re.match(norm1)
+        assert norm1.startswith("bank/12/solution_1_")
+        assert norm1.endswith(".jpg")
+
+        # Legacy full URL with Cyrillic filename (with & without ASCII digits)
+        cyr = "https://s3.example.com/uploads/%D0%B5%D1%81%D0%B5%D0%BF%20(2).png?v=5"
+        assert extract_v1_source_media_key(cyr) == "uploads/есеп (2).png"
+        cyr_norm = normalize_media_key(cyr)
+        assert cyr_norm is not None
+        assert safe_re.match(cyr_norm)
+        assert cyr_norm.startswith("uploads/2_")
+        assert cyr_norm.endswith(".png")
+
+        pure_cyr_norm = normalize_media_key("uploads/есеп.png")
+        assert pure_cyr_norm is not None
+        assert safe_re.match(pure_cyr_norm)
+        assert pure_cyr_norm.startswith("uploads/asset_")
+        assert pure_cyr_norm.endswith(".png")
+
+        # Traversal attempts rejected cleanly
+        assert extract_v1_source_media_key("../etc/passwd") is None
+        assert normalize_media_key("bank/../../secret.png") is None
+
 
 class TestMasteryBackfillAndMedia:
     def test_mastery_and_unified_review_queue_cover_lessons_exams_and_quizzes(self) -> None:
@@ -378,10 +419,17 @@ def test_live_postgres_v1_to_v2_roundtrip_and_double_run_idempotency() -> None:
                 INSERT INTO bank_topics (id, parent_id, name, name_norm)
                     VALUES (1, NULL, 'Algebra', 'algebra');
                 INSERT INTO bank_tasks (
-                    id, text, answer, question_type, answer_mode, difficulty, created_by, created_at
+                    id, text, answer, question_type, answer_mode, difficulty,
+                    image_filename, created_by, created_at
                 ) VALUES
-                    (10, '2 + 3 = ?', '5', 'input', 'written', 'A', 1, '2026-01-11 10:00:00'),
-                    (11, '4 + 3 = ?', '7', 'input', 'written', 'A', 1, '2026-01-11 10:05:00');
+                    (
+                        10, '2 + 3 = ?', '5', 'input', 'written', 'A',
+                        'bank/12/solution (1).jpg?v=2', 1, '2026-01-11 10:00:00'
+                    ),
+                    (
+                        11, '4 + 3 = ?', '7', 'input', 'written', 'A',
+                        NULL, 1, '2026-01-11 10:05:00'
+                    );
                 INSERT INTO bank_task_twins (
                     id, parent_task_id, twin_task_id, status, ai_model, ai_check_status, ai_check_answer
                 ) VALUES (1, 10, 11, 'approved', 'gpt-4o', 'match', '7');
@@ -430,6 +478,12 @@ def test_live_postgres_v1_to_v2_roundtrip_and_double_run_idempotency() -> None:
         # 5. Automated Verification must pass 100%
         ver = verify_migration(v1_dsn=v1_dsn, v2_dsn=v2_dsn)
         assert ver.ok, f"Verification failed: {ver.to_dict()}"
+
+        # 6. Sanitized legacy V1 media key maps back cleanly for media-sync
+        expected_v2_key = normalize_media_key("bank/12/solution (1).jpg?v=2", default_prefix="bank")
+        assert expected_v2_key is not None
+        key_map = collect_v1_to_v2_media_key_map(v1_dsn)
+        assert key_map.get(expected_v2_key) == "bank/12/solution (1).jpg"
     finally:
         with psycopg.connect(admin_url, autocommit=True) as admin:
             admin.execute(f"DROP DATABASE IF EXISTS {v1_db} WITH (FORCE)")

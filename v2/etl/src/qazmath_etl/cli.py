@@ -39,6 +39,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ver.add_argument("--sample-limit", type=int, default=200)
 
     p_med = sub.add_parser("media-sync", help="Idempotently sync V1 S3 images to V2 Cloudflare R2 (+WebP).")
+    p_med.add_argument(
+        "--v1-dsn",
+        default=os.getenv("V1_DATABASE_URL", ""),
+        help="Optional V1 DSN for sanitized-key source lookup",
+    )
     p_med.add_argument("--v2-dsn", default=os.getenv("V2_DATABASE_URL", ""))
     p_med.add_argument("--apply", action="store_true", help="Actually copy objects (default is dry-run)")
     p_med.add_argument("--no-webp", action="store_true", help="Skip WebP sibling generation")
@@ -95,6 +100,7 @@ def main(argv: list[str] | None = None) -> int:
             v2_dsn=args.v2_dsn,
             source_cfg=src,
             target_cfg=dst,
+            v1_dsn=args.v1_dsn or None,
             dry_run=not bool(args.apply),
             generate_webp=not bool(args.no_webp),
         )

@@ -32,7 +32,7 @@ from qazmath.domains.learning.schemas import (
     SubquestionView,
     TopicMasteryNode,
 )
-from qazmath.math_engine import GradableItem, GradingMode, grade_answer
+from qazmath.math_engine import GradableItem, GradingMode, grade_answer_async
 
 ALMATY_TZ = ZoneInfo("Asia/Almaty")
 WEAK_MASTERY_THRESHOLD = 70
@@ -601,7 +601,11 @@ async def submit_review_answer(
         )
         variant = v_res.scalar_one_or_none()
 
-    graded = grade_answer(item_to_gradable(item, variant=variant), submitted_answer, mode=GradingMode.BINARY)
+    graded = await grade_answer_async(
+        item_to_gradable(item, variant=variant),
+        submitted_answer,
+        mode=GradingMode.BINARY,
+    )
     now = datetime.now(UTC)
 
     await record_attempt(

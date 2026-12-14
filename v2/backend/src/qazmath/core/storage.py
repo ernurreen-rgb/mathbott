@@ -1,16 +1,20 @@
-"""Cloudflare R2 / S3-compatible presigned upload and public URL helpers."""
+"""Cloudflare R2 / S3-compatible presigned upload and resilient public URL helpers."""
 
 from __future__ import annotations
 
+import logging
 import re
 import uuid
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote, urlsplit
 
 import boto3
 from botocore.config import Config as BotoConfig
 
 from qazmath.core.config import Settings
+
+logger = logging.getLogger(__name__)
 
 ALLOWED_IMAGE_CONTENT_TYPES: dict[str, str] = {
     "image/jpeg": "jpg",
@@ -32,15 +36,36 @@ class PresignedUpload:
 
 
 def validate_media_key(key: str) -> str:
-    """Validate an R2 object key against path traversal and malformed characters."""
+    """Strictly validate a new R2 upload object key against traversal and unsafe characters."""
     cleaned = key.strip()
     if not cleaned or ".." in cleaned or cleaned.startswith("/") or not _SAFE_KEY_RE.match(cleaned):
         raise ValueError(f"Invalid media object key: {key!r}")
     return cleaned
 
 
+def _encode_public_media_path(raw_key: str) -> str | None:
+    """Safely normalize and percent-encode any stored/legacy media key for read-path URLs.
+
+    Returns None instead of raising on invalid/traversal keys so a single legacy filename
+    (e.g. spaces, parens, Cyrillic, `?v=2`) can NEVER 500 an entire lesson, exam, or review page.
+    """
+    cleaned = raw_key.strip()
+    if not cleaned:
+        return None
+    if any(ord(ch) < 32 or ch == "\x7f" for ch in cleaned):
+        return None
+    # Strip any legacy query/fragment suffix (e.g. `?v=2`)
+    path_only = urlsplit(cleaned).path.replace("\\", "/").lstrip("/")
+    if not path_only or len(path_only) > 512:
+        return None
+    segments = [seg for seg in path_only.split("/") if seg]
+    if not segments or any(seg in (".", "..") or ".." in seg for seg in segments):
+        return None
+    return "/".join(quote(seg, safe="-_.~") for seg in segments)
+
+
 class ObjectStorage:
-    """Direct browser-to-R2 presigned upload generator and public URL builder."""
+    """Direct browser-to-R2 presigned upload generator and resilient public URL builder."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -72,11 +97,14 @@ class ObjectStorage:
     def build_public_url(self, key: str | None) -> str | None:
         if not key:
             return None
-        safe_key = validate_media_key(key)
+        encoded_path = _encode_public_media_path(key)
+        if encoded_path is None:
+            logger.warning("Skipping unsafe or malformed media key on read: %r", key)
+            return None
         base = self.settings.media_public_base_url.rstrip("/")
         if not base:
-            return f"/{safe_key}"
-        return f"{base}/{safe_key}"
+            return f"/{encoded_path}"
+        return f"{base}/{encoded_path}"
 
     def create_presigned_image_upload(
         self,

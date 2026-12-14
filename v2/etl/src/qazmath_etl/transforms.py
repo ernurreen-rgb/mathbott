@@ -7,12 +7,14 @@ is exhaustively unit-testable.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
+from urllib.parse import unquote, urlsplit
 
 _VALID_TEXT_SCALES = frozenset({"sm", "md", "lg"})
 _VALID_DIFFICULTIES = frozenset({"A", "B", "C"})
@@ -92,23 +94,58 @@ def safe_json(raw: Any, default: Any) -> Any:
         return default
 
 
-def normalize_media_key(raw: Any, *, default_prefix: str = "uploads") -> str | None:
-    """Normalize V1 filename or full URL into a clean relative R2 object key."""
+_SAFE_V2_MEDIA_KEY_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9/_\-.]{1,254}$")
+_SAFE_SLUG_RE = re.compile(r"[^a-zA-Z0-9_\-]+")
+
+
+def extract_v1_source_media_key(raw: Any, *, default_prefix: str = "uploads") -> str | None:
+    """Extract the exact V1 S3 object key from a filename or URL (stripping host & `?v=2` query)."""
     if raw is None:
         return None
     text = str(raw).strip()
     if not text:
         return None
-    if "://" in text:
-        # Strip scheme + host, keep path segment
-        parts = text.split("://", 1)[1]
-        text = parts.split("/", 1)[1] if "/" in parts else ""
-    text = text.lstrip("/").replace("\\", "/")
-    if not text or ".." in text:
+    parsed = urlsplit(text)
+    path = unquote(parsed.path if parsed.scheme else text.split("?", 1)[0].split("#", 1)[0])
+    path = path.replace("\\", "/").lstrip("/")
+    if not path:
         return None
-    if "/" not in text:
-        return f"{default_prefix}/{text}"
-    return text
+    segments = [seg for seg in path.split("/") if seg]
+    if not segments or any(seg in (".", "..") or ".." in seg for seg in segments):
+        return None
+    cleaned = "/".join(segments)
+    if "/" not in cleaned:
+        return f"{default_prefix}/{cleaned}"
+    return cleaned
+
+
+def normalize_media_key(raw: Any, *, default_prefix: str = "uploads") -> str | None:
+    """Normalize V1 filename/URL into a deterministic ASCII-safe R2 object key (`[a-zA-Z0-9/_-.]`).
+
+    Legacy filenames containing spaces, parens, Cyrillic, or `?v=2` (e.g. `bank/12/solution (1).jpg?v=2`)
+    are deterministically sanitized with a short SHA-256 suffix so they never break V2 validation or URLs.
+    """
+    source_key = extract_v1_source_media_key(raw, default_prefix=default_prefix)
+    if source_key is None:
+        return None
+    if _SAFE_V2_MEDIA_KEY_RE.match(source_key):
+        return source_key
+
+    parts = source_key.split("/")
+    filename = parts[-1]
+    dir_segments = [_SAFE_SLUG_RE.sub("_", seg).strip("._-") or "dir" for seg in parts[:-1]]
+    if "." in filename:
+        stem, raw_ext = filename.rsplit(".", 1)
+        ext = re.sub(r"[^a-zA-Z0-9]", "", raw_ext).lower()[:10]
+    else:
+        stem, ext = filename, ""
+
+    safe_stem = _SAFE_SLUG_RE.sub("_", stem).strip("._-")[:80] or "asset"
+    digest = hashlib.sha256(source_key.encode("utf-8")).hexdigest()[:10]
+    safe_file = f"{safe_stem}_{digest}.{ext}" if ext else f"{safe_stem}_{digest}"
+    prefix = "/".join(dir_segments)
+    candidate = f"{prefix}/{safe_file}" if prefix else f"{default_prefix}/{safe_file}"
+    return candidate[:255]
 
 
 def normalize_name_norm(name: str) -> str:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import math
+import time
 from typing import Any
 
 import sympy as sp
@@ -250,8 +251,10 @@ def _multipoint_numeric_equal(e1: Any, e2: Any) -> bool:
     return valid_points >= 4
 
 
-def sympy_expressions_equivalent(e1: Any, e2: Any) -> EquivalenceResult:
-    """Check mathematical equivalence of two SymPy expressions via 3-tier pipeline."""
+def sympy_expressions_equivalent(e1: Any, e2: Any, *, budget_seconds: float = 0.75) -> EquivalenceResult:
+    """Check mathematical equivalence of two SymPy expressions via 3-tier pipeline with time budget."""
+    deadline = time.monotonic() + budget_seconds
+
     # Never equate different SI units (e.g. 5mm vs 5cm or 5mm vs 5m^2)
     if _unit_symbols(e1) != _unit_symbols(e2):
         return EquivalenceResult(False, "unit_mismatch", tier="exact")
@@ -262,7 +265,7 @@ def sympy_expressions_equivalent(e1: Any, e2: Any) -> EquivalenceResult:
     if e1.is_Number and e2.is_Number:
         return EquivalenceResult(bool(e1 == e2), "numeric_mismatch", tier="exact")
 
-    # Tier 2: Symbolic CAS simplifications
+    # Tier 2: Symbolic CAS simplifications (guarded by per-call monotonic budget)
     diff = e1 - e2
     if diff == 0:
         return EquivalenceResult(True, "zero_diff", tier="exact")
@@ -271,25 +274,29 @@ def sympy_expressions_equivalent(e1: Any, e2: Any) -> EquivalenceResult:
         if sp.cancel(sp.together(diff)) == 0:
             return EquivalenceResult(True, "rational_cancel", tier="symbolic")
 
-    with contextlib.suppress(Exception):
-        if sp.radsimp(diff) == 0 or sp.simplify(sp.radsimp(e1) - sp.radsimp(e2)) == 0:
-            return EquivalenceResult(True, "radical_simplify", tier="symbolic")
+    if time.monotonic() < deadline:
+        with contextlib.suppress(Exception):
+            if sp.radsimp(diff) == 0 or sp.simplify(sp.radsimp(e1) - sp.radsimp(e2)) == 0:
+                return EquivalenceResult(True, "radical_simplify", tier="symbolic")
 
-    with contextlib.suppress(Exception):
-        if sp.trigsimp(diff) == 0:
-            return EquivalenceResult(True, "trig_simplify", tier="symbolic")
+    if time.monotonic() < deadline:
+        with contextlib.suppress(Exception):
+            if sp.trigsimp(diff) == 0:
+                return EquivalenceResult(True, "trig_simplify", tier="symbolic")
 
-    with contextlib.suppress(Exception):
-        log_pow = sp.powsimp(sp.expand_log(diff, force=True), force=True)
-        if log_pow == 0 or sp.simplify(log_pow) == 0:
-            return EquivalenceResult(True, "log_pow_simplify", tier="symbolic")
+    if time.monotonic() < deadline:
+        with contextlib.suppress(Exception):
+            log_pow = sp.powsimp(sp.expand_log(diff, force=True), force=True)
+            if log_pow == 0 or sp.simplify(log_pow) == 0:
+                return EquivalenceResult(True, "log_pow_simplify", tier="symbolic")
 
-    with contextlib.suppress(Exception):
-        if sp.count_ops(diff) <= 80 and sp.simplify(diff) == 0:
-            return EquivalenceResult(True, "sympy_simplify", tier="symbolic")
+    if time.monotonic() < deadline:
+        with contextlib.suppress(Exception):
+            if sp.count_ops(diff) <= 80 and sp.simplify(diff) == 0:
+                return EquivalenceResult(True, "sympy_simplify", tier="symbolic")
 
     # Tier 3: Multi-point numerical probe fallback
-    if _multipoint_numeric_equal(e1, e2):
+    if time.monotonic() < deadline and _multipoint_numeric_equal(e1, e2):
         return EquivalenceResult(True, "numeric_probe", tier="numeric_probe")
 
     return EquivalenceResult(False, "not_equivalent", tier="none")

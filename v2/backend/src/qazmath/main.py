@@ -19,6 +19,7 @@ from qazmath.domains.exams.router import router as exams_router
 from qazmath.domains.identity.router import router as identity_router
 from qazmath.domains.identity.schemas import HealthResponse, ReadyResponse
 from qazmath.domains.learning.router import router as learning_router
+from qazmath.math_engine.runner import shutdown_math_evaluator
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +52,7 @@ def create_app(
         try:
             yield
         finally:
+            shutdown_math_evaluator()
             if owns_redis:
                 await redis_store.close()
             if owns_db:

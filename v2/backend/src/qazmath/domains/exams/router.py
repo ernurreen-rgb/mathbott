@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from qazmath.core.limits import rate_limit_dependency
-from qazmath.core.security import get_current_user_optional, get_db_session, require_authenticated_user
+from qazmath.core.security import DbSession, get_current_user_optional, require_authenticated_user
 from qazmath.core.storage import ObjectStorage
 from qazmath.db.models.identity import User
 from qazmath.domains.exams.schemas import (
@@ -37,17 +36,17 @@ def _get_storage(request: Request) -> ObjectStorage:
 
 @router.get("/api/v2/exams", response_model=ExamCatalogResponse)
 async def get_exams_catalog(
+    db: DbSession,
     user: User | None = Depends(get_current_user_optional),
-    db: AsyncSession = Depends(get_db_session),
 ) -> ExamCatalogResponse:
     return await list_exam_catalog(db, user_id=user.id if user is not None else None)
 
 
 @router.get("/api/v2/exams/history", response_model=ExamHistoryResponse)
 async def get_my_exam_history(
+    db: DbSession,
     limit: int = Query(default=30, ge=1, le=100),
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> ExamHistoryResponse:
     return await list_exam_history(db, user_id=user.id, limit=limit)
 
@@ -55,8 +54,8 @@ async def get_my_exam_history(
 @router.get("/api/v2/exams/attempts/{attempt_id}", response_model=ExamResultResponse)
 async def get_my_exam_attempt(
     attempt_id: int,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> ExamResultResponse:
     res = await get_exam_attempt_detail(db, user_id=user.id, attempt_id=attempt_id)
     if res is None:
@@ -67,8 +66,8 @@ async def get_my_exam_attempt(
 @router.get("/api/v2/exams/{exam_id}", response_model=ExamDetailResponse)
 async def get_exam(
     exam_id: int,
+    db: DbSession,
     user: User | None = Depends(get_current_user_optional),
-    db: AsyncSession = Depends(get_db_session),
     storage: ObjectStorage = Depends(_get_storage),
 ) -> ExamDetailResponse:
     detail = await get_exam_detail(
@@ -90,8 +89,8 @@ async def get_exam(
 async def put_exam_draft(
     exam_id: int,
     body: SaveExamDraftRequest,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> ExamDraftView:
     draft = await save_exam_draft(
         db,
@@ -102,6 +101,7 @@ async def put_exam_draft(
     )
     if draft is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exam not found")
+    await db.commit()
     return draft
 
 
@@ -113,8 +113,8 @@ async def put_exam_draft(
 async def post_exam_submit(
     exam_id: int,
     body: SubmitExamRequest,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
     storage: ObjectStorage = Depends(_get_storage),
 ) -> ExamResultResponse:
     result = await submit_exam(
@@ -127,4 +127,5 @@ async def post_exam_submit(
     )
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exam not found")
+    await db.commit()
     return result

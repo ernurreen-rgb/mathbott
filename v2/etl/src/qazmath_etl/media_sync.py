@@ -12,6 +12,9 @@ import psycopg
 from botocore.config import Config as BotoConfig
 from botocore.exceptions import ClientError
 from PIL import Image, UnidentifiedImageError
+from psycopg import sql
+
+from qazmath_etl.transforms import extract_v1_source_media_key, normalize_media_key
 
 logger = logging.getLogger(__name__)
 
@@ -99,36 +102,82 @@ def _object_exists(client: Any, bucket: str, key: str) -> bool:
         raise
 
 
+def collect_v1_to_v2_media_key_map(v1_dsn: str) -> dict[str, str]:
+    """Map sanitized V2 target keys back to exact V1 S3 source keys for legacy filenames."""
+    table_specs: list[tuple[str, str, str]] = [
+        ("bank_tasks", "image_filename", "bank"),
+        ("bank_tasks", "solution_image_filename", "solutions"),
+        ("tasks", "image_filename", "legacy"),
+        ("tasks", "solution_image_filename", "solutions"),
+        ("trial_test_tasks", "image_filename", "legacy"),
+        ("trial_test_tasks", "solution_image_filename", "solutions"),
+        ("quizzes", "cover_image_url", "quiz"),
+        ("quiz_questions", "image_url", "quiz"),
+        ("task_collections", "title_image_filename", "collections"),
+        ("task_collections", "background_image_filename", "collections"),
+    ]
+    mapping: dict[str, str] = {}
+    with psycopg.connect(v1_dsn) as conn, conn.cursor() as cur:
+        for table, col, prefix in table_specs:
+            cur.execute("SELECT to_regclass(%s) IS NOT NULL", (f"public.{table}",))
+            exists_row = cur.fetchone()
+            if not exists_row or not exists_row[0]:
+                continue
+            cur.execute(
+                """
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = %s AND column_name = %s
+                """,
+                (table, col),
+            )
+            if cur.fetchone() is None:
+                continue
+            query = sql.SQL("SELECT DISTINCT {col} FROM {tbl} WHERE {col} IS NOT NULL").format(
+                col=sql.Identifier(col),
+                tbl=sql.Identifier(table),
+            )
+            cur.execute(query)
+            for (raw_val,) in cur.fetchall():
+                src_key = extract_v1_source_media_key(raw_val, default_prefix=prefix)
+                dst_key = normalize_media_key(raw_val, default_prefix=prefix)
+                if src_key and dst_key:
+                    mapping[dst_key] = src_key
+    return mapping
+
+
 def sync_media_v1_to_r2(
     *,
     v2_dsn: str,
     source_cfg: S3BucketConfig,
     target_cfg: S3BucketConfig,
+    v1_dsn: str | None = None,
     dry_run: bool = True,
     generate_webp: bool = True,
 ) -> MediaSyncReport:
     """Idempotently sync every media key referenced in V2 from V1 S3 to V2 Cloudflare R2."""
     keys = collect_referenced_media_keys(v2_dsn)
+    source_map = collect_v1_to_v2_media_key_map(v1_dsn) if v1_dsn else {}
     report = MediaSyncReport(total_keys=len(keys), errors=[])
     src = _make_client(source_cfg)
     dst = _make_client(target_cfg)
 
     for key in keys:
+        src_key = source_map.get(key, key)
         try:
             if _object_exists(dst, target_cfg.bucket, key):
                 report.already_present += 1
                 continue
 
-            if not _object_exists(src, source_cfg.bucket, key):
+            if not _object_exists(src, source_cfg.bucket, src_key):
                 report.missing_in_source += 1
-                logger.warning("Missing V1 media object: %s", key)
+                logger.warning("Missing V1 media object: %s (target=%s)", src_key, key)
                 continue
 
             if dry_run:
                 report.copied += 1
                 continue
 
-            obj = src.get_object(Bucket=source_cfg.bucket, Key=key)
+            obj = src.get_object(Bucket=source_cfg.bucket, Key=src_key)
             raw_bytes: bytes = obj["Body"].read()
             content_type = str(obj.get("ContentType") or "application/octet-stream")
 

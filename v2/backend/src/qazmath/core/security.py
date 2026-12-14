@@ -10,6 +10,7 @@ import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastapi import Depends, HTTPException, Request, Response, status
@@ -210,6 +211,10 @@ async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
         yield session
 
 
+# `scope="function"` guarantees commit/close executes strictly BEFORE the HTTP response is sent.
+DbSession = Annotated[AsyncSession, Depends(get_db_session, scope="function")]
+
+
 def get_session_manager(
     store: AsyncKVStore = Depends(get_kv_store),
     settings: Settings = Depends(get_app_settings),
@@ -219,7 +224,7 @@ def get_session_manager(
 
 async def get_current_user_optional(
     request: Request,
-    db: AsyncSession = Depends(get_db_session),
+    db: DbSession,
     sessions: SessionManager = Depends(get_session_manager),
     settings: Settings = Depends(get_app_settings),
 ) -> User | None:

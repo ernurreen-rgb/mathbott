@@ -11,16 +11,15 @@ from urllib.parse import urlencode
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from qazmath.core.config import Settings
 from qazmath.core.redis import AsyncKVStore
 from qazmath.core.security import (
+    DbSession,
     SessionManager,
     clear_session_cookie,
     get_app_settings,
     get_current_user_optional,
-    get_db_session,
     get_kv_store,
     get_session_manager,
     require_authenticated_user,
@@ -112,10 +111,10 @@ async def google_oauth_start(
 
 @router.get("/api/v2/auth/google/callback")
 async def google_oauth_callback(
+    db: DbSession,
     code: str | None = Query(default=None),
     state: str | None = Query(default=None),
     error: str | None = Query(default=None),
-    db: AsyncSession = Depends(get_db_session),
     settings: Settings = Depends(get_app_settings),
     store: AsyncKVStore = Depends(get_kv_store),
     sessions: SessionManager = Depends(get_session_manager),
@@ -180,6 +179,7 @@ async def google_oauth_callback(
 
     display_name = str(profile.get("name") or "").strip() or None
     user = await upsert_user_by_email(db, email=email, nickname=display_name, settings=settings)
+    await db.commit()
     session_token = await sessions.create_session(user)
 
     redirect = RedirectResponse(url=next_path, status_code=status.HTTP_302_FOUND)
@@ -213,7 +213,7 @@ def _require_non_production(settings: Settings = Depends(get_app_settings)) -> N
 async def auth_dev_login(
     body: DevLoginRequest,
     response: Response,
-    db: AsyncSession = Depends(get_db_session),
+    db: DbSession,
     settings: Settings = Depends(get_app_settings),
     sessions: SessionManager = Depends(get_session_manager),
 ) -> AuthMeResponse:
@@ -225,6 +225,7 @@ async def auth_dev_login(
         settings=settings,
         explicit_role=body.admin_role,
     )
+    await db.commit()
     token = await sessions.create_session(user)
     set_session_cookie(response, token, settings)
     return AuthMeResponse(authenticated=True, user=UserProfileResponse.model_validate(user))
@@ -233,21 +234,23 @@ async def auth_dev_login(
 @router.patch("/api/v2/users/me/nickname", response_model=UserProfileResponse)
 async def patch_my_nickname(
     body: UpdateNicknameRequest,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> UserProfileResponse:
     try:
         updated = await update_user_nickname(db, user, body.nickname)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    await db.commit()
     return UserProfileResponse.model_validate(updated)
 
 
 @router.patch("/api/v2/users/me/locale", response_model=UserProfileResponse)
 async def patch_my_locale(
     body: UpdateLocaleRequest,
+    db: DbSession,
     user: User = Depends(require_authenticated_user),
-    db: AsyncSession = Depends(get_db_session),
 ) -> UserProfileResponse:
     updated = await update_user_locale(db, user, body.locale)
+    await db.commit()
     return UserProfileResponse.model_validate(updated)

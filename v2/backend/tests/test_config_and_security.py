@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from typing import Any
 
 import pytest
-from fastapi import Response
+from fastapi import FastAPI, Response
+from fastapi.dependencies.models import Dependant
 
 from qazmath.core.config import Settings
 from qazmath.core.redis import RateLimitDecision
 from qazmath.core.security import (
+    DbSession,
     SessionManager,
     clear_session_cookie,
+    get_db_session,
     set_session_cookie,
     sign_session_id,
     verify_session_token,
@@ -21,6 +25,7 @@ from qazmath.core.storage import ObjectStorage, validate_media_key
 from qazmath.db.models.enums import AdminRole
 from qazmath.db.models.identity import User
 from qazmath.domains.identity.service import sanitize_next_path
+from qazmath.main import create_app
 
 
 class InMemoryKVStore:
@@ -240,3 +245,140 @@ def test_r2_storage_key_validation_and_public_url() -> None:
     storage = ObjectStorage(cfg)
     assert storage.build_public_url("items/a.webp") == "https://pub-demo123.r2.dev/items/a.webp"
     assert storage.build_public_url(None) is None
+
+    # Read-path URL builder must NEVER raise 500 on legacy V1 filenames (spaces, parens, Cyrillic, ?v=2)
+    assert (
+        storage.build_public_url("bank/12/solution (1).jpg")
+        == "https://pub-demo123.r2.dev/bank/12/solution%20%281%29.jpg"
+    )
+    assert (
+        storage.build_public_url("bank/12/solution (1).jpg?v=2")
+        == "https://pub-demo123.r2.dev/bank/12/solution%20%281%29.jpg"
+    )
+    cyrillic_url = storage.build_public_url("bank/есеп 1.png?v=3")
+    assert cyrillic_url is not None
+    assert cyrillic_url.startswith("https://pub-demo123.r2.dev/bank/")
+    assert "?v=3" not in cyrillic_url
+
+    # Unsafe traversal or control chars return None gracefully instead of crashing the page
+    for unsafe in ("", "   ", "../etc/passwd", "bank/../../secret.png", "bad\x00key.png"):
+        assert storage.build_public_url(unsafe) is None
+
+
+async def test_db_session_commits_before_asgi_response_start_and_surfaces_errors() -> None:
+    """Prove FastAPI `scope='function'` commits BEFORE sending HTTP status/headers over ASGI."""
+    events: list[str] = []
+    fail_commit = False
+
+    class _FakeSession:
+        def __init__(self) -> None:
+            self._tx = True
+
+        def in_transaction(self) -> bool:
+            return self._tx
+
+        async def commit(self) -> None:
+            events.append("commit")
+            if fail_commit:
+                raise RuntimeError("commit failed")
+            self._tx = False
+
+        async def rollback(self) -> None:
+            events.append("rollback")
+            self._tx = False
+
+    async def _override_db() -> Any:
+        sess = _FakeSession()
+        events.append("yield_enter")
+        try:
+            yield sess
+            if sess.in_transaction():
+                await sess.commit()
+        except BaseException:
+            if sess.in_transaction():
+                await sess.rollback()
+            raise
+
+    mini_app = FastAPI()
+    mini_app.dependency_overrides[get_db_session] = _override_db
+
+    @mini_app.post("/mutate")
+    async def _mutate(_db: DbSession) -> dict[str, bool]:
+        events.append("handler")
+        return {"ok": True}
+
+    scope: dict[str, Any] = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": "/mutate",
+        "raw_path": b"/mutate",
+        "query_string": b"",
+        "headers": [],
+        "server": ("testserver", 80),
+        "client": ("127.0.0.1", 12345),
+    }
+
+    async def _receive() -> dict[str, Any]:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def _send(message: dict[str, Any]) -> None:
+        events.append(str(message["type"]))
+
+    await mini_app(scope, _receive, _send)
+    assert "commit" in events
+    assert "http.response.start" in events
+    assert events.index("commit") < events.index("http.response.start")
+
+    # If commit raises, the client must NEVER receive a 200 OK before the failure!
+    events.clear()
+    fail_commit = True
+    started_statuses: list[int] = []
+
+    async def _send_check(message: dict[str, Any]) -> None:
+        if message["type"] == "http.response.start":
+            started_statuses.append(int(message["status"]))
+        events.append(str(message["type"]))
+
+    with pytest.raises(RuntimeError, match="commit failed"):
+        await mini_app(scope, _receive, _send_check)
+    assert 200 not in started_statuses
+
+
+def test_all_app_routes_bind_db_session_with_function_scope() -> None:
+    """Guard against accidentally introducing a default `scope='request'` DB dependency."""
+    cfg = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        environment="test",
+        database_url="postgresql+asyncpg://u:p@localhost:5432/db",
+        session_secret="z" * 48,
+    )
+    app = create_app(settings=cfg)
+    checked = 0
+
+    def _walk(dep: Dependant) -> None:
+        nonlocal checked
+        if dep.call is get_db_session:
+            assert dep.scope == "function", (
+                f"Route dependency on get_db_session must use scope='function', got {dep.scope!r}"
+            )
+            checked += 1
+        for child in dep.dependencies:
+            _walk(child)
+
+    def _walk_routes(routes: Any) -> None:
+        for route in routes:
+            dependant = getattr(route, "dependant", None)
+            if isinstance(dependant, Dependant):
+                _walk(dependant)
+            orig_router = getattr(route, "original_router", None)
+            if orig_router is not None:
+                _walk_routes(orig_router.routes)
+            nested_routes = getattr(route, "routes", None)
+            if nested_routes is not None:
+                _walk_routes(nested_routes)
+
+    _walk_routes(app.routes)
+    assert checked >= 20
