@@ -26,7 +26,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/use-is-admin", () => ({ useIsAdmin: () => false }));
 vi.mock("@/lib/theme/provider", () => ({
-  useTheme: () => ({ preference: "system", theme: "light", setPreference: vi.fn() }),
+  useTheme: () => ({ preference: "light", theme: "light", setPreference: vi.fn() }),
 }));
 vi.mock("@/lib/use-streak-reminder", () => ({
   useStreakReminder: () => ({ state: stub.reminder, busy: false, error: null, enable: vi.fn(), disable: vi.fn() }),

@@ -3,9 +3,9 @@ import type { Page, TestInfo } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 
-// The dark theme on the student pages: it follows a dark device before the first paint, a saved
-// choice wins while signed in, and signed-out visitors follow the device. Every page is also
-// saved as a full-page screenshot in the test output (test-results/) for a look by eye.
+// The theme on the student pages: light is the default for everyone (even on a dark device),
+// a signed-in student can pick dark or system on /settings, and signed-out visitors always see
+// light. Every dark page is also saved as a full-page screenshot in test-results/ for visual review.
 
 const THEME_KEY = "qazmath.theme";
 
@@ -143,7 +143,28 @@ async function typeAnswer(page: Page, value: string) {
 test.describe("on a device set to dark", () => {
   test.use({ colorScheme: "dark" });
 
-  test("the student pages are dark from the first paint", async ({ studentPage: page }, testInfo) => {
+  test("defaults to light for a signed-in student even on a dark device", async ({ studentPage: page }) => {
+    await watchFirstPaintTheme(page);
+    const hydrationErrors = collectHydrationErrors(page);
+
+    await page.goto("/settings");
+    await expect(page.getByRole("radiogroup", { name: "Көрініс" })).toBeVisible();
+    await expectTheme(page, "light");
+    expect(await firstPaintTheme(page)).toBe("light");
+    await expect(page.getByRole("radio", { name: "Ашық" })).toHaveAttribute("aria-checked", "true");
+    expect(hydrationErrors).toEqual([]);
+  });
+
+  test("a signed-out visitor sees the light sign-in page even on a dark device", async ({ page }) => {
+    await watchFirstPaintTheme(page);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: /Google арқылы кіру/ })).toBeVisible();
+    await expectTheme(page, "light");
+    expect(await firstPaintTheme(page)).toBe("light");
+  });
+
+  test("the student pages are dark from the first paint when system theme is chosen", async ({ studentPage: page }, testInfo) => {
+    await page.addInitScript((key) => localStorage.setItem(key, "system"), THEME_KEY);
     await watchFirstPaintTheme(page);
     const hydrationErrors = collectHydrationErrors(page);
 
@@ -169,6 +190,7 @@ test.describe("on a device set to dark", () => {
   });
 
   test("a lesson keeps the answer field, the picture and the verdicts readable", async ({ studentPage: page }, testInfo) => {
+    await page.addInitScript((key) => localStorage.setItem(key, "dark"), THEME_KEY);
     await addPictureToFirstTask(page);
     const hydrationErrors = collectHydrationErrors(page);
 
@@ -198,6 +220,7 @@ test.describe("on a device set to dark", () => {
   });
 
   test("a trial test and its results are dark", async ({ studentPage: page }, testInfo) => {
+    await page.addInitScript((key) => localStorage.setItem(key, "dark"), THEME_KEY);
     const hydrationErrors = collectHydrationErrors(page);
     await page.goto("/trial-test/1");
     await expectTheme(page, "dark");
@@ -217,15 +240,6 @@ test.describe("on a device set to dark", () => {
     await snapshot(page, testInfo, "dark-system-trial-results");
 
     expect(hydrationErrors).toEqual([]);
-  });
-
-  test("a signed-out visitor sees the dark sign-in page", async ({ page }, testInfo) => {
-    await watchFirstPaintTheme(page);
-    await page.goto("/");
-    await expect(page.getByRole("button", { name: /Google арқылы кіру/ })).toBeVisible();
-    await expectTheme(page, "dark");
-    expect(await firstPaintTheme(page)).toBe("dark");
-    await snapshot(page, testInfo, "dark-system-sign-in");
   });
 });
 
@@ -257,11 +271,12 @@ test.describe("on a device set to light", () => {
     expect(await firstPaintTheme(page)).toBe("dark");
     await snapshot(page, testInfo, "saved-dark-module-map");
 
-    // Light, then back to following the device (light here).
+    // Light (the default, clears localStorage), then system (saved explicitly), then back to light.
     await page.goto("/settings");
     await page.getByRole("radio", { name: "Ашық" }).click();
     await expectTheme(page, "light");
-    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe("light");
+    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBeNull();
+    await expect(page.locator("#qm-theme-color")).toHaveCount(0);
     await page.reload();
     await expectTheme(page, "light");
     await expect(page.getByRole("radio", { name: "Ашық" })).toHaveAttribute("aria-checked", "true");
@@ -270,13 +285,13 @@ test.describe("on a device set to light", () => {
     await expectTheme(page, "dark");
     await page.getByRole("radio", { name: "Жүйелік" }).click();
     await expectTheme(page, "light");
-    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBeNull();
+    expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe("system");
     await expect(page.locator("#qm-theme-color")).toHaveCount(0);
 
     expect(hydrationErrors).toEqual([]);
   });
 
-  test("a signed-out visitor follows the device, not a saved choice", async ({ page }) => {
+  test("a signed-out visitor stays on light, ignoring a saved dark choice", async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, "dark"), THEME_KEY);
     await page.goto("/");
     await expect(page.getByRole("button", { name: /Google арқылы кіру/ })).toBeVisible();

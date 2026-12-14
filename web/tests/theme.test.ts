@@ -77,23 +77,28 @@ function runInitScript(options: { signedIn: boolean; saved?: string; systemDark:
 }
 
 describe("theme choice", () => {
-  it("defaults to the system and ignores unknown values", () => {
-    expect(parseThemePreference(null)).toBe("system");
-    expect(parseThemePreference("blue")).toBe("system");
+  it("defaults to light and ignores unknown values", () => {
+    expect(parseThemePreference(null)).toBe("light");
+    expect(parseThemePreference("blue")).toBe("light");
     expect(parseThemePreference("dark")).toBe("dark");
-    expect(readThemePreference(memoryStorage())).toBe("system");
-    expect(readThemePreference(blockedStorage)).toBe("system");
-    expect(readThemePreference(null)).toBe("system");
+    expect(parseThemePreference("system")).toBe("system");
+    expect(readThemePreference(memoryStorage())).toBe("light");
+    expect(readThemePreference(blockedStorage)).toBe("light");
+    expect(readThemePreference(null)).toBe("light");
   });
 
-  it("saves light and dark, and forgets the key for the system", () => {
+  it("saves dark and system, and forgets the key for the default light choice", () => {
     const storage = memoryStorage();
     saveThemePreference("dark", storage);
     expect(storage.data.get(THEME_STORAGE_KEY)).toBe("dark");
     expect(readThemePreference(storage)).toBe("dark");
     saveThemePreference("system", storage);
+    expect(storage.data.get(THEME_STORAGE_KEY)).toBe("system");
+    expect(readThemePreference(storage)).toBe("system");
+    saveThemePreference("light", storage);
     expect(storage.data.has(THEME_STORAGE_KEY)).toBe(false);
-    expect(() => saveThemePreference("light", blockedStorage)).not.toThrow();
+    expect(readThemePreference(storage)).toBe("light");
+    expect(() => saveThemePreference("dark", blockedStorage)).not.toThrow();
   });
 
   it("resolves the system choice with the device setting", () => {
@@ -105,7 +110,9 @@ describe("theme choice", () => {
 
   it("applies a saved choice only while signed in", () => {
     expect(effectivePreference("dark", true)).toBe("dark");
-    expect(effectivePreference("dark", false)).toBe("system");
+    expect(effectivePreference("system", true)).toBe("system");
+    expect(effectivePreference("dark", false)).toBe("light");
+    expect(effectivePreference("system", false)).toBe("light");
   });
 
   it("recognises the NextAuth session cookie, also on HTTPS and in chunks", () => {
@@ -117,41 +124,47 @@ describe("theme choice", () => {
 });
 
 describe("applying the theme", () => {
-  it("sets data-theme and adds a theme-color meta only for an explicit choice", () => {
+  it("sets data-theme and adds a dark theme-color meta only when dark is active", () => {
     const { doc, attributes, head } = fakeDocument();
-    applyTheme(doc as unknown as Document, "dark", "dark");
+    applyTheme(doc as unknown as Document, "dark");
     expect(attributes.get("data-theme")).toBe("dark");
     expect(head).toHaveLength(1);
     expect(head[0]).toMatchObject({ id: THEME_COLOR_META_ID, name: "theme-color", content: THEME_COLOR.dark });
 
-    applyTheme(doc as unknown as Document, "light", "light");
-    expect(head).toHaveLength(1);
-    expect(head[0].content).toBe(THEME_COLOR.light);
-
-    // Following the system again hands the browser UI colour back to the media-specific metas.
-    applyTheme(doc as unknown as Document, "dark", "system");
-    expect(attributes.get("data-theme")).toBe("dark");
+    // Switching back to light removes the override so the layout's light theme-color meta applies.
+    applyTheme(doc as unknown as Document, "light");
+    expect(attributes.get("data-theme")).toBe("light");
     expect(head).toHaveLength(0);
   });
 });
 
 describe("the inline script before the first paint", () => {
-  it("follows the system by default", () => {
-    expect(runInitScript({ signedIn: true, systemDark: true }).theme).toBe("dark");
+  it("defaults to light even on a dark device", () => {
+    expect(runInitScript({ signedIn: true, systemDark: true }).theme).toBe("light");
     expect(runInitScript({ signedIn: true, systemDark: false }).theme).toBe("light");
     expect(runInitScript({ signedIn: true, systemDark: true }).head).toHaveLength(0);
   });
 
-  it("applies a saved choice over the system for a signed-in student", () => {
+  it("applies a saved dark or system choice for a signed-in student", () => {
     const dark = runInitScript({ signedIn: true, saved: "dark", systemDark: false });
     expect(dark.theme).toBe("dark");
     expect(dark.head[0]).toMatchObject({ id: THEME_COLOR_META_ID, content: THEME_COLOR.dark });
+
+    const systemDark = runInitScript({ signedIn: true, saved: "system", systemDark: true });
+    expect(systemDark.theme).toBe("dark");
+    expect(systemDark.head[0]).toMatchObject({ id: THEME_COLOR_META_ID, content: THEME_COLOR.dark });
+
+    const systemLight = runInitScript({ signedIn: true, saved: "system", systemDark: false });
+    expect(systemLight.theme).toBe("light");
+    expect(systemLight.head).toHaveLength(0);
+
     expect(runInitScript({ signedIn: true, saved: "light", systemDark: true }).theme).toBe("light");
   });
 
-  it("ignores the saved choice for a signed-out visitor", () => {
+  it("keeps signed-out visitors on light regardless of saved or device preference", () => {
     expect(runInitScript({ signedIn: false, saved: "dark", systemDark: false }).theme).toBe("light");
-    expect(runInitScript({ signedIn: false, saved: "light", systemDark: true }).theme).toBe("dark");
+    expect(runInitScript({ signedIn: false, saved: "dark", systemDark: true }).theme).toBe("light");
+    expect(runInitScript({ signedIn: false, saved: "system", systemDark: true }).theme).toBe("light");
   });
 
   it("agrees with resolveTheme for every combination", () => {
@@ -166,7 +179,7 @@ describe("the inline script before the first paint", () => {
   });
 
   it("survives blocked storage and a browser without matchMedia", () => {
-    expect(runInitScript({ signedIn: true, systemDark: true, storage: blockedStorage }).theme).toBe("dark");
+    expect(runInitScript({ signedIn: true, systemDark: true, storage: blockedStorage }).theme).toBe("light");
     const { doc, attributes } = fakeDocument();
     expect(() => new Function("window", "document", "localStorage", themeInitScript(true))({}, doc, null)).not.toThrow();
     expect(attributes.get("data-theme")).toBe("light");

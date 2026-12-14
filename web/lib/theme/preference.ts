@@ -1,5 +1,6 @@
-// The theme choice: light, dark or "system" (the default: follow the device). It is remembered per
-// browser in localStorage and applies only while signed in; signed-out visitors follow the system.
+// The theme choice: light (the default for everyone), dark, or "system" (follow the device). It is
+// remembered per browser in localStorage and applies only while signed in; signed-out visitors
+// always see the light theme.
 //
 // The page gets `data-theme="light" | "dark"` on <html> twice: before the first paint by the inline
 // script from themeInitScript() (app/layout.tsx), and afterwards by ThemeProvider whenever the
@@ -11,17 +12,18 @@ export const THEME_COLOR = { light: "#2563eb", dark: "#0f1420" } as const;
 export type ThemePreference = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
-export const THEME_PREFERENCES: readonly ThemePreference[] = ["system", "light", "dark"];
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = "light";
+export const THEME_PREFERENCES: readonly ThemePreference[] = ["light", "dark", "system"];
 export const THEME_STORAGE_KEY = "qazmath.theme";
 export const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
-/** The theme-color meta the script adds for an explicit choice (the media-specific ones stay). */
+/** The theme-color meta the script adds when the resolved theme is dark (light uses layout viewport). */
 export const THEME_COLOR_META_ID = "qm-theme-color";
 
 type ReadableStorage = Pick<Storage, "getItem">;
 type WritableStorage = Pick<Storage, "setItem" | "removeItem">;
 
 export function parseThemePreference(value: unknown): ThemePreference {
-  return value === "light" || value === "dark" ? value : "system";
+  return value === "dark" || value === "system" ? value : DEFAULT_THEME_PREFERENCE;
 }
 
 function browserStorage(): Storage | null {
@@ -36,14 +38,14 @@ export function readThemePreference(storage: ReadableStorage | null = browserSto
   try {
     return parseThemePreference(storage?.getItem(THEME_STORAGE_KEY));
   } catch {
-    return "system";
+    return DEFAULT_THEME_PREFERENCE;
   }
 }
 
-/** "system" removes the key, so the default stays the default. */
+/** "light" removes the key, so the default stays the default. */
 export function saveThemePreference(preference: ThemePreference, storage: WritableStorage | null = browserStorage()): void {
   try {
-    if (preference === "system") storage?.removeItem(THEME_STORAGE_KEY);
+    if (preference === DEFAULT_THEME_PREFERENCE) storage?.removeItem(THEME_STORAGE_KEY);
     else storage?.setItem(THEME_STORAGE_KEY, preference);
   } catch {
     // Blocked storage: the choice still applies to this page.
@@ -61,7 +63,7 @@ export function hasSessionCookie(cookieNames: Iterable<string>): boolean {
 
 /** The choice that applies: a saved choice only counts while signed in. */
 export function effectivePreference(preference: ThemePreference, signedIn: boolean): ThemePreference {
-  return signedIn ? preference : "system";
+  return signedIn ? preference : DEFAULT_THEME_PREFERENCE;
 }
 
 export function resolveTheme(preference: ThemePreference, systemPrefersDark: boolean): ResolvedTheme {
@@ -77,12 +79,12 @@ export function systemPrefersDark(): boolean {
   }
 }
 
-/** Sets data-theme on <html> and, for an explicit choice, the browser UI colour. */
-export function applyTheme(doc: Document, theme: ResolvedTheme, preference: ThemePreference): void {
+/** Sets data-theme on <html> and keeps the browser UI theme-color meta in sync. */
+export function applyTheme(doc: Document, theme: ResolvedTheme): void {
   const root = doc.documentElement;
   if (root.getAttribute("data-theme") !== theme) root.setAttribute("data-theme", theme);
   let meta = doc.getElementById(THEME_COLOR_META_ID) as HTMLMetaElement | null;
-  if (preference === "system") {
+  if (theme === "light") {
     meta?.remove();
     return;
   }
@@ -90,10 +92,10 @@ export function applyTheme(doc: Document, theme: ResolvedTheme, preference: Them
     meta = doc.createElement("meta");
     meta.id = THEME_COLOR_META_ID;
     meta.name = "theme-color";
-    // The first theme-color meta wins over the media-specific ones from the root layout.
+    // The first theme-color meta wins over the default light meta from the root layout.
     doc.head.insertBefore(meta, doc.head.firstChild);
   }
-  meta.content = THEME_COLOR[theme];
+  meta.content = THEME_COLOR.dark;
 }
 
 /**
@@ -104,14 +106,14 @@ export function themeInitScript(signedIn: boolean): string {
   const key = JSON.stringify(THEME_STORAGE_KEY);
   const query = JSON.stringify(DARK_SCHEME_QUERY);
   const metaId = JSON.stringify(THEME_COLOR_META_ID);
-  const colors = JSON.stringify(THEME_COLOR);
+  const darkColor = JSON.stringify(THEME_COLOR.dark);
   return (
-    "(function(){try{var p='system';" +
-    (signedIn ? `try{var s=localStorage.getItem(${key});if(s==='light'||s==='dark')p=s}catch(e){}` : "") +
+    "(function(){try{var p='light';" +
+    (signedIn ? `try{var s=localStorage.getItem(${key});if(s==='dark'||s==='system')p=s}catch(e){}` : "") +
     `var d=p==='dark'||(p==='system'&&!!(window.matchMedia&&window.matchMedia(${query}).matches));` +
     "var t=d?'dark':'light';document.documentElement.setAttribute('data-theme',t);" +
-    "if(p!=='system'){var m=document.createElement('meta');" +
-    `m.id=${metaId};m.name='theme-color';m.content=${colors}[t];` +
+    "if(d){var m=document.createElement('meta');" +
+    `m.id=${metaId};m.name='theme-color';m.content=${darkColor};` +
     "document.head.insertBefore(m,document.head.firstChild)}" +
     "}catch(e){}})()"
   );

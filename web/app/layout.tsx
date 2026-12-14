@@ -50,13 +50,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// The theme script adds its own theme-color meta first when a student picked light or dark.
+// Default browser UI is light; the theme script adds a dark theme-color meta when dark is active.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
-  ],
-  colorScheme: "light dark",
+  themeColor: THEME_COLOR.light,
+  colorScheme: "light",
 };
 
 export default async function RootLayout({

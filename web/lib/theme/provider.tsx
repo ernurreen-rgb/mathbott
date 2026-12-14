@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExte
 import { useSession } from "next-auth/react";
 import {
   DARK_SCHEME_QUERY,
+  DEFAULT_THEME_PREFERENCE,
   THEME_STORAGE_KEY,
   applyTheme,
   effectivePreference,
@@ -29,7 +30,7 @@ const CHANGE_EVENT = "qazmath:theme-change";
 // A choice made while storage is blocked still holds for this page.
 let pagePreference: ThemePreference | null = null;
 const getPreference = () => pagePreference ?? readThemePreference();
-const getServerPreference = (): ThemePreference => "system";
+const getServerPreference = (): ThemePreference => DEFAULT_THEME_PREFERENCE;
 
 function subscribePreference(onChange: () => void) {
   const onStorage = (event: StorageEvent) => {
@@ -54,7 +55,7 @@ function subscribeSystem(onChange: () => void) {
 export function ThemeProvider({ initialSignedIn, children }: { initialSignedIn: boolean; children: React.ReactNode }) {
   const { status } = useSession();
   const signedIn = status === "loading" ? initialSignedIn : status === "authenticated";
-  // The server renders "system" and no dark preference; the client value follows right after hydration.
+  // The server renders the default ("light"); any saved dark/system choice follows right after hydration.
   const preference = useSyncExternalStore(subscribePreference, getPreference, getServerPreference);
   const systemDark = useSyncExternalStore(subscribeSystem, systemPrefersDark, () => false);
   const applied = effectivePreference(preference, signedIn);
@@ -64,7 +65,7 @@ export function ThemeProvider({ initialSignedIn, children }: { initialSignedIn: 
     // Read the sources again: while hydrating, the render above still holds the server values, and
     // the theme the inline script set before the first paint must not flicker back.
     const current = effectivePreference(getPreference(), signedIn);
-    applyTheme(document, resolveTheme(current, systemPrefersDark()), current);
+    applyTheme(document, resolveTheme(current, systemPrefersDark()));
   }, [preference, systemDark, signedIn]);
 
   const setPreference = useCallback((next: ThemePreference) => {
