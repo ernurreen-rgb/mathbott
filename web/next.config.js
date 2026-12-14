@@ -63,10 +63,26 @@ const securityHeaders = [
   },
 ];
 
+// A page request with Next-Router-Prefetch but without "RSC: 1" is rendered by
+// Next.js as a prefetch, which with no loading.tsx in the app throws
+// "location is not defined" on the server. The Next.js client always sends
+// "RSC: 1" with a prefetch, so such a request is never a real visitor's page.
+// Middleware cannot see router headers, so this rewrite sends it to a plain 400
+// (app/api/stray-prefetch/route.ts); tests/stray-prefetch.test.ts checks it.
+const STRAY_PREFETCH_REWRITE = {
+  source: "/:path*",
+  has: [{ type: "header", key: "next-router-prefetch" }],
+  missing: [{ type: "header", key: "rsc", value: "1" }],
+  destination: "/api/stray-prefetch",
+};
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     domains: [],
+  },
+  async rewrites() {
+    return { beforeFiles: [STRAY_PREFETCH_REWRITE], afterFiles: [], fallback: [] };
   },
   async headers() {
     return [
